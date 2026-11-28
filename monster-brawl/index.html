@@ -339,8 +339,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dcard.on{box-shadow:0 0 0 2px var(--gold) inset}.dcard.on:after{content:'✓';position:absolute;top:2px;right:5px;color:var(--gold);font-weight:800;font-size:14px}
 .dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
 .dempty{font-size:13px;color:var(--muted);padding:10px 4px}
-.dghost{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;z-index:80;border-radius:14px;transition:transform .12s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
-.dghost.hot{transform:scale(1.25)}
 .shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
 .wslotn{font-size:11px;color:var(--muted)}
 </style>
@@ -376,7 +374,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
     <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">👕 Vestir</button></div>
-    <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint">Arrastra una prenda hasta tu monstruo</span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
+    <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint"></span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
       <button class="btn primary" data-mode="boss">👑 Jefe</button>
@@ -6232,7 +6230,7 @@ if (!BOSS_OPEN) document.querySelector('[data-mode="boss"]').textContent = '🔒
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => b.dataset.mode === 'ffa' ? openTeamPick() : goBattle(b.dataset.mode, [cur()]));
 // "Luchar" abre los modos de pelea (y la pelea local); ✕ los cierra. Se cierran solos al cambiar de monstruo o volver al rancho.
 const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); };
-// «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; toma una prenda y arrástrala hasta tu monstruo para ponérsela (también en el granero). Tocar una que lleva puesta se la quita.
+// «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; tocar una prenda se la pone y tocarla de nuevo se la quita (también en el granero).
 function dressMenu(open) {
   const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('dressOpen'); dressDrop(); return; }
   P.classList.remove('fightOpen'); P.classList.add('dressOpen'); dressRender();
@@ -6240,7 +6238,7 @@ function dressMenu(open) {
 function dressRender() {
   const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
   const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
-  $('dressHint').textContent = own.length ? 'Arrastra una prenda hasta tu monstruo' : '';
+  $('dressHint').textContent = own.length ? 'Toca una prenda para ponérsela; tócala de nuevo para quitársela' : '';
   row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b></div>`).join('')
     : `<div class="dempty">Todavía no tienes ropa para ${esc(rec.name)}: se compra en la Tienda del pueblo (pestaña «Ropa»).</div>`;
 }
@@ -6250,25 +6248,13 @@ function dressPut(id, on) { // on = true: ponérsela; false: quitársela
   persist(); dressRender(); if (homePage === 2) renderTrain();
   if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
 }
-let DRESS = null; // arrastre en curso: { id, c, x0, y0, drag, gh }
-const dressOver = (x, y) => { if (!show || !homeView) return false; const p = toLocal({ clientX: x, clientY: y }), sz = show.estSize(); return Math.abs(p.x - show.gx) < sz.w * 0.75 && p.y + show.z < 40 && p.y + show.z > -sz.h * 1.3; };
-function dressDrop() { if (DRESS) { if (DRESS.gh) DRESS.gh.remove(); if (DRESS.c) DRESS.c.classList.remove('lift'); } DRESS = null; }
+function dressDrop() { }
 $('btnDress').onclick = () => dressMenu(true);
 $('dressOk').onclick = () => dressMenu(false);
-$('dressRow').addEventListener('pointerdown', e => { const c = e.target.closest('.dcard'); if (!c) return; dressDrop(); DRESS = { id: c.dataset.w, c, x0: e.clientX, y0: e.clientY, pid: e.pointerId, drag: false }; });
-addEventListener('pointermove', e => {
-  const D = DRESS; if (!D || e.pointerId !== D.pid) return;
-  const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
-  if (!D.drag) { if (dy < -10 && -dy > Math.abs(dx) * 1.1) { D.drag = true; D.c.classList.add('lift'); const g = D.gh = document.createElement('img'); g.className = 'dghost'; g.src = wearThumb(D.id); document.body.appendChild(g); SFX.tap(); } else if (Math.abs(dx) > 12) { dressDrop(); return; } else return; }
-  D.gh.style.transform = ''; D.gh.style.left = e.clientX + 'px'; D.gh.style.top = (e.clientY - 30) + 'px'; D.gh.classList.toggle('hot', dressOver(e.clientX, e.clientY - 30));
-  e.preventDefault();
-}, { passive: false });
-addEventListener('pointerup', e => {
-  const D = DRESS; if (!D || e.pointerId !== D.pid) return;
-  if (D.drag) { const ok = dressOver(e.clientX, e.clientY - 30); dressDrop(); if (ok) dressPut(D.id, true); }
-  else { dressDrop(); const w = WEAR_BY[D.id], rec = cur(); if (w && rec && (rec.outfit || {})[w.slot] === D.id) dressPut(D.id, false); else { D.c.classList.remove('nudge'); void D.c.offsetWidth; D.c.classList.add('nudge'); $('dressHint').textContent = '¡Arrástrala hacia arriba, hasta tu monstruo!'; } }
+$('dressRow').addEventListener('click', e => { // tocar una prenda se la pone; tocarla de nuevo se la quita (pedido del dueño; antes se arrastraba)
+  const c = e.target.closest('.dcard'); if (!c) return; const w = WEAR_BY[c.dataset.w], rec = cur(); if (!w || !rec) return;
+  dressPut(w.id, (rec.outfit || {})[w.slot] !== w.id);
 });
-addEventListener('pointercancel', e => { if (DRESS && e.pointerId === DRESS.pid) dressDrop(); });
 $('btnFight').onclick = () => fightMenu(true);
 
 // ---------- Ajustes: exportar / importar partida ----------
@@ -6284,7 +6270,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Ropa» en la Tienda del pueblo: 60 prendas y accesorios (sombreros, coronas, lentes, collares, poleras, capas, mochilas, guantes, zapatos y más). Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas, en «Ropa».', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Tus monstruos que los tenían los reciben como accesorios, ya puestos.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Ropa sale una tanda sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «👕 Vestir» junto a Luchar (y en el granero): abre tu ropa abajo; desliza para buscar, toma una prenda y arrástrala hasta tu monstruo para ponérsela. Toca una que lleva puesta para quitársela.'] },
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Ropa» en la Tienda del pueblo: 60 prendas y accesorios (sombreros, coronas, lentes, collares, poleras, capas, mochilas, guantes, zapatos y más). Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas, en «Ropa».', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Tus monstruos que los tenían los reciben como accesorios, ya puestos.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Ropa sale una tanda sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «👕 Vestir» junto a Luchar (y en el granero): abre tu ropa abajo; desliza para buscar, toca una prenda para ponérsela y tócala de nuevo para quitársela.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
