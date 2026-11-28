@@ -316,6 +316,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .rwd b.nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rwd .rstk{color:#ffb36b;font-weight:800;font-size:13px;white-space:nowrap}
 .rwd .rx{color:#b9adff}.rwd .rc{color:#ffd36b} /* resumen del resultado: de dónde viene cada premio */
 
+#pvBox{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(12,9,30,.86);pointer-events:none}
+#pvBox.on{display:flex}
+#pvBox canvas{border-radius:24px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+#pvBox b{font-size:22px;color:#fff}
+#pvBox span{font-size:14px;color:#cdbfff}
+.tpc canvas,.lanp canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -5400,12 +5406,20 @@ const GENE_NAMES = { pal: 'Colores', head: 'Cabeza', eyes: 'Ojos', mouth: 'Boca'
 const FOE_HIST = 10, FOE_EGG_COST = 100;
 const isAdultFoe = f => f.stage === 'adult' || f.stage === 'awakened';
 const adultFoes = () => (save.foes || []).map((f, i) => [f, i]).filter(([f]) => isAdultFoe(f));
+function foeEntry(r, won) { const o = { seed: r.seed, gen: r.gen, name: r.name, stage: r.stage, level: r.level, pts: r.pts, won, t: Date.now() }; if (r.genes) o.genes = JSON.parse(JSON.stringify(r.genes)); if (r.statGenes) o.statGenes = JSON.parse(JSON.stringify(r.statGenes)); if (r.temper) o.temper = { ...r.temper }; return o; } // (con sus genes: las crías se ven igual que en la pelea)
+function recordFoesLan(B, me, place) { // los rivales de Online también llegan al Criadero, como en una pelea normal (pedido del dueño)
+  const rank = B.ranking || [B.winTeam]; save.foes = save.foes || [];
+  for (const f of B.ms) { if (f === me || f.team === me.team || f.cloneOf || !f.rec || !isAdultFoe(f.rec)) continue;
+    const r = f.rec; save.foes = save.foes.filter(o => o.bought || !(o.seed === r.seed && o.name === r.name)); // (la revancha no lo repite)
+    save.foes.unshift(foeEntry(r, !B.isDraw && rank.indexOf(me.team) >= 0 && rank.indexOf(me.team) < rank.indexOf(f.team))); }
+  save.foes = save.foes.filter(isAdultFoe).slice(0, FOE_HIST); persist();
+}
 function recordFoes(b) {
   const rank = b.ranking || [], me = rank.indexOf(0);
   const foes = b.ms.filter(m => !m.isPlayer && !m.cloneOf && !m.isHand && m.team !== 0 && m.rec && isAdultFoe(m.rec)); // sólo rivales adultos (o Awakened)
   save.foes = save.foes || [];
   for (const f of foes) { const r = f.rec, them = rank.indexOf(f.team);
-    save.foes.unshift({ seed: r.seed, gen: r.gen, name: r.name, stage: r.stage, level: r.level, pts: r.pts, won: me >= 0 && them >= 0 ? me < them : b.winTeam === 0, t: Date.now() }); }
+    save.foes.unshift(foeEntry(r, me >= 0 && them >= 0 ? me < them : b.winTeam === 0)); }
   save.foes = save.foes.filter(isAdultFoe).slice(0, FOE_HIST);
 }
 // Criadero (pedido del dueño): desde un espacio libre, los últimos rivales se ven de adultos y se puede comprar el huevo de uno (misma semilla: nace igual a él)
@@ -5734,7 +5748,7 @@ function openFoePick() {
   L.forEach(([f, i]) => {
     const b = document.createElement('button'); b.className = 'tpc'; b.dataset.i = i; b.disabled = !!f.bought;
     b.innerHTML = `<canvas width="144" height="144"></canvas><b>${esc(f.name)}</b><span>${f.bought ? 'ya comprado' : ''}</span>`;
-    drawThumb(b.querySelector('canvas'), { seed: f.seed, gen: f.gen, stage: f.stage, level: f.level || 8, name: f.name, pts: f.pts || {}, lives: MAX_LIVES });
+    drawThumb(b.querySelector('canvas'), { seed: f.seed, gen: f.gen, stage: f.stage, level: f.level || 8, name: f.name, pts: f.pts || {}, lives: MAX_LIVES, genes: f.genes, statGenes: f.statGenes });
     b.onclick = () => { sel = i; refresh(); };
     list.appendChild(b);
   });
@@ -5750,7 +5764,7 @@ function openFoePick() {
 function buyFoeEgg(i) {
   const f = (save.foes || [])[i];
   const bed = BARN.bedTarget; if (!f || f.bought || bed == null || BARN.ms[bed] || save.coins < FOE_EGG_COST) return;
-  const rec = newRec('egg'); rec.seed = f.seed; rec.gen = f.gen || rec.gen; rec.name = rollGenome(f.seed).name; rec.temper = randomTemper(f.seed); rec.foeOf = f.name; // (su semilla ya trae la misma chance de stat perfecto que un huevo comprado, 1% por stat: si además se sorteaba otro 1%, quedaba en 2%)
+  const rec = newRec('egg'); rec.seed = f.seed; rec.gen = f.gen || rec.gen; rec.name = rollGenome(f.seed).name; rec.temper = randomTemper(f.seed); if (f.genes) rec.genes = JSON.parse(JSON.stringify(f.genes)); if (f.statGenes) rec.statGenes = JSON.parse(JSON.stringify(f.statGenes)); rec.foeOf = f.name; /* (con sus genes: nace igual al que viste, también si era una cría) */ // (su semilla ya trae la misma chance de stat perfecto que un huevo comprado, 1% por stat: si además se sorteaba otro 1%, quedaba en 2%)
   save.coins -= FOE_EGG_COST; SFX.coin(); f.bought = true; $('foePick').classList.remove('on'); putInBed(rec, bed); // en esa cama del granero
 }
 // Arenas: el Coliseo viene con el juego; las demás se compran aquí y recién ahí pueden salir al azar en las peleas (pedido del dueño)
@@ -5861,6 +5875,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -6439,7 +6454,27 @@ async function invitePoll() { // ¿algún amigo me invitó a pelear?
 
 // ---------- Selector de equipo (2 vs 2) ----------
 let lastTeam = null;
+// Mantener presionada una miniatura = verlo en grande, animado, mientras sigue el dedo encima (pedido del dueño)
+const PV = { t: null, open: false, raf: 0, swallow: 0 };
+function previewOpen(rec) {
+  let box = $('pvBox'); if (!box) { box = document.createElement('div'); box.id = 'pvBox'; box.innerHTML = '<canvas></canvas><b></b><span></span>'; document.body.appendChild(box); }
+  const cv2 = box.querySelector('canvas'), S = Math.min(W * 0.9, H * 0.55), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv2.style.width = cv2.style.height = S + 'px'; cv2.width = cv2.height = Math.round(S * dpr);
+  box.querySelector('b').textContent = rec.name || ''; box.querySelector('span').textContent = rec.stage && STAGE_NAME[rec.stage] ? `${STAGE_NAME[rec.stage]} · Nv.${rec.level || 1}` : '';
+  const m = new Monster(rec); m.resetRig(); const sz = viewSizeOf(m), k = Math.min(S * 0.86 / sz.w, S * 0.86 / sz.h, 5), x = cv2.getContext('2d');
+  let last = performance.now(); PV.open = true; box.classList.add('on'); SFX.click();
+  const frame = now => { if (!PV.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; m.homeStep(dt, 0, 0); m.gx = 0;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, S, S); x.save(); x.translate(S / 2, S * 0.5 + sz.h * k / 2); x.scale(k, k); m.draw(x); x.restore(); PV.raf = requestAnimationFrame(frame); };
+  PV.raf = requestAnimationFrame(frame);
+}
+function previewClose() { PV.open = false; cancelAnimationFrame(PV.raf); const b = $('pvBox'); if (b) b.classList.remove('on'); }
+document.addEventListener('pointerdown', e => { const c = e.target && e.target.closest ? e.target.closest('canvas') : null; if (!c || !c._pvRec) return; clearTimeout(PV.t); PV.x0 = e.clientX; PV.y0 = e.clientY; PV.t = setTimeout(() => { PV.t = null; previewOpen(c._pvRec); }, 420); }, true);
+document.addEventListener('pointermove', e => { if (PV.t && Math.hypot(e.clientX - PV.x0, e.clientY - PV.y0) > 12) { clearTimeout(PV.t); PV.t = null; } }, true); // (deslizar la lista no la abre)
+{ const end = () => { clearTimeout(PV.t); PV.t = null; if (PV.open) { previewClose(); PV.swallow = performance.now(); } }; document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true); }
+document.addEventListener('click', e => { if (PV.swallow && performance.now() - PV.swallow < 450) { e.stopPropagation(); e.preventDefault(); PV.swallow = 0; } }, true); // soltar tras la vista previa no elige al monstruo
+document.addEventListener('contextmenu', e => { if (e.target && e.target._pvRec) e.preventDefault(); }, true);
 function drawThumb(c2, rec) {
+  c2._pvRec = rec; // (mantenerla presionada lo muestra en grande)
   const c = c2.getContext('2d'), m = new Monster(rec); m.resetRig();
   for (let i = 0; i < 20; i++) { m.animate(1 / 60); m.rigStep(1 / 120); m.rigStep(1 / 120); }
   // se mide lo que de verdad se dibuja y se encuadra en la tarjeta (pedido del dueño: con el tamaño estimado algunos, p. ej. pulpos o cangrejos, se veían muy chicos)
@@ -7602,6 +7637,7 @@ function lanFinish() {
   updateFighters();
   const me = B.ms[LAN.role === 'host' ? 0 : LAN.me], rank = B.ranking || [B.winTeam], nT = new Set(B.ms.map(m => m.team)).size, place = rank.indexOf(me.team) + 1;
   if (!B.isDraw && me) lanCount(B, me, place === 1);
+  if (me) recordFoesLan(B, me, place);
   if (B.isDraw) { $('resTitle').textContent = 'Empate'; $('resTitle').className = 'mid'; } else { $('resTitle').textContent = place === 1 ? '¡Ganaste!' : 'Perdiste'; (place === 1 ? SFX.win : SFX.lose)(); $('resTitle').className = place === 1 ? 'win' : 'lose'; }
   $('resText').innerHTML = '';
   if (B.coop && me) { // juntos contra rivales del juego: XP y monedas como en un 2 vs 2 (pedido del dueño)
