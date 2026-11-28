@@ -95,6 +95,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .fightbtn{font-size:19px;padding:15px 10px;letter-spacing:.5px}
 #homePanel:not(.fightOpen) .fightrow{display:none} /* "Luchar" abre las opciones de pelea */
 #homePanel.fightOpen #btnFight,#homePanel.fightOpen .actrow{display:none}
+#btnFight,#homePanel .fightrow{display:none!important} /* (se quitó «Luchar» de la vista de cerca: se pelea en el Coliseo del pueblo; pedido del dueño) */
 #homePanel.fightOpen .fightrow{animation:zoomIn .3s ease-out}
 /* espacio libre: sólo Comprar y Criar */ /* partida nueva: sólo el huevo, sin botones */
 @media (max-width:380px){.tabs{gap:0}.tabs button{font-size:11.5px;padding:7px 6px;letter-spacing:0}} /* celulares angostos: que quepan las 4 pestañas */
@@ -328,8 +329,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .wslot img,.wslot i{grid-row:1/3;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:var(--muted)}
 .wslot span{font-size:11px;color:var(--muted)}.wslot b{font-size:13px;line-height:1.15}
 .wslot.empty i{border:2px dashed rgba(255,255,255,.2)}
-.actrow .fightbtn{flex:1}.dressbtn{flex:0 0 auto;font-size:16px;padding:12px 14px;white-space:nowrap}
-#home.barnctx .dressbtn{flex:1;font-size:19px;padding:15px 10px}
+.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:19px;padding:15px 10px;white-space:nowrap}
 .dressbar{display:none}#homePanel.dressOpen>:not(.dressbar){display:none!important}#homePanel.dressOpen .dressbar{display:block;animation:zoomIn .25s ease-out}
 .dresshead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dresshead span{flex:1;font-size:13px;color:var(--muted)}.dresshead .btn{padding:8px 16px;font-size:15px}
 .dressrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dressrow::-webkit-scrollbar{display:none}
@@ -591,9 +591,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     </div>
   </div>
 </div>
+<div class="modal" id="colMenu">
+  <div class="card">
+    <h2 style="font-size:24px">🏟️ Coliseo</h2>
+    <p id="colInfo"></p>
+    <div style="display:flex;flex-direction:column;gap:9px"><button class="btn primary" id="colBoss">👑 Jefe</button><button class="btn primary" id="colFfa">⚔️ Pelea de a 4</button><button class="btn" id="colNo">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal" id="teamPick">
   <div class="card">
-    <h2 style="font-size:22px">¡A pelear!</h2>
+    <h2 style="font-size:22px" id="tpTitle">¡A pelear!</h2>
     <button class="btn" id="tpJoin">🌐 Unirse a una sala</button>
     <p id="tpInfo"></p>
     <div class="tplist" id="tpList"></div>
@@ -4548,11 +4555,13 @@ function ranchDeco() {
 }
 // ---------- Pueblo (pedido del dueño): la misma vista del rancho (parado en el centro, deslizar a los lados para girar), con la Tienda y el Criadero ----------
 const TOWN = { th: 0, vth: 0, drag: null, deco: null, hits: [], shop: false };
+const TOWN_COL_TH = -1.15; // (hacia dónde mira la cámara para tener el Coliseo al centro)
 function townDeco() {
   if (TOWN.deco) return TOWN.deco;
   const r = rng(51723), d = [], at = (a, rr, o) => Object.assign({ x: Math.sin(a) * rr, z: -Math.cos(a) * rr }, o); // ángulo 0 = de frente al entrar; positivo = a la derecha
   d.push(at(0, 0.62, { k: 'shop' }), at(-1.15, 0.62, { k: 'nursery' }), at(Math.PI, 0.66, { k: 'gate' }));
-  [1.15, 2.2, -2.2].forEach((a, i) => d.push(at(a, 0.64, { k: 'house', v: i + 1 })));
+  d.push(at(1.15, 0.66, { k: 'coliseum' })); // el Coliseo (pedido del dueño): ahí se elige la pelea
+  [[2.2, 2], [-2.2, 3]].forEach(([a, v]) => d.push(at(a, 0.64, { k: 'house', v })));
   for (const a of [0.58, -0.58, 1.68, -1.68, 2.7, -2.7]) d.push(at(a + r.f(-0.06, 0.06), r.f(0.68, 0.8), { k: 'tree', s: r.f(0.8, 1.05), h: r.i(95, 150) }));
   for (const a of [0.575, -0.575, 1.675, -1.675, 2.67, -2.67]) d.push(at(a, 0.42, { k: 'lamp' })); // faroles entre los edificios (no delante de las puertas)
   for (let i = 0; i < 6; i++) { const a = r.f(0, TAU); d.push(at(a, r.f(0.5, 0.58), { k: 'bush', s: r.f(0.6, 0.9), h: r.i(95, 135) })); }
@@ -4570,13 +4579,22 @@ function closeTownView() { RANCH.th = Math.PI; RANCH.vth = 0; /* al volver, el p
 function townTap(x, y) {
   let b = null; for (const h of TOWN.hits) if (x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1 && (!b || h.depth > b.depth)) b = h;
   if (!b) return; SFX.click();
-  if (b.k === 'shop') openTownShop(); else if (b.k === 'nursery') openTownNursery(); else if (b.k === 'gate') leaveTown();
+  if (b.k === 'shop') openTownShop(); else if (b.k === 'nursery') openTownNursery(); else if (b.k === 'coliseum') openColiseum(); else if (b.k === 'gate') leaveTown();
 }
 function pageJump(n) { const t = $('track'), tr = t.style.transition; t.style.transition = 'none'; homePage = n; t.style.transform = `translateY(${-100 / 3 * visPage(n)}%)`; void t.offsetWidth; t.style.transition = tr; } // cambia de página sin deslizar
 function openTownShop() { // la Tienda del pueblo: la misma de antes (Ultimates, Genes y Arenas)
   TOWN.shop = true; SFX.thud(); scene = 'home'; $('townUI').classList.remove('on'); $('home').classList.add('on'); pageJump(0); renderAdopt(); $('shopBack').textContent = 'Pueblo ▼';
 }
 function closeTownShop() { TOWN.shop = false; SFX.thud(); pageJump(1); scene = 'town'; $('home').classList.remove('on'); $('townUI').classList.add('on'); }
+function openColiseum() { // el Coliseo del pueblo (pedido del dueño): aquí se abre el menú de luchar (ya no está en la vista de cerca)
+  const born = save.monsters.filter(r => r.stage !== 'egg');
+  $('colInfo').textContent = born.length ? '' : 'No tienes monstruos en el rancho: sólo pelean los del rancho.';
+  $('colBoss').disabled = !BOSS_OPEN || !born.length; $('colBoss').textContent = BOSS_OPEN ? '👑 Jefe' : '🔒 Jefe · pronto'; $('colFfa').disabled = !born.length;
+  $('colBoss').onclick = () => { $('colMenu').classList.remove('on'); TOWN.col = true; openTeamPick('boss'); };
+  $('colFfa').onclick = () => { $('colMenu').classList.remove('on'); TOWN.col = true; openTeamPick(); };
+  $('colNo').onclick = () => $('colMenu').classList.remove('on');
+  $('colMenu').classList.add('on');
+}
 function openTownNursery() { // el Criadero del pueblo: huevos de los adultos con los que ya peleaste (van a una cama libre del granero)
   barnBuild(); const bed = BARN.ms.findIndex(q => !q);
   if (bed < 0) { ask('El granero está lleno: libera una cama para comprar un huevo del criadero.', { ok: 'Entendido', cancel: null }); return; }
@@ -4969,12 +4987,12 @@ function drawRanch(c, r, opt) {
     } else if (d.k === 'rail') {
       c.restore(); c.save(); const q = P(d.x2, d.z2); c.globalAlpha = Math.min(near(p), near(q)); c.strokeStyle = '#a77a52'; c.lineCap = 'round';
       for (const hh of [18, 36]) { c.lineWidth = 4 * u * (p.sc + q.sc) / 2; c.beginPath(); c.moveTo(p.X, p.Y - hh * u * p.sc); c.lineTo(q.X, q.Y - hh * u * q.sc); c.stroke(); }
-    } else if (d.k === 'shop' || d.k === 'nursery' || d.k === 'house' || d.k === 'gate' || d.k === 'lamp') { // edificios del pueblo (pedido del dueño)
+    } else if (d.k === 'shop' || d.k === 'nursery' || d.k === 'house' || d.k === 'gate' || d.k === 'lamp' || d.k === 'coliseum') { // edificios del pueblo (pedido del dueño)
       const BK = d.k === 'lamp' ? 1 : 1.8, kk = k * BK; c.scale(BK, BK);
       const nl = clamp(DI.dark / 0.3, 0, 1), win = nl > 0.05 ? `rgba(255,205,110,${0.5 + 0.5 * nl})` : '#bfe3ff', glow = (x, y, rr, a) => { if (nl > 0.05) (RANCH.barnGlow = RANCH.barnGlow || []).push([p.X + x * kk, p.Y + y * kk, rr * kk, nl * a]); };
       const hit = (w, h) => { if (TW && near(p) > 0.5) TOWN.hits.push({ k: d.k, x0: p.X - w * kk, x1: p.X + w * kk, y0: p.Y - h * kk, y1: p.Y + 10 * k, depth: p.Y }); };
       const sign = (txt, y, col) => { c.fillStyle = '#5b3a22'; c.fillRect(-62, y, 124, 30); c.fillStyle = col; c.font = '900 19px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, y + 16); c.textBaseline = 'alphabetic'; };
-      if (d.k !== 'lamp') { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, d.k === 'gate' ? 70 : 115, 20, 0, 0, TAU); c.fill(); }
+      if (d.k !== 'lamp') { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, d.k === 'gate' ? 70 : d.k === 'coliseum' ? 150 : 115, d.k === 'coliseum' ? 24 : 20, 0, 0, TAU); c.fill(); }
       if (d.k === 'shop') { // la Tienda: toldo a rayas, vitrina con monedas y letrero
         hit(110, 200);
         c.fillStyle = '#f4e3c3'; c.fillRect(-90, -125, 180, 125); c.fillStyle = '#c0453b'; c.beginPath(); c.moveTo(-104, -123); c.lineTo(0, -178); c.lineTo(104, -123); c.closePath(); c.fill();
@@ -4982,6 +5000,19 @@ function drawRanch(c, r, opt) {
         c.fillStyle = win; c.fillRect(-74, -64, 62, 46); c.fillStyle = '#ffcf4a'; for (const [x, y] of [[-58, -28], [-44, -32], [-30, -26], [-50, -40]]) { c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); } // monedas en la vitrina
         c.fillStyle = '#7a5230'; c.fillRect(14, -74, 44, 74); c.fillStyle = '#ffd36b'; c.beginPath(); c.arc(50, -36, 3, 0, TAU); c.fill();
         sign('TIENDA', -160, '#ffd36b'); glow(-43, -41, 70, 0.8); glow(36, -40, 50, 0.5);
+      } else if (d.k === 'coliseum') { // el Coliseo romano (pedido del dueño): fachada curva de piedra con tres pisos de arcos, el de arriba medio roto, banderas y letrero
+        hit(140, 215);
+        const arch = (x, yb, w, h) => { c.beginPath(); c.moveTo(x - w / 2, yb); c.lineTo(x - w / 2, yb - h + w / 2); c.arc(x, yb - h + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, yb); c.closePath(); c.fill(); };
+        const top = x => -118 - 14 * (1 - (x / 132) ** 2); // la curva de arriba (se ve redondo)
+        c.fillStyle = '#cdb88f'; c.beginPath(); c.moveTo(-132, 0); for (let x = -132; x <= 132; x += 12) c.lineTo(x, top(x)); c.lineTo(132, 0); c.closePath(); c.fill(); // los dos primeros pisos
+        c.fillStyle = '#d8c59c'; c.beginPath(); c.moveTo(-132, top(-132)); for (let x = -132; x <= 52; x += 12) c.lineTo(x, top(x) - 34); c.lineTo(58, top(58) - 22); c.lineTo(48, top(48) - 12); c.lineTo(62, top(62)); c.lineTo(-132, top(-132)); c.closePath(); c.fill(); // tercer piso, roto a la derecha
+        c.strokeStyle = '#a8916a'; c.lineWidth = 4; for (const dy of [0, -52]) { c.beginPath(); for (let x = -132; x <= 132; x += 12) { const y = dy === 0 ? top(x) : -56 - 7 * (1 - (x / 132) ** 2); x === -132 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } // cornisas
+        const dark = nl > 0.05 ? `rgba(255,190,100,${0.35 + 0.4 * nl})` : '#5d4b3a';
+        for (let i = -4; i <= 4; i++) { const x = i * 27; c.fillStyle = i === 0 ? '#3e3128' : dark; arch(x, -4, i === 0 ? 24 : 17, i === 0 ? 46 : 40); c.fillStyle = '#5d4b3a'; arch(x, -64 - 6 * (1 - (x / 132) ** 2), 15, 32); } // arcos de abajo (la entrada al medio) y del segundo piso
+        c.fillStyle = '#6a5845'; for (let x = -118; x <= 40; x += 26) c.fillRect(x - 5, top(x) - 26, 10, 14); // ventanitas del tercer piso
+        for (const sd of [-1, 1]) { const x = sd * 118, y = top(x) - (sd < 0 ? 34 : 0); c.fillStyle = '#6b5a44'; c.fillRect(x - 2, y - 46, 4, 46); c.fillStyle = sd < 0 ? '#c0453b' : '#3f6fb5'; c.beginPath(); c.moveTo(x + 2, y - 46); c.lineTo(x + 2 + 26 * Math.cos(TN * 3 + sd), y - 38); c.lineTo(x + 2, y - 30); c.closePath(); c.fill(); } // banderas
+        c.fillStyle = '#b9a47c'; c.fillRect(-132, -6, 264, 6); // escalón
+        sign('COLISEO', -196, '#ffd36b'); glow(0, -24, 80, 0.9); glow(-54, -24, 40, 0.5); glow(54, -24, 40, 0.5);
       } else if (d.k === 'nursery') { // el Criadero: nido con huevos y letrero
         hit(110, 200);
         c.fillStyle = '#e7f0dc'; c.fillRect(-90, -120, 180, 120); c.fillStyle = '#3f7d6a'; c.beginPath(); c.moveTo(-104, -118); c.lineTo(0, -172); c.lineTo(104, -118); c.closePath(); c.fill();
@@ -6168,7 +6199,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «🎩 Vestir» junto a Luchar (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -6778,8 +6809,9 @@ function drawThumb(c2, rec) {
   else { const sz = m.estSize(); k = Math.min(112 / Math.max(sz.h, 70), 120 / Math.max(sz.w, 70)); }
   c.clearRect(0, 0, 144, 144); c.save(); c.translate(72, 138); c.scale(k, k); c.translate(ox, oy); m.draw(c); c.restore();
 }
-function openTeamPick() { // peleas de a 4 (pedido del dueño): con 1 monstruo tuyo es todos contra todos (1 vs 1 vs 1 vs 1) y con 2 es 2 vs 2
-  const sel = new Set(), list = $('tpList');
+function openTeamPick(mode) { // peleas de a 4 (pedido del dueño): con 1 monstruo tuyo es todos contra todos (1 vs 1 vs 1 vs 1) y con 2 es 2 vs 2; mode 'boss': se elige uno para el Jefe
+  const sel = new Set(), list = $('tpList'), boss = mode === 'boss', max = boss ? 1 : 2;
+  $('tpTitle').textContent = boss ? '👑 Jefe' : '¡A pelear!'; $('tpJoin').hidden = boss;
   if (canFight(cur())) sel.add(save.sel);
   list.innerHTML = '';
   save.monsters.forEach((r, i) => {
@@ -6787,17 +6819,17 @@ function openTeamPick() { // peleas de a 4 (pedido del dueño): con 1 monstruo t
     const b = document.createElement('button'); b.className = 'tpc'; b.dataset.i = i; b.disabled = !canFight(r);
     b.innerHTML = `<canvas width="144" height="144"></canvas><b>${esc(r.name)}</b><span>Nv.${r.level} · ${STAGE_NAME[r.stage]}</span><span>${resting(r) ? 'descansando' : hearts(r.lives)}</span>`;
     drawThumb(b.querySelector('canvas'), r);
-    b.onclick = () => { if (sel.has(i)) sel.delete(i); else { if (sel.size >= 2) sel.delete([...sel][0]); sel.add(i); } refresh(); };
+    b.onclick = () => { if (sel.has(i)) sel.delete(i); else { if (sel.size >= max) sel.delete([...sel][0]); sel.add(i); } refresh(); };
     list.appendChild(b);
   });
   const go = $('tpGo');
   const refresh = () => {
     list.querySelectorAll('.tpc').forEach(c => c.classList.toggle('on', sel.has(+c.dataset.i)));
-    go.disabled = !sel.size; go.textContent = sel.size === 2 ? 'Pelear 2 vs 2' : sel.size ? 'Pelear todos vs todos' : 'Elige un monstruo';
+    go.disabled = !sel.size; go.textContent = !sel.size ? 'Elige un monstruo' : boss ? 'Pelear contra el Jefe' : sel.size === 2 ? 'Pelear 2 vs 2' : 'Pelear todos vs todos';
   };
-  $('tpInfo').textContent = 'Con 1 monstruo es todos contra todos; con 2, pelean juntos en 2 vs 2.';
-  go.onclick = () => { $('teamPick').classList.remove('on'); goBattle(sel.size === 2 ? '2v2' : 'ffa', [...sel].map(i => save.monsters[i])); };
-  $('tpNo').onclick = () => $('teamPick').classList.remove('on');
+  $('tpInfo').textContent = boss ? 'Elige quién se enfrenta al Titán.' : 'Con 1 monstruo es todos contra todos; con 2, pelean juntos en 2 vs 2.';
+  go.onclick = () => { $('teamPick').classList.remove('on'); const team = [...sel].map(i => save.monsters[i]); if (boss) { save.sel = [...sel][0]; goBattle('boss', team); } else goBattle(sel.size === 2 ? '2v2' : 'ffa', team); };
+  $('tpNo').onclick = () => { $('teamPick').classList.remove('on'); TOWN.col = false; };
   $('tpJoin').onclick = () => { $('teamPick').classList.remove('on'); if (!window.RTCPeerConnection) { ask('Este navegador no permite peleas online.', { ok: 'Entendido', cancel: null }); return; } $('lan').classList.add('on'); lanLinked() ? lanUI('lobby') : lanUI('join'); }; // unirse a la sala de un amigo con su código (pedido del dueño)
   refresh();
   $('teamPick').classList.add('on');
@@ -7157,7 +7189,7 @@ async function keepAwake(on) {
 // al volver a la app en medio de una pelea, el navegador lo suelta: se pide de nuevo
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && scene === 'battle') keepAwake(true); });
 
-function goHome() { if (scene === 'battle') ldCover('Volviendo al rancho…'); /* pantalla de carga al volver de cualquier pelea (pedido del dueño) */ ANN.stop(); $('resRoom').hidden = true; keepAwake(false); scene = 'home'; battle = null; $('battleUI').classList.remove('on'); $('result').classList.remove('on'); $('home').classList.add('on'); renderHome(); whenClear(checkGrowth); }
+function goHome() { const toTown = TOWN.col && scene === 'battle' && !save.monsters.some(r => r && r.stage !== 'egg' && STAGE_ORDER.indexOf(stageForLevel(r.level)) > STAGE_ORDER.indexOf(r.stage)); TOWN.col = false; /* desde el Coliseo se vuelve al pueblo (si alguien tiene que crecer, al rancho: la animación es ahí) */ if (scene === 'battle') ldCover(toTown ? 'Volviendo al pueblo…' : 'Volviendo al rancho…'); /* pantalla de carga al volver de cualquier pelea (pedido del dueño) */ ANN.stop(); $('resRoom').hidden = true; keepAwake(false); scene = 'home'; battle = null; $('battleUI').classList.remove('on'); $('result').classList.remove('on'); $('home').classList.add('on'); renderHome(); if (toTown) { openTownView(); TOWN.th = TOWN_COL_TH; } else whenClear(checkGrowth); }
 
 // ---------- Crecimiento: ocurre al volver al menú, con animación a pantalla completa ----------
 function newParts(o, n) { // partes que tiene la etapa nueva y no tenía la anterior, en el orden en que aparecen
