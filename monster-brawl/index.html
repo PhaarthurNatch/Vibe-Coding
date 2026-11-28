@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #home.vacant #lblBot{visibility:hidden} /* espacio libre: no tiene Estadísticas */
 .fightbtn{font-size:19px;padding:15px 10px;letter-spacing:.5px}
 #homePanel:not(.fightOpen) .fightrow{display:none} /* "Luchar" abre las opciones de pelea */
-#homePanel.fightOpen #btnFight{display:none}
+#homePanel.fightOpen #btnFight,#homePanel.fightOpen .actrow{display:none}
 #homePanel.fightOpen .fightrow{animation:zoomIn .3s ease-out}
 /* espacio libre: sólo Comprar y Criar */ /* partida nueva: sólo el huevo, sin botones */
 @media (max-width:380px){.tabs{gap:0}.tabs button{font-size:11.5px;padding:7px 6px;letter-spacing:0}} /* celulares angostos: que quepan las 4 pestañas */
@@ -328,6 +328,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .wslot img,.wslot i{grid-row:1/3;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:var(--muted)}
 .wslot span{font-size:11px;color:var(--muted)}.wslot b{font-size:13px;line-height:1.15}
 .wslot.empty i{border:2px dashed rgba(255,255,255,.2)}
+.actrow .fightbtn{flex:1}.dressbtn{flex:0 0 auto;font-size:16px;padding:12px 14px;white-space:nowrap}
+#home.barnctx .dressbtn{flex:1;font-size:19px;padding:15px 10px}
+.dressbar{display:none}#homePanel.dressOpen>:not(.dressbar){display:none!important}#homePanel.dressOpen .dressbar{display:block;animation:zoomIn .25s ease-out}
+.dresshead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dresshead span{flex:1;font-size:13px;color:var(--muted)}.dresshead .btn{padding:8px 16px;font-size:15px}
+.dressrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dressrow::-webkit-scrollbar{display:none}
+.dcard{flex:0 0 76px;position:relative;background:var(--panel2);border-radius:12px;padding:4px 4px 6px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dcard img{width:68px;height:68px;border-radius:9px;display:block;margin:0 auto;pointer-events:none}
+.dcard b{display:block;font-size:10.5px;line-height:1.15;margin-top:3px;color:var(--text)}
+.dcard.on{box-shadow:0 0 0 2px var(--gold) inset}.dcard.on:after{content:'✓';position:absolute;top:2px;right:5px;color:var(--gold);font-weight:800;font-size:14px}
+.dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
+.dempty{font-size:13px;color:var(--muted);padding:10px 4px}
+.dghost{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;z-index:80;border-radius:14px;transition:transform .12s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.dghost.hot{transform:scale(1.25)}
+.shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
+.wslotn{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -360,7 +375,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="panel" id="homePanel">
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
-    <button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button>
+    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">👕 Vestir</button></div>
+    <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint">Arrastra una prenda hasta tu monstruo</span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
       <button class="btn primary" data-mode="boss">👑 Jefe</button>
@@ -5322,7 +5338,8 @@ function renderHome() {
     edgeLabels(ptsTotal(rec.level) - ptsUsed(rec.pts));
     $('rest').hidden = true;
     $('hint').hidden = true; $('mName').textContent = rec.name; updateSub(); $('stats').innerHTML = '';
-    $('homePanel').style.visibility = 'hidden'; // sin botones de pelea en el granero
+    $('homePanel').style.visibility = ''; // sin botones de pelea en el granero: sólo «Vestir» (pedido del dueño)
+    if ($('homePanel').classList.contains('dressOpen')) dressRender();
     return;
   }
   $('home').classList.remove('barnctx'); $('homePanel').style.visibility = '';
@@ -5458,7 +5475,7 @@ document.querySelectorAll('.edgeLbl[data-go]').forEach(b => b.onclick = () => se
 let swipe = null, swipedAt = 0;
 function swipeStart(x, y, target) {
   if (scene !== 'home' || document.querySelector('.modal.on')) return;
-  if (target && target.closest && target.closest('.axslide')) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
+  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
   const sc = target && target.closest ? target.closest('.tpanel') : null;
   swipe = { x, y, t: performance.now(), touch: touch || (RANCH.drag && RANCH.drag.act ? RANCH.drag : null), top: !sc || sc.scrollTop <= 1, bot: !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 };
 }
@@ -6094,14 +6111,34 @@ function wearThumb(id) {
   const half = Math.max(x1 - x0, y1 - y0) / 2 + pad, k = 75 / half; x.translate(75, 75); x.scale(k, k); x.translate(-(x0 + x1) / 2, -(y0 + y1) / 2 + up);
   m.draw(x); return (WEAR_IMG[id] = cv.toDataURL('image/png'));
 }
+// La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
+const SHOP_ROT_N = { ult: 3, arena: 4, wear: 9 }, SHOP_ROT_MS = 3600000;
+const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
+const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
+function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
+  const h = shopHour(); let R = save.shopRot;
+  if (!R || R.h !== h || !R.wear) {
+    const pick = (pool, n) => { const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+    R = save.shopRot = { h, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) };
+    persist();
+  }
+  return R;
+}
+const shopLeft = () => { const m = Math.max(1, Math.ceil((SHOP_ROT_MS - shopNow() % SHOP_ROT_MS) / 60000)); return m >= 60 ? '1 h' : `${m} min`; };
+const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class="srt">${shopLeft()}</b></div>`;
+const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta hora. Vuelve pronto: la tienda cambia cada hora.'}</p>`;
+function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
+  for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
+  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
+}
 function renderShopClothes() {
-  const el = $('shopClothes'), key = (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
-  const n = WEAR.filter(w => ownsWear(w.id)).length;
-  el.innerHTML = `<div class="tsec"><div class="thead">Ropa y accesorios · ${n}/${WEAR.length}</div><p class="tdesc">Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas.</p>` +
-    Object.keys(WEAR_SLOTS).map(sl => `<div class="thead" style="margin-top:10px">${WEAR_SLOTS[sl]}</div><div class="weargrid">${WEAR.filter(w => w.slot === sl).sort((a, b) => ownsWear(a.id) - ownsWear(b.id)).map(w => `<div class="arenac"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b>${ownsWear(w.id) ? '<span class="own">✓ Tuya</span>' : `<button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button>`}</div>`).join('')}</div>`).join('') + `</div>`;
+  const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
+  el.innerHTML = `<div class="tsec"><div class="thead">Ropa y accesorios · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «👕 Vestir».</p>` +
+    (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b><span class="wslotn">${WEAR_SLOTS[w.slot]}</span><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
   el.querySelectorAll('[data-wearbuy]').forEach(b => b.onclick = async () => {
     const w = WEAR_BY[b.dataset.wearbuy]; if (!w || save.coins < w.cost || ownsWear(w.id)) return;
-    if (!await ask(`¿Comprar «${w.n}» por ${w.cost} monedas? Se la puedes poner a cualquiera de tus monstruos en Estadísticas.`, { ok: 'Comprar' })) return;
+    if (!await ask(`¿Comprar «${w.n}» por ${w.cost} monedas? Se la puedes poner a cualquiera de tus monstruos con «👕 Vestir».`, { ok: 'Comprar' })) return;
     if (save.coins < w.cost || ownsWear(w.id)) return;
     save.coins -= w.cost; SFX.coin(); save.wardrobe = [...(save.wardrobe || []), w.id]; persist(); renderHome(); renderShopClothes(); fx.label = `¡${w.n}!`; fx.labelT = 2;
   });
@@ -6117,10 +6154,10 @@ function openWearPick(rec, slot) {
   $('wearPick').classList.add('on');
 }
 function renderShopArenas() {
-  const el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST);
+  const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
-  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div><p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p><div class="arenagrid">${[...ARENAS.keys()].filter(i => !ownsArena(i)).concat([...ARENAS.keys()].filter(ownsArena)).map(i => { const A = ARENAS[i]; return /* las que faltan primero y las tuyas después (pedido del dueño) */ ''+
-    `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b>${ownsArena(i) ? '<span class="own">✓ Tuya</span>' : `<button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button>`}</div>`; }).join('')}</div></div>`;
+  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${shopTimerHtml()}<p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
+    `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b><button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button></div>`; }).join('')}</div>` : shopEmpty(n === ARENAS.length)}</div>`;
   el.querySelectorAll('[data-arenabuy]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.arenabuy, A = ARENAS[i];
     if (save.coins < ARENA_COST || !await ask(`¿Comprar la arena ${A.n} por ${ARENA_COST} monedas? Desde ahora puede salir en tus peleas.`, { ok: 'Comprar' })) return;
@@ -6164,10 +6201,9 @@ function openGenePick(grp) {
 function renderShopUlts(hide) {
   const el = $('shopUlts'); el.hidden = hide; if (hide) return;
   if (!ultShopOpen()) { el.innerHTML = `<div class="tsec"><p class="tdesc ultlock">🔒 Las ultimates se desbloquean cuando tengas un monstruo adolescente.</p></div>`; return; }
-  const list = [...ULT_KEYS.filter(k => !ownsUlt(k)), ...ULT_KEYS.filter(ownsUlt)]; // las compradas siguen en la lista, después de las que faltan (pedido del dueño)
-  el.innerHTML = `<div class="tsec"><div class="ultlist">${list.map(k => ownsUlt(k)
-    ? `<div class="ultc own">${ultIcon(k)}<b>${ULTS[k].name}</b><span class="own">✓ Tuya</span><div class="tdesc">${ULTS[k].desc}</div></div>`
-    : `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div></div>`;
+  const list = shopRot().ult.filter(k => ULTS[k] && !ownsUlt(k)); // tanda de esta hora; lo que ya tienes no sale (pedido del dueño)
+  el.innerHTML = `<div class="tsec">${shopTimerHtml()}${list.length ? `<div class="ultlist">${list.map(k =>
+    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
   el.querySelectorAll('[data-ultbuy]').forEach(b => b.onclick = async () => {
     const k = b.dataset.ultbuy;
     if (save.coins < ULT_COST || !await ask(`¿Desbloquear ${ULTS[k].name} por ${ULT_COST} monedas? Quedará disponible para todos tus monstruos.`, { ok: 'Desbloquear' })) return;
@@ -6195,7 +6231,44 @@ $('btnFree').onclick = async () => {
 if (!BOSS_OPEN) document.querySelector('[data-mode="boss"]').textContent = '🔒 Jefe · pronto';
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => b.dataset.mode === 'ffa' ? openTeamPick() : goBattle(b.dataset.mode, [cur()]));
 // "Luchar" abre los modos de pelea (y la pelea local); ✕ los cierra. Se cierran solos al cambiar de monstruo o volver al rancho.
-const fightMenu = open => $('homePanel').classList.toggle('fightOpen', !!open);
+const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); };
+// «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; toma una prenda y arrástrala hasta tu monstruo para ponérsela (también en el granero). Tocar una que lleva puesta se la quita.
+function dressMenu(open) {
+  const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('dressOpen'); dressDrop(); return; }
+  P.classList.remove('fightOpen'); P.classList.add('dressOpen'); dressRender();
+}
+function dressRender() {
+  const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
+  const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
+  $('dressHint').textContent = own.length ? 'Arrastra una prenda hasta tu monstruo' : '';
+  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b></div>`).join('')
+    : `<div class="dempty">Todavía no tienes ropa para ${esc(rec.name)}: se compra en la Tienda del pueblo (pestaña «Ropa»).</div>`;
+}
+function dressPut(id, on) { // on = true: ponérsela; false: quitársela
+  const rec = cur(), w = WEAR_BY[id]; if (!rec || !w || !ownsWear(id)) return;
+  rec.outfit = { ...(rec.outfit || {}) }; if (on) rec.outfit[w.slot] = id; else if (rec.outfit[w.slot] === id) delete rec.outfit[w.slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit;
+  persist(); dressRender(); if (homePage === 2) renderTrain();
+  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
+}
+let DRESS = null; // arrastre en curso: { id, c, x0, y0, drag, gh }
+const dressOver = (x, y) => { if (!show || !homeView) return false; const p = toLocal({ clientX: x, clientY: y }), sz = show.estSize(); return Math.abs(p.x - show.gx) < sz.w * 0.75 && p.y + show.z < 40 && p.y + show.z > -sz.h * 1.3; };
+function dressDrop() { if (DRESS) { if (DRESS.gh) DRESS.gh.remove(); if (DRESS.c) DRESS.c.classList.remove('lift'); } DRESS = null; }
+$('btnDress').onclick = () => dressMenu(true);
+$('dressOk').onclick = () => dressMenu(false);
+$('dressRow').addEventListener('pointerdown', e => { const c = e.target.closest('.dcard'); if (!c) return; dressDrop(); DRESS = { id: c.dataset.w, c, x0: e.clientX, y0: e.clientY, pid: e.pointerId, drag: false }; });
+addEventListener('pointermove', e => {
+  const D = DRESS; if (!D || e.pointerId !== D.pid) return;
+  const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if (!D.drag) { if (dy < -10 && -dy > Math.abs(dx) * 1.1) { D.drag = true; D.c.classList.add('lift'); const g = D.gh = document.createElement('img'); g.className = 'dghost'; g.src = wearThumb(D.id); document.body.appendChild(g); SFX.tap(); } else if (Math.abs(dx) > 12) { dressDrop(); return; } else return; }
+  D.gh.style.transform = ''; D.gh.style.left = e.clientX + 'px'; D.gh.style.top = (e.clientY - 30) + 'px'; D.gh.classList.toggle('hot', dressOver(e.clientX, e.clientY - 30));
+  e.preventDefault();
+}, { passive: false });
+addEventListener('pointerup', e => {
+  const D = DRESS; if (!D || e.pointerId !== D.pid) return;
+  if (D.drag) { const ok = dressOver(e.clientX, e.clientY - 30); dressDrop(); if (ok) dressPut(D.id, true); }
+  else { dressDrop(); const w = WEAR_BY[D.id], rec = cur(); if (w && rec && (rec.outfit || {})[w.slot] === D.id) dressPut(D.id, false); else { D.c.classList.remove('nudge'); void D.c.offsetWidth; D.c.classList.add('nudge'); $('dressHint').textContent = '¡Arrástrala hacia arriba, hasta tu monstruo!'; } }
+});
+addEventListener('pointercancel', e => { if (DRESS && e.pointerId === DRESS.pid) dressDrop(); });
 $('btnFight').onclick = () => fightMenu(true);
 
 // ---------- Ajustes: exportar / importar partida ----------
@@ -6211,7 +6284,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Ropa» en la Tienda del pueblo: 60 prendas y accesorios (sombreros, coronas, lentes, collares, poleras, capas, mochilas, guantes, zapatos y más). Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas, en «Ropa».', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Tus monstruos que los tenían los reciben como accesorios, ya puestos.'] },
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Ropa» en la Tienda del pueblo: 60 prendas y accesorios (sombreros, coronas, lentes, collares, poleras, capas, mochilas, guantes, zapatos y más). Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas, en «Ropa».', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Tus monstruos que los tenían los reciben como accesorios, ya puestos.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Ropa sale una tanda sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «👕 Vestir» junto a Luchar (y en el granero): abre tu ropa abajo; desliza para buscar, toma una prenda y arrástrala hasta tu monstruo para ponérsela. Toca una que lleva puesta para quitársela.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -7587,6 +7660,7 @@ function loopFrame(now) {
   if (scene === 'home' && show && frame % 20 === 0) { show.baseEmo = baseEmoFor(cur()); show.battered = isBattered(cur()); } // se le pasa la felicidad, recupera corazones
   if (scene === 'home' && homePage === 1 && homeEmpty != null && frame % 120 === 0) renderSlotBtns(); // cuenta hasta el próximo huevo
   if (scene === 'home' && frame % 60 === 59 && !ranchMode && save.monsters.length && cur() && cur().stage !== 'egg') moralRefresh(cur()); // (la moral baja con el tiempo)
+  if (frame % 60 === 30 && save) shopTick(); // la Tienda cambia cada hora
   if (scene === 'home' && ++frame % 20 === 0 && save.monsters.length && (cur().restUntil || cur().napUntil || cur().heartAt || cur().readyAt || (cur().lives < MAX_LIVES && cur().stage !== 'egg'))) { if (wakeUp()) renderHome(); else if (cur().stage === 'egg') updateEggSub(); else { updateRest(); updateSub(); } }
   if (!document.hidden && ((scene === 'home' && ranchMode) || scene === 'barn')) { const night = dayInfo().dark > 0.2, wint = seasonInfo() === 'invierno'; if (!wint && Math.random() < dt * (night ? 0.9 : 0.22)) (night ? SFX.cricket : SFX.bird)(); if (wint && Math.random() < dt * 0.12) SFX.wind(); } // ambiente del rancho: pajaritos de día, grillos de noche, viento en invierno
 }
