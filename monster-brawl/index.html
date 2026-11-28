@@ -1152,12 +1152,13 @@ function pickParts(seed, stage) {
       const k0 = r.w(W), k = k0 === 'nada' ? null : k0; if (!k) continue; tot[k]++; if (Math.max(si, PART_FROM[k]) <= last) c[k]++; } }); // null = no sale nada
   return c;
 }
-const MOUTH_SPECIAL = ['beak', 'mandibles', 'none', 'trunk', 'tentacles']; // bocas que no son una línea: no cambian con la expresión ni se mueven (pedido del dueño)
+const MOUTH_SPECIAL = ['beak', 'mandibles', 'none', 'trunk', 'tentacles', 'blep']; // bocas que no son una línea: no cambian con la expresión ni se mueven (pedido del dueño)
 const LOOKS = { head: ['round', 'wide', 'tall', 'square', 'tri', 'pear', 'heart', 'hex', 'mushroom', 'bean'], torso: ['oval', 'box'], hand: ['fist', 'claw', 'blade', 'paw', 'pincer', 'tentacle'],
   feet: ['round', 'claw', 'hoof', 'flat', 'talon', 'boot'], wing: ['bat', 'feather', 'bug', 'butterfly', 'flame', 'leaf'], tip: ['none', 'spike', 'ball', 'fin', 'flame', 'heart', 'fork', 'stinger', 'tuft'],
   horn: ['spike', 'antler', 'curl'], ear: ['cat', 'round', 'bunny', 'fin'], antenna: ['ball', 'glow', 'leaf'], mouth: ['smile', 'fangs', 'open', 'beak', 'teeth', 'tusks', 'tongue', 'mandibles', 'whiskers'],
   pupil: ['round', 'slit', 'bar', 'dot', 'ring', 'star', 'heart', 'diamond', 'spiral'] }; // todas las variantes de cada parte, igual de probables
 const LOOKS_NEW7 = { head: ['drop', 'cloud', 'oct'], torso: ['pear', 'egg'], hand: ['mace', 'finger'], feet: ['roots', 'sock'], wing: ['fin', 'petal'], tip: ['club', 'bow', 'feather'], horn: ['crescent', 'knob'], ear: ['bat', 'tuft'], antenna: ['heart', 'spiral'], mouth: ['snaggle', 'drool'], pupil: ['square', 'flower'] }; // gen 7 (pedido del dueño)
+const LOOKS_NEW19 = { head: ['mochi', 'kitty'], pupil: ['sparkle', 'glossy'], ear: ['bear', 'heart'], antenna: ['bow', 'sprout'], tip: ['pompom', 'ribbon'], wing: ['fairy'], mouth: ['blep'] }; // gen 19 (pedido del dueño): un set de partes tiernas
 const LOOKS_NEW13 = { wing: ['mech', 'bone', 'cloud'], head: ['bell', 'shield', 'peanut'], torso: ['tri', 'shield'] }; // gen 13 (pedido del dueño): alas, cabezas y cuerpos que faltaban
 const LOOKS_NEW12 = { pupil: ['triangle', 'keyhole', 'twin'], horn: ['unicorn', 'saw', 'trident'], antenna: ['bolt', 'pompom', 'orb'], ear: ['leaf', 'spiky', 'fan'], mouth: ['grin', 'vampire', 'stitch', 'kiss', 'trunk', 'tentacles'],
   hand: ['glove', 'hammer', 'sucker'], feet: ['flipper', 'stilt', 'cloud'], tip: ['arrow', 'sun', 'bone'] }; // gen 12 (pedido del dueño)
@@ -1193,11 +1194,12 @@ function applyPlan(g, seed, gen) {
   } else if (P.plan === 'octopus') { g.legs.pairs = 0; g.arms.pairs = 0; g.shoulders.size = 0; g.neck.len = 0; g.tents = { n: 8, len: P.len * 1.1, thick: P.th * 1.3, oct: true }; } // pulpo: 8 tentáculos repartidos por el suelo
 }
 // Gen 10 (pedido del dueño): más anatomías, también para las demás partes del cuerpo (orejas, alas, antenas, ojos, pies, manos, hombros, boca, cola, panza)
+const ANATOMY19 = ['chibi', 'mofletes', 'ojazos', 'regordete', 'patitas']; // gen 19 (pedido del dueño): anatomías tiernas
 const ANATOMY10 = ['orejon', 'alon', 'antenudo', 'ojon', 'ojitos', 'paton', 'forzudo', 'hombrudo', 'bocon', 'colagruesa', 'cabecita', 'panzon'];
 function applyAnatomy9(g, seed, gen = 9) {
-  const r = rng((seed ^ (gen >= 10 ? 0x5be0cd19 : 0x9b05688c)) >>> 0), list = [], A = pickParts(seed, 'adult'); // se elige mirando las partes que tendrá de adulto (así es la misma en todas las etapas)
-  const need = { zancudo: A.legs, brazilargo: A.arms, colilargo: A.tail, cornudo: A.horns, orejon: A.ears, alon: A.wings, antenudo: A.antennae, paton: A.legs, forzudo: A.arms, hombrudo: A.shoulders && A.arms, colagruesa: A.tail, panzon: A.torso };
-  const ok = a => !(a in need) || need[a] > 0, pool = (gen >= 10 ? [...ANATOMY9, ...ANATOMY10] : ANATOMY9).filter(ok); // gen 9 sigue sorteando igual que antes
+  const r = rng((seed ^ (gen >= 19 ? 0x28aed2a6 : gen >= 10 ? 0x5be0cd19 : 0x9b05688c)) >>> 0), list = [], A = pickParts(seed, 'adult'); // (gen 19: otro flujo, con las tiernas en la lista) // se elige mirando las partes que tendrá de adulto (así es la misma en todas las etapas)
+  const need = { zancudo: A.legs, brazilargo: A.arms, colilargo: A.tail, cornudo: A.horns, orejon: A.ears, alon: A.wings, antenudo: A.antennae, paton: A.legs, forzudo: A.arms, hombrudo: A.shoulders && A.arms, colagruesa: A.tail, panzon: A.torso, patitas: A.legs };
+  const ok = a => !(a in need) || need[a] > 0, pool = (gen >= 19 ? [...ANATOMY9, ...ANATOMY10, ...ANATOMY19] : gen >= 10 ? [...ANATOMY9, ...ANATOMY10] : ANATOMY9).filter(ok); // gen 9 sigue sorteando igual que antes
   const u0 = r.f(0, 1), a0 = r.pick(pool); if (gen >= 16 ? Math.floor(u0 * (pool.length + 1)) < pool.length : u0 < 0.7) list.push(gen >= 16 ? pool[Math.floor(u0 * (pool.length + 1))] : a0); // gen 16: cada anatomía (y «ninguna») igual de probable
   if (list.length && r.f(0, 1) < 0.25) { const b = r.pick(pool); if (!list.includes(b)) list.push(b); }
   const sc = (o, ks, k) => { if (o) for (const q of ks) if (typeof o[q] === 'number') o[q] *= k; };
@@ -1222,9 +1224,14 @@ function applyAnatomy9(g, seed, gen = 9) {
     else if (a === 'bocon') { g.mouth.w = Math.min(0.9, g.mouth.w * 1.45); } // boca de oreja a oreja
     else if (a === 'colagruesa') { sc(g.tail, ['thick'], 1.8); } // cola gruesa
     else if (a === 'cabecita') { sc(g.head, ['w', 'h'], 0.7); } // cabeza chiquita
+    else if (a === 'chibi') { sc(g.head, ['w', 'h'], 1.45); for (const t of ['upper', 'mid', 'lower']) sc(g.torso[t], ['w', 'h'], 0.78); sc(g.arms, ['upper', 'fore'], 0.65); sc(g.legs, ['upper', 'lower'], 0.6); sc(g.feet, ['size'], 0.85); g.neck.len *= 0.4; if (!g.eyes.big) g.eyes.size *= 1.3; } // cabezota, cuerpito y patitas cortas
+    else if (a === 'mofletes') { g.blush = true; } // cachetes rosados
+    else if (a === 'ojazos') { if (!g.eyes.big) g.eyes.size = Math.min(g.eyes.size * 1.6, g.head.w * (g.eyes.count <= 1 ? 0.34 : g.eyes.count === 2 ? 0.23 : 0.17)); g.eyes.shine = true; } // ojos grandes y brillantes
+    else if (a === 'regordete') { for (const t of ['upper', 'mid', 'lower']) { sc(g.torso[t], ['w'], 1.35); sc(g.torso[t], ['h'], 1.12); } sc(g.arms, ['upper', 'fore'], 0.8); sc(g.legs, ['upper', 'lower'], 0.7); sc(g.arms, ['thick'], 1.25); sc(g.legs, ['thick'], 1.3); } // redondito
+    else if (a === 'patitas') { sc(g.legs, ['upper', 'lower'], 0.5); sc(g.feet, ['size'], 0.8); } // patitas cortitas
     else if (a === 'panzon') { const t = g.torso.lower || g.torso.mid || g.torso.upper; sc(t, ['w'], 1.55); sc(t, ['h'], 1.3); } // panza grande (el trozo de más abajo)
   }
-  if (list.includes('cabecita') && !g.eyes.big) { const n = g.eyes.count, mR = n <= 1 ? 0.5 : n === 2 ? 0.34 : n === 3 ? 0.3 : 0.24; g.eyes.size = Math.max(3, Math.min(g.eyes.size, g.head.w / 2 * mR, g.head.h / 2 * 0.42)); } // que los ojos quepan en la cabeza chica
+  if ((list.includes('cabecita') || list.includes('chibi')) && !g.eyes.big) { const n = g.eyes.count, mR = n <= 1 ? 0.5 : n === 2 ? 0.34 : n === 3 ? 0.3 : 0.24; g.eyes.size = Math.max(3, Math.min(g.eyes.size, g.head.w / 2 * mR, g.head.h / 2 * 0.42)); } // que los ojos quepan en la cabeza chica
   g.anatomy = list;
 }
 const LOOKS_NEW = { hand: ['hook', 'mitten'], feet: ['webbed', 'pawpad'], wing: ['crystal'], tip: ['leaf', 'star'], horn: ['twist', 'stub'], ear: ['elf', 'droopy'], antenna: ['star', 'feather'], mouth: ['zigzag', 'buck'], pupil: ['cross', 'moon'] }; // gen 6 (pedido del dueño): sólo los monstruos nuevos; los de antes se ven igual
@@ -1332,6 +1339,7 @@ function genome5(seed, stage, v6 = false) {
   if (v6 >= 9) { const r9 = rng((seed ^ 0x1f83d9ab) >>> 0); for (const k in LOOKS_NEW9) { const nn = LOOKS_NEW9[k].length, tot = LOOKS[k].length + (LOOKS_NEW[k] || []).length + (LOOKS_NEW7[k] || []).length + nn, u = r9.f(0, 1), q = r9.pick(LOOKS_NEW9[k]); if (u < nn / tot) look[k] = q; } } // gen 9: formas nuevas, con la misma chance que cada una de las otras
   if (v6 >= 12) { const r12 = rng((seed ^ 0x6c62272e) >>> 0); for (const k in LOOKS_NEW12) { const nn = LOOKS_NEW12[k].length, tot = LOOKS[k].length + (LOOKS_NEW[k] || []).length + (LOOKS_NEW7[k] || []).length + (LOOKS_NEW9[k] || []).length + nn, u = r12.f(0, 1), q = r12.pick(LOOKS_NEW12[k]); if (u < nn / tot) look[k] = q; } } // gen 12: más partes, con la misma chance que cada una de las otras
   if (v6 >= 13) { const r13 = rng((seed ^ 0x3a8c1d27) >>> 0); for (const k in LOOKS_NEW13) { const nn = LOOKS_NEW13[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12].reduce((t, T) => t + (T[k] || []).length, 0) + nn, u = r13.f(0, 1), q = r13.pick(LOOKS_NEW13[k]); if (u < nn / tot) look[k] = q; } } // gen 13
+  if (v6 >= 19) { const r19 = rng((seed ^ 0x2b7e1516) >>> 0); for (const k in LOOKS_NEW19) { const nn = LOOKS_NEW19[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12, LOOKS_NEW13].reduce((t, T) => t + (T[k] || []).length, 0) - (k === 'mouth' ? 1 : 0) /* (sin el besito) */ + nn, u = r19.f(0, 1), q = r19.pick(LOOKS_NEW19[k]); if (u < nn / tot) look[k] = q; } } // gen 19: partes tiernas, con la misma chance que cada una de las otras
   if (look.mouth === 'kiss') look.mouth = ['grin', 'vampire', 'stitch', 'trunk', 'tentacles'][(seed >>> 3) % 5]; // la boca de besito se quitó (pedido del dueño): los que la tenían reciben otra de las nuevas
   const dims = { mid: { w: r.f(30, 80), h: r.f(16, 32) }, lower: { w: r.f(28, 80), h: r.f(16, 32) }, neck: r.f(8, 30), shoulder: r.f(7, 15), ear: r.f(0.28, 0.5), antLen: r.f(0.5, 0.95), eyeY: r.f(-0.35, 0.02), eyeSp: r.f(0.36, 0.52) };
   g.head.shape = look.head; g.torso.shape = look.torso; g.arms.hand = look.hand; g.feet.type = look.feet; g.wings.type = look.wing; g.tail.tip = look.tip; g.horns.style = look.horn;
@@ -1772,6 +1780,11 @@ function shapePath(ctx, shape, x, y, w, h) {
   } else if (shape === 'shield') { // escudo: arriba plano y abajo en punta
     ctx.moveTo(x - w / 2, y - h * 0.42); ctx.quadraticCurveTo(x - w / 2, y - h / 2, x - w * 0.4, y - h / 2); ctx.lineTo(x + w * 0.4, y - h / 2); ctx.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h * 0.42);
     ctx.bezierCurveTo(x + w / 2, y + h * 0.1, x + w * 0.2, y + h * 0.35, x, y + h / 2); ctx.bezierCurveTo(x - w * 0.2, y + h * 0.35, x - w / 2, y + h * 0.1, x - w / 2, y - h * 0.42); ctx.closePath();
+  } else if (shape === 'mochi') { // mochi: redondita y aplastada abajo
+    ctx.moveTo(x - w / 2, y + h * 0.15); ctx.bezierCurveTo(x - w / 2, y - h * 0.64, x + w / 2, y - h * 0.64, x + w / 2, y + h * 0.15); ctx.bezierCurveTo(x + w / 2, y + h * 0.52, x - w / 2, y + h * 0.52, x - w / 2, y + h * 0.15); ctx.closePath();
+  } else if (shape === 'kitty') { // redonda con dos puntitas de gato arriba
+    ctx.moveTo(x - w * 0.5, y + h * 0.05); ctx.bezierCurveTo(x - w * 0.5, y + h * 0.54, x + w * 0.5, y + h * 0.54, x + w * 0.5, y + h * 0.05);
+    ctx.lineTo(x + w * 0.47, y - h * 0.2); ctx.lineTo(x + w * 0.4, y - h * 0.62); ctx.lineTo(x + w * 0.16, y - h * 0.42); ctx.quadraticCurveTo(x, y - h * 0.48, x - w * 0.16, y - h * 0.42); ctx.lineTo(x - w * 0.4, y - h * 0.62); ctx.lineTo(x - w * 0.47, y - h * 0.2); ctx.closePath();
   } else if (shape === 'peanut') { // maní: dos bultos
     ctx.ellipse(x, y - h * 0.22, w * 0.42, h * 0.3, 0, Math.PI * 0.85, Math.PI * 2.15); ctx.ellipse(x, y + h * 0.2, w / 2, h * 0.31, 0, -Math.PI * 0.15, Math.PI * 1.15); ctx.closePath();
   } else if (shape === 'tri') { // hombros anchos y cintura angosta
@@ -2902,6 +2915,11 @@ class Monster {
       ctx.save(); ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.lineTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.lineTo(P(0.05, 0.4).x, P(0.05, 0.4).y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
       const bone = (a, c) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.lineCap = 'round'; ctx.lineWidth = L * 0.07 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = L * 0.07; ctx.strokeStyle = '#efe7d2'; ctx.stroke(); };
       bone(b, j); bone(j, t); bone(j, f1); bone(j, f2); ctx.beginPath(); ctx.arc(j.x, j.y, L * 0.06, 0, TAU); fillStroke(ctx, '#efe7d2', C.ol, lw * 0.8);
+    } else if (g.wings.type === 'fairy') { // de hada: dos lóbulos redondos y translúcidos, con brillitos
+      const a0 = Math.atan2(uy, ux); ctx.save(); ctx.translate(b.x, b.y);
+      for (const [ro, k2] of [[-0.35, 1], [0.45, 0.7]]) { ctx.save(); ctx.rotate(a0 + ro); ctx.globalAlpha *= 0.78; ctx.beginPath(); ctx.ellipse(L * 0.5 * k2, 0, L * 0.55 * k2, L * 0.32 * k2, 0, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.8); ctx.restore(); }
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; for (let k = 0; k < 3; k++) { const an = a0 + (k - 1) * 0.35, rr = L * (0.35 + 0.18 * k), tw = 0.5 + 0.5 * Math.sin(this.t * 4 + k * 2); ctx.beginPath(); ctx.arc(Math.cos(an) * rr, Math.sin(an) * rr, L * 0.035 * (0.5 + tw), 0, TAU); ctx.fill(); }
+      ctx.restore();
     } else if (g.wings.type === 'cloud') { // de nubes
       for (let k = 4; k >= 0; k--) { const f = 0.15 + k * 0.2, rr = L * (0.26 - k * 0.035), q = { x: b.x + dx * f + px * L * 0.08 * Math.sin(this.t * 2 + k), y: b.y + dy * f + py * L * 0.08 * Math.sin(this.t * 2 + k) }; ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, TAU); fillStroke(ctx, k % 2 ? '#eef3ff' : '#ffffff', C.ol, lw * 0.9); }
     } else if (g.wings.type === 'leaf') { // hoja con nervaduras
@@ -2929,6 +2947,8 @@ class Monster {
     switch (this.g.tail.tip) {
       case 'spike': hornPath(ctx, b.x, b.y, b.x + ux * th * 2.4, b.y + uy * th * 2.4, th * 1.2, 0); fillStroke(ctx, C.horn, C.ol, lw); break;
       case 'ball': ctx.beginPath(); ctx.arc(b.x, b.y, th * 1.1, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw); break;
+      case 'pompom': { const cx = b.x + ux * th * 0.9, cy = b.y + uy * th * 0.9, R = th * 1.35; for (let k = 0; k < 8; k++) { const an = k * TAU / 8 + this.t * 0.4; ctx.beginPath(); ctx.arc(cx + Math.cos(an) * R * 0.45, cy + Math.sin(an) * R * 0.45, R * 0.6, 0, TAU); fillStroke(ctx, '#fff7fb', C.ol, lw * 0.6); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.75, 0, TAU); ctx.fillStyle = '#fff7fb'; ctx.fill(); break; } // colita de algodón
+      case 'ribbon': { const cx = b.x - ux * th * 0.3, cy = b.y - uy * th * 0.3, nx = -uy, ny = ux, R = th * 1.3; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 + ux * R * 0.9, cy + ny * sd * R * 1.6 + uy * R * 0.9, cx + nx * sd * R * 1.5, cy + ny * sd * R * 1.5); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 - ux * R * 0.9, cy + ny * sd * R * 1.6 - uy * R * 0.9, cx, cy); fillStroke(ctx, C.accent, C.ol, lw * 0.8); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.8); break; } // moño en la cola
       case 'arrow': { const cx = b.x + ux * th * 0.6, cy = b.y + uy * th * 0.6, nx = -uy, ny = ux; ctx.beginPath(); ctx.moveTo(cx + ux * th * 2.4, cy + uy * th * 2.4); ctx.lineTo(cx + nx * th * 1.4, cy + ny * th * 1.4); ctx.lineTo(cx + ux * th * 0.6, cy + uy * th * 0.6); ctx.lineTo(cx - nx * th * 1.4, cy - ny * th * 1.4); ctx.closePath(); fillStroke(ctx, C.accent, C.ol, lw); break; } // flecha (de diablito)
       case 'sun': { const cx = b.x + ux * th * 1.4, cy = b.y + uy * th * 1.4, sp = this.t * 1.2; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = sp + k * Math.PI / 8, rr = k % 2 ? th * 1.05 : th * 1.75; k ? ctx.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr) : ctx.moveTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); } ctx.closePath(); fillStroke(ctx, 'hsl(42,100%,58%)', C.ol, lw); ctx.beginPath(); ctx.arc(cx, cy, th * 0.8, 0, TAU); fillStroke(ctx, 'hsl(52,100%,70%)', C.ol, lw * 0.6); break; } // sol que gira
       case 'bone': { const cx = b.x + ux * th * 1.5, cy = b.y + uy * th * 1.5, nx = -uy, ny = ux, L2 = th * 1.2; ctx.beginPath(); ctx.moveTo(cx - ux * L2, cy - uy * L2); ctx.lineTo(cx + ux * L2, cy + uy * L2); ctx.lineCap = 'round'; ctx.lineWidth = th * 0.9 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.9; ctx.strokeStyle = '#f3ecd8'; ctx.stroke(); for (const e2 of [-1, 1]) for (const o of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + ux * L2 * e2 + nx * th * 0.45 * o, cy + uy * L2 * e2 + ny * th * 0.45 * o, th * 0.5, 0, TAU); fillStroke(ctx, '#f3ecd8', C.ol, lw * 0.7); } break; } // hueso
@@ -2982,6 +3002,8 @@ class Monster {
       else if (type === 'leaf') { const L = Math.hypot(tp.x - b.x, tp.y - b.y), ang = Math.atan2(tp.y - b.y, tp.x - b.x) + Math.sin(this.t * 2 + e.sd) * 0.06; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.5, -W0 * 0.9, L * 1.05, 0); ctx.quadraticCurveTo(L * 0.5, W0 * 0.9, 0, 0); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.moveTo(L * 0.1, 0); ctx.lineTo(L * 0.9, 0); ctx.lineWidth = lw * 0.6; ctx.stroke(); ctx.restore(); } // hoja
       else if (type === 'spiky') { const L = Math.hypot(tp.x - b.x, tp.y - b.y), ang = Math.atan2(tp.y - b.y, tp.x - b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, -W0 * 0.55); for (let q = 1; q <= 3; q++) { ctx.lineTo(L * (q / 3), -W0 * 0.55 * (1 - q / 3) - W0 * 0.35); ctx.lineTo(L * (q / 3) - L * 0.12, -W0 * 0.1 * (1 - q / 3)); } ctx.lineTo(L * 1.05, 0); ctx.lineTo(L * 0.3, W0 * 0.5); ctx.lineTo(0, W0 * 0.55); ctx.closePath(); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.restore(); } // en púas
       else if (type === 'fan') { const ang = Math.atan2(tp.y - b.y, tp.x - b.x), L = Math.hypot(tp.x - b.x, tp.y - b.y) * 1.1, fl = Math.sin(this.t * 3 + e.sd) * 0.08; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, L, ang - 0.55 + fl, ang + 0.55 + fl); ctx.closePath(); fillStroke(ctx, C.accent, C.ol, lw); ctx.beginPath(); for (const o of [-0.3, 0, 0.3]) { ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(ang + o + fl) * L * 0.92, b.y + Math.sin(ang + o + fl) * L * 0.92); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); } // abanico (de pez)
+      else if (type === 'bear') { const q = { x: lerp(b.x, tp.x, 0.6), y: lerp(b.y, tp.y, 0.6) }; ctx.beginPath(); ctx.arc(q.x, q.y, W0 * 0.5, 0, TAU); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.arc(q.x, q.y + W0 * 0.06, W0 * 0.27, 0, TAU); ctx.fillStyle = inner; ctx.fill(); } // de osito
+      else if (type === 'heart') { const q = { x: lerp(b.x, tp.x, 0.75), y: lerp(b.y, tp.y, 0.75) }; heartPath(ctx, q.x, q.y, W0 * 0.62); fillStroke(ctx, C.body, C.ol, lw * 1.2); heartPath(ctx, q.x, q.y + W0 * 0.05, W0 * 0.34); ctx.fillStyle = inner; ctx.fill(); } // de corazón
       else if (type === 'droopy') { const sw = Math.sin(this.t * 2 + e.sd) * 0.08, ang = Math.PI / 2 - e.sd * (0.35 + sw), Lr = W0 * 1.9; ctx.save(); ctx.translate(b.x + e.sd * W0 * 0.3, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.ellipse(Lr / 2, 0, Lr / 2 + W0 * 0.1, W0 * 0.5, 0, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 1.2); ctx.restore(); } // caída, como de perro
       else { hornPath(ctx, b.x, b.y, tp.x, tp.y, W0 * 1.2, 0.5 * e.sd); fillStroke(ctx, C.accent, C.ol, lw); ctx.beginPath(); for (const q of [0.35, 0.65]) { ctx.moveTo(b.x, b.y); ctx.lineTo(lerp(b.x, tp.x, 0.9) + (tp.y - b.y) * (q - 0.5) * 0.5, lerp(b.y, tp.y, 0.9) - (tp.x - b.x) * (q - 0.5) * 0.5); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); }
     }
@@ -3001,6 +3023,8 @@ class Monster {
       else if (g.antennae.tip === 'orb') { const a2 = this.t * 2 + a.i; ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 1.1, 0, TAU); fillStroke(ctx, 'hsla(200,90%,80%,.85)', C.ol, lw * 0.7); ctx.beginPath(); ctx.ellipse(p2.x, p2.y, r * 2, r * 0.6, 0.4, 0, TAU); ctx.lineWidth = lw * 0.7; ctx.strokeStyle = C.accent; ctx.stroke(); ctx.beginPath(); ctx.arc(p2.x + Math.cos(a2) * r * 2, p2.y + Math.sin(a2) * r * 0.6 + Math.cos(a2) * r * 0.8, r * 0.35, 0, TAU); ctx.fillStyle = C.accent; ctx.fill(); } // esfera con anillo y lunita que gira
       else if (g.antennae.tip === 'bulb') { const on = Math.sin(this.t * 3 + a.i) > -0.3; if (on) { ctx.fillStyle = 'rgba(255,240,150,.35)'; ctx.beginPath(); ctx.arc(p2.x, p2.y - r * 0.4, r * 2.6, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(p2.x, p2.y - r * 0.4, r * 1.25, 0, TAU); fillStroke(ctx, on ? '#fff3a6' : '#c9c2a0', C.ol, lw * 0.7); ctx.beginPath(); rrect(ctx, p2.x - r * 0.6, p2.y + r * 0.6, r * 1.2, r * 0.7, r * 0.2); fillStroke(ctx, '#9a9aa8', C.ol, lw * 0.6); } // ampolleta que parpadea
       else if (g.antennae.tip === 'flower') { const sp = this.t * 0.8 + a.i; for (let k = 0; k < 5; k++) { const an = sp + k * TAU / 5; ctx.beginPath(); ctx.arc(p2.x + Math.cos(an) * r * 1.05, p2.y + Math.sin(an) * r * 1.05, r * 0.8, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.6); } ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 0.75, 0, TAU); fillStroke(ctx, 'hsl(48,95%,60%)', C.ol, lw * 0.6); } // flor
+      else if (g.antennae.tip === 'bow') { const R = r * 1.5, sw = Math.sin(this.t * 2 + a.i) * 0.08; ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(sw); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sd * R * 1.4, -R * 0.9, sd * R * 1.3, 0); ctx.quadraticCurveTo(sd * R * 1.4, R * 0.9, 0, 0); fillStroke(ctx, C.accent, C.ol, lw * 0.7); } ctx.beginPath(); ctx.arc(0, 0, R * 0.38, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.7); ctx.restore(); } // moño
+      else if (g.antennae.tip === 'sprout') { const sw = Math.sin(this.t * 2.2 + a.i) * 0.15; ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(sw); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sd * r * 1.2, -r * 1.9, sd * r * 2.6, -r * 0.9); ctx.quadraticCurveTo(sd * r * 1.3, -r * 0.2, 0, 0); fillStroke(ctx, 'hsl(110,55%,52%)', C.ol, lw * 0.7); } ctx.restore(); } // brotecito
       else if (g.antennae.tip === 'feather') { const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x); ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(ang); ctx.beginPath(); ctx.ellipse(r * 1.6, 0, r * 2.2, r * 0.9, 0, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.6); ctx.beginPath(); ctx.moveTo(-r * 0.4, 0); ctx.lineTo(r * 3.6, 0); for (let q = 0; q < 4; q++) { ctx.moveTo(r * (0.4 + q * 0.8), 0); ctx.lineTo(r * (0.9 + q * 0.8), -r * 0.7); ctx.moveTo(r * (0.4 + q * 0.8), 0); ctx.lineTo(r * (0.9 + q * 0.8), r * 0.7); } ctx.lineWidth = lw * 0.5; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.restore(); }
       else { ctx.beginPath(); ctx.arc(p2.x, p2.y, r, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.7); }
     }
@@ -3080,7 +3104,8 @@ class Monster {
         if (g.eyes.pupils === 1) this.drawPupil(ctx, ex + lx, ey + ly, pr, C);
         else if (g.eyes.pupils === 2) { this.drawPupil(ctx, ex + lx - pr * 0.55, ey + ly, pr * 0.65, C); this.drawPupil(ctx, ex + lx + pr * 0.55, ey + ly, pr * 0.65, C); }
         ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(ex - er * 0.35, ey - er * 0.38, er * 0.22, 0, TAU); ctx.fill();
-        if (E === 'energetic') { ctx.beginPath(); ctx.arc(ex + er * 0.3, ey + er * 0.28, er * 0.12, 0, TAU); ctx.fill(); } // ojos con brillo extra
+        if (E === 'energetic' || g.eyes.shine) { ctx.beginPath(); ctx.arc(ex + er * 0.3, ey + er * 0.28, er * 0.12, 0, TAU); ctx.fill(); } // ojos con brillo extra
+        if (g.eyes.shine) { ctx.beginPath(); ctx.arc(ex - er * 0.12, ey - er * 0.55, er * 0.09, 0, TAU); ctx.fill(); } // «ojazos»: un brillito más
       }
       const lid = lidDef ? [lidDef[0], lidDef[1] * -side] : (g.eyes.lid && E === 'neutral' ? [-0.45, g.eyes.lidAng * (ex < 0 ? 1 : -1)] : null);
       if (lid) {
@@ -3101,6 +3126,7 @@ class Monster {
 
     // ---------- Boca ----------
     const my = g.mouth.y * hh, mw = g.mouth.w * hw;
+    if (g.blush) { ctx.fillStyle = 'rgba(255,120,150,.45)'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * hw * 0.56, my - hh * 0.14, hw * 0.17, hh * 0.09, 0, 0, TAU); ctx.fill(); } } // «mofletes»: cachetes rosados
     const calm = typeof scene === 'undefined' || scene !== 'battle', lineM = !MOUTH_SPECIAL.includes(g.mouth.type);
     const keepM = !lineM; // las bocas de línea cambian con la expresión (fuera y dentro de la pelea); las especiales (pico y mandíbulas) no cambian ni se mueven nunca (pedido del dueño)
     const Em = keepM ? 'neutral' : E;
@@ -3206,6 +3232,10 @@ class Monster {
           ctx.beginPath(); ctx.moveTo(-mw * 0.85, my); ctx.quadraticCurveTo(0, my + mw * (0.2 + o * 0.5), mw * 0.85, my); ctx.stroke();
           ctx.beginPath(); for (let q = -2; q <= 2; q++) { const x = q * mw * 0.32, y = my + mw * 0.1 * (1 - (q / 2.5) ** 2); ctx.moveTo(x - mw * 0.06, y - mw * 0.16); ctx.lineTo(x + mw * 0.06, y + mw * 0.16); } ctx.lineWidth = lw * 0.8; ctx.stroke(); break;
         }
+        case 'blep': { // boquita de gato con la lengua afuera (no cambia con la expresión)
+          const tg = Math.sin(this.t * 2) * mw * 0.02; ctx.beginPath(); ctx.ellipse(0, my + mw * 0.14, mw * 0.15, mw * 0.2 + tg, 0, 0, Math.PI); ctx.fillStyle = '#ff8fab'; ctx.fill(); ctx.lineWidth = lw * 0.8; ctx.stroke(); ctx.lineWidth = lw * 1.2;
+          ctx.beginPath(); ctx.arc(-mw * 0.2, my, mw * 0.2, 0, Math.PI); ctx.moveTo(mw * 0.4, my); ctx.arc(mw * 0.2, my, mw * 0.2, 0, Math.PI); ctx.stroke(); break;
+        }
         case 'trunk': { // trompa (no cambia con la expresión)
           const L2 = mw * 1.6, sw = Math.sin(this.t * 1.8) * mw * 0.18; ctx.beginPath(); ctx.moveTo(-mw * 0.28, my - mw * 0.3); ctx.quadraticCurveTo(-mw * 0.32 + sw * 0.5, my + L2 * 0.6, mw * 0.25 + sw, my + L2); ctx.lineTo(mw * 0.55 + sw, my + L2 * 0.9); ctx.quadraticCurveTo(mw * 0.1 + sw * 0.5, my + L2 * 0.55, mw * 0.28, my - mw * 0.3); ctx.closePath(); fillStroke(ctx, C.body, C.ol, lw);
           ctx.beginPath(); for (const f of [0.35, 0.55, 0.75]) { ctx.moveTo(-mw * 0.25 + f * mw * 0.2 + sw * f, my + L2 * f * 0.9); ctx.lineTo(mw * 0.22 + f * mw * 0.15 + sw * f, my + L2 * f * 0.85); } ctx.lineWidth = lw * 0.5; ctx.stroke(); break; // se mece levemente (pedido del dueño)
@@ -3303,6 +3333,8 @@ class Monster {
       case 'triangle': ctx.moveTo(x, y - r * 1.05); ctx.lineTo(x + r * 0.95, y + r * 0.7); ctx.lineTo(x - r * 0.95, y + r * 0.7); ctx.closePath(); break; // triangular
       case 'keyhole': ctx.arc(x, y - r * 0.3, r * 0.55, 0, TAU); ctx.moveTo(x - r * 0.22, y); ctx.lineTo(x - r * 0.42, y + r * 0.95); ctx.lineTo(x + r * 0.42, y + r * 0.95); ctx.lineTo(x + r * 0.22, y); ctx.closePath(); break; // cerradura
       case 'twin': ctx.arc(x - r * 0.42, y, r * 0.48, 0, TAU); ctx.moveTo(x + r * 0.9, y); ctx.arc(x + r * 0.42, y, r * 0.48, 0, TAU); break; // dos pupilas en un ojo
+      case 'sparkle': ctx.arc(x, y, r * 1.1, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(x + r * 0.35, y - r * 0.42, r * 0.34, 0, TAU); ctx.arc(x - r * 0.42, y + r * 0.38, r * 0.16, 0, TAU); ctx.fill(); return; // brillante, con dos brillos
+      case 'glossy': { const gr = ctx.createLinearGradient(x, y - r, x, y + r); gr.addColorStop(0, C.pupil); gr.addColorStop(1, C.accent); ctx.fillStyle = gr; ctx.arc(x, y, r * 1.08, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(x - r * 0.15, y - r * 0.5, r * 0.5, r * 0.26, -0.3, 0, TAU); ctx.fill(); return; } // degradada y brillante
       default: ctx.arc(x, y, r, 0, TAU);
     }
     ctx.fill();
@@ -4136,7 +4168,7 @@ const MAX_LEVEL = 30; // nivel máximo (= Awakened)
 const stageForLevel = l => l >= STAGE_LV.awakened ? 'awakened' : l >= STAGE_LV.adult ? 'adult' : l >= STAGE_LV.teen ? 'teen' : l >= STAGE_LV.child ? 'child' : 'baby';
 function newRec(stage = 'egg') {
   const seed = (Math.random() * 4294967296) >>> 0;
-  const rec = { seed, name: rollGenome(seed).name, level: 1, xp: 0, wins: 0, losses: 0, stage, lives: MAX_LIVES, gen: 18, pts: {}, temper: randomTemper(seed), ultMode: 'save' };
+  const rec = { seed, name: rollGenome(seed).name, level: 1, xp: 0, wins: 0, losses: 0, stage, lives: MAX_LIVES, gen: 19, pts: {}, temper: randomTemper(seed), ultMode: 'save' };
   if (stage === 'egg') { rec.taps = 0; rec.need = 5 + Math.floor(Math.random() * 4); }
   return rec;
 }
@@ -5875,7 +5907,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.'] },
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con moño o con brotecito, cola con pompón o con moño, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
