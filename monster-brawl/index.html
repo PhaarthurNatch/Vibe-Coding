@@ -4555,7 +4555,8 @@ function ranchDeco() {
 }
 // ---------- Pueblo (pedido del dueño): la misma vista del rancho (parado en el centro, deslizar a los lados para girar), con la Tienda y el Criadero ----------
 const TOWN = { th: 0, vth: 0, drag: null, deco: null, hits: [], shop: false };
-const TOWN_COL_TH = -1.15; // (hacia dónde mira la cámara para tener el Coliseo al centro)
+const TOWN_COL_TH = -1.15;
+const TOWN_K = 1.45, TOWN_BK = 1.5; // el pueblo más amplio (pedido del dueño): todo ×1,45 más lejos y los edificios ×1,5 más grandes para que se sigan viendo bien // (hacia dónde mira la cámara para tener el Coliseo al centro)
 function townDeco() {
   if (TOWN.deco) return TOWN.deco;
   const r = rng(51723), d = [], at = (a, rr, o) => Object.assign({ x: Math.sin(a) * rr, z: -Math.cos(a) * rr }, o); // ángulo 0 = de frente al entrar; positivo = a la derecha
@@ -4567,8 +4568,8 @@ function townDeco() {
   for (let i = 0; i < 6; i++) { const a = r.f(0, TAU); d.push(at(a, r.f(0.5, 0.58), { k: 'bush', s: r.f(0.6, 0.9), h: r.i(95, 135) })); }
   const pathPts = Array.from({ length: 81 }, (_, i) => { const t = i / 80; return { x: -0.05 * Math.sin(TAU * t), z: 0.66 * t }; }); // camino a la salida (al rancho)
   for (let i = d.length - 1; i >= 0; i--) { const o = d[i]; if ((o.k === 'bush' || o.k === 'tree') && Math.min(...pathPts.map(q => Math.hypot(o.x - q.x, o.z - q.z))) < 0.12) d.splice(i, 1); }
-  for (const o of d) { o.x *= RANCH_RF; o.z *= RANCH_RF; }
-  return TOWN.deco = { d, flowers: [], path: pathPts.map(q => ({ x: q.x * RANCH_RF, z: q.z * RANCH_RF })), path2: [], pathW: 0.05 * RANCH_RF };
+  for (const o of d) { o.x *= RANCH_RF * TOWN_K; o.z *= RANCH_RF * TOWN_K; if (o.s) o.s *= TOWN_BK; }
+  return TOWN.deco = { d, flowers: [], path: pathPts.map(q => ({ x: q.x * RANCH_RF * TOWN_K, z: q.z * RANCH_RF * TOWN_K })), path2: [], pathW: 0.05 * RANCH_RF };
 }
 function townArea() { const A = AREA.ranch; return A && A.W === W && A.H === H ? A : { left: 16, top: 66, width: W - 32, height: H * 0.7, right: W - 16, bottom: 66 + H * 0.7 }; }
 function drawTown(c, r) { const th0 = RANCH.th, v0 = RANCH.view; RANCH.th = TOWN.th; TOWN.hits = []; drawRanch(c, r, { town: true, noNames: true }); TOWN.view = RANCH.view; RANCH.th = th0; RANCH.view = v0; }
@@ -4910,7 +4911,7 @@ function drawRanch(c, r, opt) {
   // pradera hasta el horizonte y, encima, el suelo del rancho (el círculo, desde el borde lejano hasta los pies)
   const gm = c.createLinearGradient(0, Yh, 0, r.bottom); gm.addColorStop(0, DI.g1); gm.addColorStop(1, DI.g2);
   c.fillStyle = gm; c.fillRect(0, Yh, W, r.bottom - Yh);
-  const RG = TW ? RANCH_RF * 0.62 : RANCH_RF, a0 = Math.acos(clamp((CAM_D - NEAR) / RG, -1, 1)); // (en el pueblo, una plaza más chica con los edificios alrededor)
+  const RG = TW ? RANCH_RF * 0.62 * TOWN_K : RANCH_RF, a0 = Math.acos(clamp((CAM_D - NEAR) / RG, -1, 1)); // (en el pueblo, una plaza más chica con los edificios alrededor)
   c.beginPath(); c.moveTo(-W, r.bottom + 400);
   for (let k = 0; k <= 80; k++) { const a = a0 + (TAU - 2 * a0) * k / 80, dd = CAM_D - RG * Math.cos(a); c.lineTo(cx + RG * Math.sin(a) * F / dd, Yh + camH / dd); }
   c.lineTo(2 * W, r.bottom + 400); c.closePath();
@@ -4988,7 +4989,7 @@ function drawRanch(c, r, opt) {
       c.restore(); c.save(); const q = P(d.x2, d.z2); c.globalAlpha = Math.min(near(p), near(q)); c.strokeStyle = '#a77a52'; c.lineCap = 'round';
       for (const hh of [18, 36]) { c.lineWidth = 4 * u * (p.sc + q.sc) / 2; c.beginPath(); c.moveTo(p.X, p.Y - hh * u * p.sc); c.lineTo(q.X, q.Y - hh * u * q.sc); c.stroke(); }
     } else if (d.k === 'shop' || d.k === 'nursery' || d.k === 'house' || d.k === 'gate' || d.k === 'lamp' || d.k === 'coliseum') { // edificios del pueblo (pedido del dueño)
-      const BK = d.k === 'lamp' ? 1 : 1.8, kk = k * BK; c.scale(BK, BK);
+      const BK = (d.k === 'lamp' ? 1 : 1.8) * TOWN_BK, kk = k * BK; c.scale(BK, BK);
       const nl = clamp(DI.dark / 0.3, 0, 1), win = nl > 0.05 ? `rgba(255,205,110,${0.5 + 0.5 * nl})` : '#bfe3ff', glow = (x, y, rr, a) => { if (nl > 0.05) (RANCH.barnGlow = RANCH.barnGlow || []).push([p.X + x * kk, p.Y + y * kk, rr * kk, nl * a]); };
       const hit = (w, h) => { if (TW && near(p) > 0.5) TOWN.hits.push({ k: d.k, x0: p.X - w * kk, x1: p.X + w * kk, y0: p.Y - h * kk, y1: p.Y + 10 * k, depth: p.Y }); };
       const sign = (txt, y, col) => { c.fillStyle = '#5b3a22'; c.fillRect(-62, y, 124, 30); c.fillStyle = col; c.font = '900 19px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, y + 16); c.textBaseline = 'alphabetic'; };
