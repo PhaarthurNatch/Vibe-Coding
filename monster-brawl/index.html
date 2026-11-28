@@ -340,7 +340,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
 .dempty{font-size:13px;color:var(--muted);padding:10px 4px}
 .shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
-.wslotn{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -354,7 +353,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="pager"><div class="track" id="track" style="transform:translateY(-33.3333%)">
   <div class="page pgShop">
     <div class="nav"><div class="name"><b>Tienda</b><span id="aSub"></span></div></div>
-    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Ropa</button><i></i></div>
+    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><i></i></div>
     <div class="shopview"><div class="shoptrack" id="shopTrack">
       <div class="panel tpanel shop" id="shopUlts"></div>
       <div class="panel tpanel shop" id="shopGenes"></div>
@@ -373,7 +372,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="panel" id="homePanel">
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
-    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">👕 Vestir</button></div>
+    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button></div>
     <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint"></span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
@@ -564,7 +563,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div>
 <div class="modal" id="wearPick">
   <div class="card">
-    <h2 style="font-size:22px" id="wpTitle">Ropa</h2>
+    <h2 style="font-size:22px" id="wpTitle">Gorro</h2>
     <p id="wpInfo"></p>
     <div class="tplist" id="wpList"></div>
     <div class="row"><button class="btn" id="wpOff" hidden>Quitar</button><button class="btn" id="wpNo">Cerrar</button></div>
@@ -1189,23 +1188,11 @@ const LOOKS = { head: ['round', 'wide', 'tall', 'square', 'tri', 'pear', 'heart'
   horn: ['spike', 'antler', 'curl'], ear: ['cat', 'round', 'bunny', 'fin'], antenna: ['ball', 'glow', 'leaf'], mouth: ['smile', 'fangs', 'open', 'beak', 'teeth', 'tusks', 'tongue', 'mandibles', 'whiskers'],
   pupil: ['round', 'slit', 'bar', 'dot', 'ring', 'star', 'heart', 'diamond', 'spiral'] }; // todas las variantes de cada parte, igual de probables
 const LOOKS_NEW7 = { head: ['drop', 'cloud', 'oct'], torso: ['pear', 'egg'], hand: ['mace', 'finger'], feet: ['roots', 'sock'], wing: ['fin', 'petal'], tip: ['club', 'bow', 'feather'], horn: ['crescent', 'knob'], ear: ['bat', 'tuft'], antenna: ['heart', 'spiral'], mouth: ['snaggle', 'drool'], pupil: ['square', 'flower'] }; // gen 7 (pedido del dueño)
-// ---------- Ropa y accesorios (pedido del dueño): cosméticos que se compran en la Tienda (pestaña «Ropa») y se ponen en Estadísticas ----------
+// ---------- Gorros (pedido del dueño; antes había ropa y accesorios de todo tipo y pidió dejar sólo gorros): cosméticos de la Tienda (pestaña «Gorros»), se ponen con «🎩 Vestir» ----------
 // rec.outfit = { ranura: id } por monstruo; save.wardrobe = ids comprados (de la cuenta, sirven para todos). No cambian nada en la pelea.
-const WEAR_SLOTS = { head: 'Cabeza', face: 'Cara', neck: 'Cuello', body: 'Cuerpo', back: 'Espalda', hand: 'Manos', feet: 'Pies', tail: 'Cola' };
-const WEAR = [
-  ['copa', 'Sombrero de copa', 'head', 80], ['gorra', 'Gorra', 'head', 40], ['lana', 'Gorro de lana', 'head', 40], ['corona', 'Corona', 'head', 150], ['mago', 'Sombrero de mago', 'head', 90],
-  ['fiesta', 'Gorro de fiesta', 'head', 40], ['vaquero', 'Sombrero vaquero', 'head', 70], ['chef', 'Gorro de chef', 'head', 60], ['vikingo', 'Casco vikingo', 'head', 90], ['flores', 'Corona de flores', 'head', 60],
-  ['audifonos', 'Audífonos', 'head', 70], ['aureola', 'Aureola', 'head', 120], ['conejo', 'Cintillo de conejo', 'head', 50], ['helice', 'Gorra con hélice', 'head', 60], ['pirata', 'Sombrero pirata', 'head', 80],
-  ['tiara', 'Tiara', 'head', 100], ['navidad', 'Gorro navideño', 'head', 50], ['mono', 'Moño', 'head', 30],
-  ['lentes', 'Lentes', 'face', 40], ['sol', 'Lentes de sol', 'face', 60], ['corazon', 'Lentes de corazón', 'face', 60], ['estrella', 'Lentes de estrella', 'face', 60], ['monoculo', 'Monóculo', 'face', 80],
-  ['parche', 'Parche de pirata', 'face', 50], ['mascara', 'Máscara', 'face', 60], ['bigote', 'Bigote', 'face', 40], ['payaso', 'Nariz de payaso', 'face', 30], ['antifaz', 'Antifaz', 'face', 50],
-  ['corbatin', 'Corbatín', 'neck', 40], ['bufanda', 'Bufanda', 'neck', 50], ['corbata', 'Corbata', 'neck', 40], ['perlas', 'Collar de perlas', 'neck', 80], ['panuelo', 'Pañuelo', 'neck', 40],
-  ['cascabel', 'Collar con cascabel', 'neck', 50], ['medalla', 'Medalla', 'neck', 100], ['lei', 'Collar de flores', 'neck', 50],
-  ['polera', 'Polera', 'body', 50], ['chaleco', 'Chaleco', 'body', 60], ['armadura', 'Armadura', 'body', 120], ['tutu', 'Tutú', 'body', 60], ['overol', 'Overol', 'body', 60], ['cinturon', 'Cinturón', 'body', 40],
-  ['capa', 'Capa', 'back', 90], ['mochila', 'Mochila', 'back', 60], ['propulsor', 'Propulsor', 'back', 120], ['alasangel', 'Alas de ángel', 'back', 120],
-  ['box', 'Guantes de box', 'hand', 60], ['guantelete', 'Guanteletes', 'hand', 90], ['miton', 'Mitones', 'hand', 40], ['globo', 'Globo', 'hand', 30], ['varita', 'Varita mágica', 'hand', 80], ['espada', 'Espada de juguete', 'hand', 70],
-  ['botas', 'Botas', 'feet', 50], ['zapatillas', 'Zapatillas', 'feet', 50], ['pantuflas', 'Pantuflas de conejito', 'feet', 60], ['cohete', 'Botas cohete', 'feet', 120], ['calcetines', 'Calcetines a rayas', 'feet', 30], ['patines', 'Patines', 'feet', 80],
-  ['monocola', 'Moño para la cola', 'tail', 30], ['cascabelcola', 'Cascabel para la cola', 'tail', 40]
+const WEAR_SLOTS = { head: 'Gorro' };
+const WEAR = [ // sólo gorros (pedido del dueño: se quitó todo lo demás)
+  ['copa', 'Sombrero de copa', 'head', 80], ['gorra', 'Gorra', 'head', 40], ['lana', 'Gorro de lana', 'head', 40], ['corona', 'Corona', 'head', 150], ['mago', 'Sombrero de mago', 'head', 90], ['fiesta', 'Gorro de fiesta', 'head', 40], ['vaquero', 'Sombrero vaquero', 'head', 70], ['chef', 'Gorro de chef', 'head', 60], ['vikingo', 'Casco vikingo', 'head', 90], ['flores', 'Corona de flores', 'head', 60], ['audifonos', 'Audífonos', 'head', 70], ['aureola', 'Aureola', 'head', 120], ['conejo', 'Cintillo de conejo', 'head', 50], ['helice', 'Gorra con hélice', 'head', 60], ['pirata', 'Sombrero pirata', 'head', 80], ['tiara', 'Tiara', 'head', 100], ['navidad', 'Gorro navideño', 'head', 50], ['mono', 'Moño', 'head', 30]
 ].map(([id, n, slot, cost]) => ({ id, n, slot, cost }));
 const WEAR_BY = Object.fromEntries(WEAR.map(w => [w.id, w]));
 // partes que en realidad eran ropa o accesorios (pedido del dueño): ya no salen como partes del cuerpo; quien las tenía recibe el accesorio (migración save.wear1)
@@ -1213,8 +1200,7 @@ const WEAR_FROM_PART = { feet: { boot: 'botas', sock: 'calcetines', bunny: 'pant
 const WEAR_NAT = { feet: ['round', 'claw', 'hoof', 'flat', 'talon', 'pawpad', 'webbed'], hand: ['fist', 'claw', 'paw', 'finger', 'hook'], wing: ['bat', 'feather', 'bug', 'butterfly'], tip: ['spike', 'ball', 'heart', 'star', 'leaf', 'fin'], antenna: ['ball', 'glow', 'leaf', 'heart'], mouth: ['smile', 'fangs', 'teeth', 'tongue'] }; // lo que reciben en su lugar
 const WEAR_GRP = { feet: 'legs', hand: 'arms', wing: 'wings', tip: 'tail', antenna: 'antennae', mouth: 'mouth', anat: 'eyes' }; // a qué grupo de genes pertenece cada parte (para las crías)
 const ownsWear = id => (save.wardrobe || []).includes(id);
-function wearSlotsFor(rec) { const g = recGenome(rec, rec.stage === 'egg' ? 'baby' : rec.stage), spi = g.plan === 'spider' || g.plan === 'crab', out = ['head', 'face', 'neck'];
-  if (!g.blob) out.push('body'); out.push('back'); if (g.arms.pairs > 0 && g.arms.hand !== 'tentacle' && g.arms.hand !== 'pincer') out.push('hand'); if (g.legs.pairs > 0 && !spi) out.push('feet'); if (g.tail.count > 0 && !g.coil) out.push('tail'); return out; }
+function wearSlotsFor(rec) { return ['head']; }
 const LOOKS_NEW22 = { head: ['helm', 'blade'], pupil: ['laser', 'cyber', 'flame'], horn: ['dragon', 'bolt'], antenna: ['spark', 'radar'], tip: ['scythe', 'plasma'], wing: ['jet', 'blade'], hand: ['gauntlet'], feet: ['jet'], ear: ['blade'], mouth: ['mask', 'smirk'] }; // gen 22 (pedido del dueño): un set «cool»
 const LOOKS_NEW21 = { pupil: ['bubble', 'kira', 'doe', 'shoujo', 'galaxy', 'teary'] }; // gen 21 (pedido del dueño): más ojos tiernos
 const LOOKS_NEW20 = { head: ['bun'], torso: ['mochi'], pupil: ['starry', 'lovely'], ear: ['mouse', 'star'], antenna: ['cherry', 'balloon'], tip: ['flower', 'swirl'], horn: ['candy'], hand: ['bean'], feet: ['bunny'], wing: ['heart'], mouth: ['uwu'] }; // gen 20 (pedido del dueño): más partes tiernas
@@ -2678,8 +2664,6 @@ class Monster {
       for (const w of I.wings) if (w.p === 0 && !hid('wing:0')) this.drawWing(ctx, w, C, lw);
       I.tails.forEach((tl, i) => { if (!hid('tail:' + i)) this.drawTail(ctx, tl, C, lw); });
     };
-    const WR = this.rec && this.rec.outfit; // ropa y accesorios (pedido del dueño)
-    if (WR && WR.back && !back && !this.onlyHead) this.drawWearBack(ctx, WR.back, C, lw);
     if (!back) wingsTail();
     const legsDraw = () => { for (let p = g.legs.pairs - 1; p >= 1; p--) for (const L of I.legs) if (L.p === p && !hid('leg:' + Math.min(p, 1))) this.drawLeg(ctx, L, C.limbD, C, lw);
       for (const L of I.legs) if (L.p === 0 && !hid('leg:0')) this.drawLeg(ctx, L, C.limb, C, lw); };
@@ -2695,7 +2679,6 @@ class Monster {
       chain(ctx, pts, pts.map(() => g.neck.w * s), C.body, C.ol, lw);
     }
     if (!g.blob && !hid('torso')) this.drawTorso(ctx, C, lw);
-    if (WR && WR.body && !g.blob && !hid('torso') && !back) this.drawWearBody(ctx, WR.body, C, lw);
     if (spi) { for (const L of I.legs) if (L.role === 'side') this.drawLeg(ctx, L, C.limbD, C, lw); for (const L of I.legs) if (L.role === 'front') this.drawLeg(ctx, L, C.limb, C, lw); } // a los lados y adelante, por delante del cuerpo
     for (const a of I.arms) if (a.p > 0 && !hid('arm:' + a.p)) this.drawArm(ctx, a, C, lw);
     for (const a of I.arms) if (a.p === 0 && !hid('arm:0') ) this.drawArm(ctx, a, C, lw);
@@ -2704,8 +2687,6 @@ class Monster {
       if (g.shoulders.spikes) { ctx.beginPath(); ctx.moveTo(n.x - r * 0.5, n.y - r * 0.5); ctx.lineTo(n.x, n.y - r * 1.7); ctx.lineTo(n.x + r * 0.5, n.y - r * 0.5); ctx.closePath(); fillStroke(ctx, C.horn, C.ol, lw); }
       ctx.beginPath(); ctx.ellipse(n.x, n.y, r, r * 0.8, 0, 0, TAU); fillStroke(ctx, g.shoulders.accent ? C.accent : C.bodyL, C.ol, lw);
     }
-    if (WR && WR.neck && !back && !hid('head')) this.drawWearNeck(ctx, WR.neck, C, lw);
-    if (WR && WR.back && back) this.drawWearBack(ctx, WR.back, C, lw);
     if (back) wingsTail();
     if (!hid('head')) this.drawHead(ctx, C, lw); // (sin cabeza: se la comió el Titán)
     if (!this._ghost) this.drawAura(ctx, true);
@@ -2884,7 +2865,6 @@ class Monster {
         ctx.beginPath(); ctx.arc(ha.x, ha.y, th * 0.65, 0, TAU); fillStroke(ctx, col, C.ol, lw); break;
       case 'blade': hornPath(ctx, ha.x, ha.y, ha.x + ux * g.arms.fore * 0.75 * s, ha.y + uy * g.arms.fore * 0.75 * s, th * 0.9, 0.15); fillStroke(ctx, C.horn, C.ol, lw); break;
     }
-    { const W2 = this.rec && this.rec.outfit; if (W2 && W2.hand) this.drawWearHand(ctx, W2.hand, { x: ha.x, y: ha.y, ux, uy, th, sd: a.sd || 1, main: a.p === 0 && (a.sd || 1) > 0 }, C, lw); } // guantes, globo, varita…
   }
 
   drawLeg(ctx, L, col, C, lw) {
@@ -2938,7 +2918,6 @@ class Monster {
         ctx.beginPath(); ctx.ellipse(fx, fy + fs * 0.3, fs * 0.42, fs * 0.2, 0, 0, TAU); fillStroke(ctx, C.horn, C.ol, lw * 0.8); break;
       default: ctx.ellipse(fx, fy, fs * 0.9, fs * 0.5, 0, 0, TAU); fillStroke(ctx, col, C.ol, lw);
     }
-    { const W2 = this.rec && this.rec.outfit; if (W2 && W2.feet) this.drawWearFeet(ctx, W2.feet, { fx, fy, fs, sd: L.sd }, C, lw); } // zapatos
   }
 
   drawWing(ctx, w, C, lw) {
@@ -3089,7 +3068,6 @@ class Monster {
         break;
       }
     }
-    { const W2 = this.rec && this.rec.outfit; if (W2 && W2.tail) this.drawWearTail(ctx, W2.tail, { b, ux, uy, th }, C, lw); } // moño o cascabel en la cola
   }
 
   drawHead(ctx, C, lw) {
@@ -3454,25 +3432,7 @@ class Monster {
     const W = this.rec && this.rec.outfit; if (!W) return;
     const F = c => fillStroke(ctx, c, C.ol, lw), R = hw, y0 = -hh * 0.82, t = this.t, g = this.g, s = this.s;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (!back && W.face) { // cara
-      const P = g.eyes.pos.map(e => [e[0] * hw, e[1] * hh]), er = g.eyes.size * s, my = g.mouth.y * hh, mw = g.mouth.w * hw;
-      const L = P.reduce((a, b) => b[0] < a[0] ? b : a, P[0] || [0, 0]), Rr = P.reduce((a, b) => b[0] > a[0] ? b : a, P[0] || [0, 0]), two = P.length >= 2 && Rr[0] - L[0] > er, ey = (L[1] + Rr[1]) / 2;
-      const lens = (x, y, fill, kind) => { ctx.beginPath(); if (kind === 'heart') heartPath(ctx, x, y + er * 0.2, er * 1.45); else if (kind === 'star') this.wearStar(ctx, x, y, er * 1.65); else if (kind === 'sq') rrect(ctx, x - er * 1.45, y - er * 1.1, er * 2.9, er * 2.1, er * 0.6); else ctx.arc(x, y, er * 1.4, 0, TAU); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw * 1.6; ctx.strokeStyle = kind === 'star' ? '#e8a600' : '#2b2238'; ctx.stroke(); };
-      const bridge = c => { if (!two) return; ctx.beginPath(); ctx.moveTo(L[0] + er * 1.3, L[1]); ctx.quadraticCurveTo((L[0] + Rr[0]) / 2, ey - er * 0.5, Rr[0] - er * 1.3, Rr[1]); ctx.lineWidth = lw * 1.4; ctx.strokeStyle = c; ctx.stroke(); };
-      const id = W.face;
-      if (id === 'lentes' || id === 'sol' || id === 'corazon' || id === 'estrella') { const k = id === 'sol' ? ['rgba(25,22,35,.88)', 'sq'] : id === 'corazon' ? ['rgba(255,80,140,.7)', 'heart'] : id === 'estrella' ? ['rgba(255,214,60,.65)', 'star'] : ['rgba(200,230,255,.22)', 'o'];
-        lens(L[0], L[1], k[0], k[1]); if (two) lens(Rr[0], Rr[1], k[0], k[1]); bridge(id === 'estrella' ? '#e8a600' : '#2b2238');
-        if (id === 'sol') { ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = lw; for (const q of two ? [L, Rr] : [L]) { ctx.beginPath(); ctx.moveTo(q[0] - er * 0.8, q[1] - er * 0.3); ctx.lineTo(q[0] - er * 0.2, q[1] - er * 0.75); ctx.stroke(); } } }
-      else if (id === 'monoculo') { const q = Rr; ctx.beginPath(); ctx.arc(q[0], q[1], er * 1.35, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.2)'; ctx.fill(); ctx.lineWidth = lw * 1.4; ctx.strokeStyle = '#d9a520'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(q[0] + er * 1.2, q[1] + er * 0.5); ctx.quadraticCurveTo(q[0] + er * 2, q[1] + er * 2.5, q[0] + er * 1.2, q[1] + er * 3.6); ctx.lineWidth = lw * 0.7; ctx.stroke(); }
-      else if (id === 'parche') { const q = L, ex = q[0], eyy = q[1], tx = hw * 0.47, ty = Math.max(-hh * 0.47, eyy - er * 2.6), dx = tx - ex, dy = ty - eyy, t0 = (-hw * 0.47 - ex) / (dx || 1), sx0 = ex + dx * t0, sy0 = eyy + dy * t0;
-        if (!g.head.none) { ctx.save(); shapePath(ctx, g.head.shape, 0, 0, hw * 2, hh * 2); ctx.clip(); } ctx.beginPath(); ctx.moveTo(ex + (sx0 - ex) * 1.6, eyy + (sy0 - eyy) * 1.6); ctx.lineTo(ex + (tx - ex) * 1.6, eyy + (ty - eyy) * 1.6); ctx.strokeStyle = C.ol; ctx.lineWidth = lw * 3.2; ctx.stroke(); ctx.strokeStyle = '#2a2433'; ctx.lineWidth = lw * 1.6; ctx.stroke(); if (!g.head.none) ctx.restore();
-        ctx.beginPath(); ctx.ellipse(ex, eyy, er * 1.25, er * 1.15, Math.atan2(dy, dx) * 0.25, 0, TAU); F('#1b1722'); ctx.beginPath(); ctx.ellipse(ex - er * 0.35, eyy - er * 0.4, er * 0.35, er * 0.18, -0.5, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill(); }
-      else if (id === 'mascara') { ctx.beginPath(); rrect(ctx, -mw * 1.3, my - mw * 0.45, mw * 2.6, mw * 0.95, mw * 0.32); F('#2b2f3a'); ctx.beginPath(); for (const q of [-0.5, 0, 0.5]) { ctx.moveTo(q * mw, my - mw * 0.15); ctx.lineTo(q * mw, my + mw * 0.25); } ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = lw * 0.8; ctx.stroke(); }
-      else if (id === 'bigote') { for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, my - mw * 0.3); ctx.quadraticCurveTo(sd * mw * 0.5, my - mw * 0.62, sd * mw * 1.0, my - mw * 0.12); ctx.quadraticCurveTo(sd * mw * 0.55, my - mw * 0.18, 0, my - mw * 0.1); ctx.closePath(); F('#3a2a22'); } }
-      else if (id === 'payaso') { const r = Math.max(er * 0.75, mw * 0.28); ctx.beginPath(); ctx.arc(0, (ey + my) / 2, r, 0, TAU); F('#ff2e3e'); ctx.beginPath(); ctx.arc(-r * 0.3, (ey + my) / 2 - r * 0.35, r * 0.28, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); }
-      else if (id === 'antifaz') { const x0 = L[0] - er * 2, x1 = Rr[0] + er * 2; ctx.beginPath(); rrect(ctx, x0, ey - er * 1.5, x1 - x0, er * 3, er * 1.2); for (const q of two ? [L, Rr] : [L]) { ctx.moveTo(q[0] + er * 1.05, q[1]); ctx.ellipse(q[0], q[1], er * 1.05, er * 0.95, 0, 0, TAU, true); } ctx.fillStyle = '#2a2340'; ctx.fill('evenodd'); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd > 0 ? x1 : x0, ey); ctx.quadraticCurveTo((sd > 0 ? x1 : x0) + sd * er * 1.5, ey + er * 1.5 + Math.sin(t * 3 + sd) * er * 0.4, (sd > 0 ? x1 : x0) + sd * er * 0.8, ey + er * 2.8); ctx.lineWidth = lw * 1.6; ctx.strokeStyle = '#2a2340'; ctx.stroke(); } }
-    }
-    const id = W.head;
+    const id = WEAR_BY[W.head] ? W.head : null; // (sólo gorros: pedido del dueño)
     if (id) {
       if (id === 'copa') { ctx.beginPath(); ctx.ellipse(0, y0, R * 0.85, R * 0.13, 0, 0, TAU); F('#25212e'); ctx.beginPath(); rrect(ctx, -R * 0.5, y0 - R * 0.85, R, R * 0.85, R * 0.08); F('#25212e'); ctx.fillStyle = '#d2324a'; ctx.fillRect(-R * 0.5 + lw, y0 - R * 0.26, R - lw * 2, R * 0.14); }
       else if (id === 'gorra' || id === 'helice') { ctx.beginPath(); ctx.ellipse(R * 0.5, y0 + R * 0.1, R * 0.55, R * 0.12, 0, 0, TAU); F(id === 'gorra' ? '#2f6fd6' : '#e8495f'); ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.12, R * 0.78, R * 0.62, 0, Math.PI, TAU); ctx.closePath(); F(id === 'gorra' ? '#3d86f2' : '#ffd84a');
@@ -3495,80 +3455,6 @@ class Monster {
       else if (id === 'navidad') { ctx.beginPath(); ctx.moveTo(-R * 0.75, y0 + R * 0.1); ctx.quadraticCurveTo(-R * 0.2, y0 - R * 0.9, R * 0.62, y0 - R * 0.72); ctx.quadraticCurveTo(R * 0.75, y0 - R * 0.3, R * 0.75, y0 + R * 0.1); ctx.closePath(); F('#d8283e'); ctx.beginPath(); rrect(ctx, -R * 0.82, y0 - R * 0.02, R * 1.64, R * 0.24, R * 0.12); F('#fff'); ctx.beginPath(); ctx.arc(R * 0.64, y0 - R * 0.74, R * 0.15, 0, TAU); F('#fff'); }
       else if (id === 'mono') { const cx = R * 0.42, cy = y0 + R * 0.08, Q = R * 0.36; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy - Q * 0.9, cx + sd * Q * 1.3, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy + Q * 0.9, cx, cy); F('#ff5f9e'); } ctx.beginPath(); ctx.arc(cx, cy, Q * 0.35, 0, TAU); F('#ff5f9e'); }
     }
-    ctx.restore();
-  }
-  drawWearNeck(ctx, id, C, lw) {
-    const N = this.nodes, I = this.ix, g = this.g, s = this.s, up = N[I.upper], su = this.seg.up, F = c => fillStroke(ctx, c, C.ol, lw);
-    let x = up.x, y = up.y - su.h * s * 0.42, w = Math.max(10 * s, Math.min(su.w, g.head.w) * s * 0.5);
-    if (g.blob) { const h = N[I.head]; x = h.x; y = h.y + g.head.h * s * 0.36; w = g.head.w * s * 0.34; } else if (g.head.none) y = up.y + su.h * s * 0.3;
-    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; const t = this.t;
-    if (id === 'corbatin') { for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sd * w * 0.6, y - w * 0.3); ctx.lineTo(x + sd * w * 0.6, y + w * 0.3); ctx.closePath(); F('#d8283e'); } ctx.beginPath(); ctx.arc(x, y, w * 0.16, 0, TAU); F('#b31d30'); }
-    else if (id === 'bufanda') { ctx.beginPath(); rrect(ctx, x - w * 0.95, y - w * 0.22, w * 1.9, w * 0.44, w * 0.2); F('#3fae6a'); ctx.save(); ctx.clip(); ctx.fillStyle = '#f4f1e6'; for (let q = -3; q <= 3; q++) ctx.fillRect(x + q * w * 0.36 - w * 0.08, y - w * 0.3, w * 0.16, w * 0.6); ctx.restore(); const sw = Math.sin(t * 2) * w * 0.12; ctx.beginPath(); rrect(ctx, x + w * 0.3 + sw * 0.3, y, w * 0.36, w * 1.1, w * 0.12); F('#3fae6a'); }
-    else if (id === 'corbata') { ctx.beginPath(); ctx.moveTo(x - w * 0.16, y - w * 0.12); ctx.lineTo(x + w * 0.16, y - w * 0.12); ctx.lineTo(x + w * 0.1, y + w * 0.12); ctx.lineTo(x - w * 0.1, y + w * 0.12); ctx.closePath(); F('#2d4fb0'); ctx.beginPath(); ctx.moveTo(x - w * 0.1, y + w * 0.12); ctx.lineTo(x + w * 0.1, y + w * 0.12); ctx.lineTo(x + w * 0.22, y + w * 1.15); ctx.lineTo(x, y + w * 1.35); ctx.lineTo(x - w * 0.22, y + w * 1.15); ctx.closePath(); F('#3b63d6'); }
-    else if (id === 'perlas') { for (let k = 0; k <= 8; k++) { const a = Math.PI * (0.12 + 0.76 * k / 8); ctx.beginPath(); ctx.arc(x + Math.cos(a) * w * 0.85, y - w * 0.1 + Math.sin(a) * w * 0.55, w * 0.11, 0, TAU); F('#fbf6ee'); } }
-    else if (id === 'panuelo') { ctx.beginPath(); ctx.moveTo(x - w * 0.9, y - w * 0.15); ctx.lineTo(x + w * 0.9, y - w * 0.15); ctx.lineTo(x, y + w * 0.85); ctx.closePath(); F('#e0393e'); ctx.fillStyle = '#fff'; for (const [dx, dy] of [[-0.4, 0.05], [0.4, 0.05], [0, 0.4], [0, 0.0]]) { ctx.beginPath(); ctx.arc(x + dx * w, y + dy * w, w * 0.06, 0, TAU); ctx.fill(); } }
-    else if (id === 'cascabel') { ctx.beginPath(); rrect(ctx, x - w * 0.85, y - w * 0.14, w * 1.7, w * 0.28, w * 0.14); F('#e8495f'); ctx.beginPath(); ctx.arc(x, y + w * 0.32, w * 0.24, 0, TAU); F('#ffcf3a'); ctx.beginPath(); ctx.moveTo(x - w * 0.18, y + w * 0.32); ctx.lineTo(x + w * 0.18, y + w * 0.32); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); }
-    else if (id === 'medalla') { ctx.beginPath(); ctx.moveTo(x - w * 0.5, y - w * 0.15); ctx.lineTo(x, y + w * 0.6); ctx.lineTo(x + w * 0.5, y - w * 0.15); ctx.lineWidth = w * 0.18; ctx.strokeStyle = '#3b63d6'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y + w * 0.78, w * 0.3, 0, TAU); F('#ffcf3a'); this.wearStar(ctx, x, y + w * 0.78, w * 0.17); ctx.fillStyle = '#e8a600'; ctx.fill(); }
-    else if (id === 'lei') { for (let k = 0; k <= 9; k++) { const a = Math.PI * (0.08 + 0.84 * k / 9); ctx.beginPath(); ctx.arc(x + Math.cos(a) * w * 0.9, y - w * 0.12 + Math.sin(a) * w * 0.6, w * 0.17, 0, TAU); F(['#ff8fb3', '#ffd36b', '#ff7a59', '#c59bff'][k % 4]); } }
-    ctx.restore();
-  }
-  torsoSegs() { const T = this.g.torso, I = this.ix; return [[T.upper, I.upper, 'upper'], [T.mid, I.mid, 'mid'], [T.lower, I.lower, 'lower']].filter(x => x[0]); }
-  drawWearBody(ctx, id, C, lw) { // encima del torso, recortado a su forma
-    const N = this.nodes, s = this.s, T = this.g.torso, segs = this.torsoSegs(), F = c => fillStroke(ctx, c, C.ol, lw);
-    const clip = list => { ctx.beginPath(); for (const [sg, ni] of list) { const n = N[ni]; shapePath(ctx, T.shape, n.x, n.y, sg.w * s, sg.h * s); } };
-    const up = segs[0], low = segs[segs.length - 1], nu = N[up[1]], nl = N[low[1]], W = up[0].w * s, Hu = up[0].h * s, Wl = low[0].w * s, Hl = low[0].h * s;
-    ctx.save(); ctx.lineJoin = 'round';
-    if (id === 'polera' || id === 'armadura' || id === 'chaleco') { const list = segs.length > 1 ? segs.slice(0, 2) : segs; ctx.save(); for (const [sg, ni] of list) { const n = N[ni]; shapePath(ctx, T.shape, n.x, n.y, sg.w * s, sg.h * s); ctx.save(); ctx.clip();
-        if (id === 'polera') { ctx.fillStyle = '#4d8cf0'; ctx.fillRect(n.x - sg.w * s, n.y - sg.h * s, sg.w * s * 2, sg.h * s * 2); }
-        else if (id === 'armadura') { const gr = ctx.createLinearGradient(n.x - sg.w * s / 2, 0, n.x + sg.w * s / 2, 0); gr.addColorStop(0, '#8d97a8'); gr.addColorStop(0.45, '#e5eaf2'); gr.addColorStop(1, '#7c8494'); ctx.fillStyle = gr; ctx.fillRect(n.x - sg.w * s, n.y - sg.h * s, sg.w * s * 2, sg.h * s * 2); ctx.fillStyle = 'rgba(40,45,60,.6)'; for (const sx of [-0.35, 0.35]) for (const sy of [-0.3, 0.3]) { ctx.beginPath(); ctx.arc(n.x + sx * sg.w * s, n.y + sy * sg.h * s, Math.max(1, sg.w * s * 0.03), 0, TAU); ctx.fill(); } }
-        else { ctx.fillStyle = '#7a4a2a'; ctx.fillRect(n.x - sg.w * s * 0.6, n.y - sg.h * s, sg.w * s * 0.42, sg.h * s * 2); ctx.fillRect(n.x + sg.w * s * 0.18, n.y - sg.h * s, sg.w * s * 0.42, sg.h * s * 2); ctx.fillStyle = '#ffcf3a'; for (const q of [-0.2, 0.1]) { ctx.beginPath(); ctx.arc(n.x + sg.w * s * 0.24, n.y + q * sg.h * s, Math.max(1.2, sg.w * s * 0.035), 0, TAU); ctx.fill(); } }
-        ctx.restore(); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); } ctx.restore();
-      if (id === 'polera') { this.wearStar(ctx, nu.x, nu.y + Hu * 0.05, Math.min(W, Hu) * 0.2); ctx.fillStyle = '#ffd84a'; ctx.fill(); ctx.beginPath(); ctx.ellipse(nu.x, nu.y - Hu * 0.42, W * 0.18, Hu * 0.12, 0, 0, Math.PI); ctx.lineWidth = lw * 1.2; ctx.strokeStyle = '#2f62b8'; ctx.stroke(); }
-      if (id === 'armadura') { ctx.beginPath(); ctx.moveTo(nu.x, nu.y - Hu * 0.45); ctx.lineTo(nu.x, nu.y + Hu * 0.45); ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(40,45,60,.5)'; ctx.stroke(); } }
-    else if (id === 'overol') { const list = segs.length > 1 ? segs.slice(1) : segs; for (const [sg, ni] of list) { const n = N[ni]; shapePath(ctx, T.shape, n.x, n.y, sg.w * s, sg.h * s); ctx.save(); ctx.clip(); ctx.fillStyle = '#3f6fb5'; ctx.fillRect(n.x - sg.w * s, n.y - (list.length > 1 || segs.length > 1 ? sg.h * s : 0), sg.w * s * 2, sg.h * s * 2); ctx.restore(); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); }
-      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(nu.x + sd * W * 0.28, nu.y - Hu * 0.45); ctx.lineTo(nu.x + sd * W * 0.22, segs.length > 1 ? N[segs[1][1]].y : nu.y); ctx.lineWidth = Math.max(2, W * 0.1); ctx.strokeStyle = '#3f6fb5'; ctx.stroke(); ctx.beginPath(); ctx.arc(nu.x + sd * W * 0.27, nu.y - Hu * 0.2, Math.max(1.5, W * 0.04), 0, TAU); ctx.fillStyle = '#ffcf3a'; ctx.fill(); } }
-    else if (id === 'tutu') { const y = nl.y + Hl * 0.32; for (let row = 0; row < 2; row++) { ctx.beginPath(); const n = 9, w = Wl * (0.75 + row * 0.12), yy = y + row * Hl * 0.12; ctx.moveTo(nl.x - w, yy); for (let k = 0; k < n; k++) { const x0 = nl.x - w + k * 2 * w / n; ctx.quadraticCurveTo(x0 + w / n, yy + Hl * 0.28 + Math.sin(this.t * 3 + k) * Hl * 0.02, x0 + 2 * w / n, yy); } ctx.quadraticCurveTo(nl.x, yy - Hl * 0.2, nl.x - w, yy); F(row ? '#ffb6d3' : '#ff8fc0'); } }
-    else if (id === 'cinturon') { const n = low[0] === up[0] ? nu : nl, h = low[0] === up[0] ? Hu : Hl, w = low[0] === up[0] ? W : Wl, y = low[0] === up[0] ? n.y + h * 0.18 : n.y - h * 0.32; shapePath(ctx, T.shape, n.x, n.y, w, h); ctx.save(); ctx.clip(); ctx.fillStyle = '#5a3418'; ctx.fillRect(n.x - w, y - h * 0.09, w * 2, h * 0.18); ctx.restore(); ctx.beginPath(); rrect(ctx, n.x - h * 0.13, y - h * 0.12, h * 0.26, h * 0.24, h * 0.04); ctx.lineWidth = lw; ctx.strokeStyle = '#ffcf3a'; ctx.stroke(); }
-    ctx.restore();
-  }
-  drawWearBack(ctx, id, C, lw) { // detrás del cuerpo (de espaldas, por delante)
-    const N = this.nodes, s = this.s, segs = this.torsoSegs(), F = c => fillStroke(ctx, c, C.ol, lw), t = this.t;
-    let up = segs[0], low = segs[segs.length - 1], nu = N[up[1]], nl = N[low[1]], W = up[0].w * s, Hu = up[0].h * s, bottom = nl.y + low[0].h * s * 0.5;
-    if (this.g.blob) { const h = N[this.ix.head]; nu = nl = h; W = this.g.head.w * s; Hu = this.g.head.h * s; bottom = h.y + Hu * 0.5; }
-    ctx.save(); ctx.lineJoin = 'round';
-    if (id === 'capa') { const top = nu.y - Hu * 0.35, fl = Math.sin(t * 2.5) * W * 0.06, b2 = bottom + Hu * 0.35; ctx.beginPath(); ctx.moveTo(nu.x - W * 0.42, top); ctx.quadraticCurveTo(nu.x - W * 0.75, (top + b2) / 2, nu.x - W * 0.72 + fl, b2); for (let k = 1; k <= 4; k++) ctx.quadraticCurveTo(nu.x - W * 0.72 + (k - 0.5) * W * 0.36 + fl, b2 + Hu * 0.12, nu.x - W * 0.72 + k * W * 0.36 + fl, b2); ctx.quadraticCurveTo(nu.x + W * 0.75, (top + b2) / 2, nu.x + W * 0.42, top); ctx.closePath(); F(this.back ? '#c8283e' : '#8f1c2e'); }
-    else if (id === 'mochila') { ctx.beginPath(); rrect(ctx, nu.x - W * 0.42, nu.y - Hu * 0.42, W * 0.84, Hu * 0.95, W * 0.18); F('#e0782f'); if (this.back) { ctx.beginPath(); rrect(ctx, nu.x - W * 0.26, nu.y, W * 0.52, Hu * 0.36, W * 0.08); F('#c9621f'); } }
-    else if (id === 'propulsor') { for (const sd of [-1, 1]) { const x = nu.x + sd * W * 0.3, y = nu.y - Hu * 0.3, h = Hu * 1.05, fl = 0.75 + 0.25 * Math.sin(t * 22 + sd); ctx.beginPath(); ctx.moveTo(x - W * 0.1, y + h); ctx.lineTo(x, y + h + Hu * 0.6 * fl); ctx.lineTo(x + W * 0.1, y + h); ctx.closePath(); ctx.fillStyle = '#ff9a20'; ctx.fill(); ctx.beginPath(); rrect(ctx, x - W * 0.15, y, W * 0.3, h, W * 0.12); F('#8c95a5'); } }
-    else if (id === 'alasangel') { for (const sd of [-1, 1]) { const x = nu.x + sd * W * 0.3, y = nu.y - Hu * 0.15, fl = Math.sin(t * 3) * 0.08; for (let k = 0; k < 4; k++) { ctx.save(); ctx.translate(x, y); ctx.rotate(sd * (0.9 - k * 0.32 + fl) - Math.PI / 2 * 0); ctx.beginPath(); ctx.ellipse(sd * W * (0.35 - k * 0.04), 0, W * (0.42 - k * 0.06), W * 0.12, 0, 0, TAU); F('#ffffff'); ctx.restore(); } } }
-    ctx.restore();
-  }
-  drawWearHand(ctx, id, P, C, lw) { // en cada mano (globo, varita y espada: sólo en la mano principal)
-    const { x, y, ux, uy, th, sd, main } = P, F = c => fillStroke(ctx, c, C.ol, lw), cx = x + ux * th * 0.4, cy = y + uy * th * 0.4, t = this.t;
-    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (id === 'box') { ctx.beginPath(); ctx.ellipse(cx, cy, th * 1.4, th * 1.2, Math.atan2(uy, ux), 0, TAU); F('#e0302f'); ctx.beginPath(); ctx.ellipse(cx - ux * th * 0.8, cy - uy * th * 0.8, th * 0.75, th * 0.9, Math.atan2(uy, ux), 0, TAU); F('#fff'); }
-    else if (id === 'guantelete') { for (const o of [-0.55, 0, 0.55]) { const c2 = Math.cos(o), s2 = Math.sin(o), vx = ux * c2 - uy * s2, vy = ux * s2 + uy * c2; hornPath(ctx, cx + vx * th * 0.8, cy + vy * th * 0.8, cx + vx * th * 1.9, cy + vy * th * 1.9, th * 0.42, 0); F('#d9e2ec'); } ctx.beginPath(); ctx.arc(cx, cy, th * 1.15, 0, TAU); F('#5b6475'); }
-    else if (id === 'miton') { ctx.beginPath(); ctx.arc(cx - uy * sd * th * 1.0, cy + ux * sd * th * 1.0, th * 0.5, 0, TAU); F('#ff7a59'); ctx.beginPath(); ctx.ellipse(cx, cy, th * 1.35, th * 1.1, Math.atan2(uy, ux), 0, TAU); F('#ff7a59'); ctx.beginPath(); ctx.ellipse(cx - ux * th * 0.9, cy - uy * th * 0.9, th * 0.6, th * 0.95, Math.atan2(uy, ux), 0, TAU); F('#fff3e8'); }
-    else if (main && id === 'globo') { const bx = x + Math.sin(t * 1.3) * th * 2, by = y - th * 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - th, (y + by) / 2, bx, by + th * 1.6); ctx.lineWidth = lw * 0.7; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.beginPath(); ctx.ellipse(bx, by, th * 1.6, th * 1.9, 0, 0, TAU); F('#ff5f9e'); ctx.beginPath(); ctx.ellipse(bx - th * 0.5, by - th * 0.6, th * 0.35, th * 0.55, -0.4, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); }
-    else if (main && id === 'varita') { const ex = x + ux * th * 4.5 - uy * th * 1.5, ey = y + uy * th * 4.5 + ux * th * 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.lineWidth = th * 0.45 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.45; ctx.strokeStyle = '#5a3fb0'; ctx.stroke(); this.wearStar(ctx, ex, ey, th * (1.3 + 0.15 * Math.sin(t * 6))); F('#ffe14a'); }
-    else if (main && id === 'espada') { const ex = x + ux * th * 6 - uy * th * 2.5, ey = y + uy * th * 6 + ux * th * 2.5, a = Math.atan2(ey - y, ex - x); hornPath(ctx, x, y, ex, ey, th * 0.8, 0); F('#dfe7f2'); ctx.beginPath(); ctx.moveTo(x - Math.sin(a) * th * 1.3, y + Math.cos(a) * th * 1.3); ctx.lineTo(x + Math.sin(a) * th * 1.3, y - Math.cos(a) * th * 1.3); ctx.lineWidth = th * 0.5 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.5; ctx.strokeStyle = '#d9a520'; ctx.stroke(); }
-    ctx.restore();
-  }
-  drawWearFeet(ctx, id, P, C, lw) {
-    const { fx, fy, fs, sd } = P, F = c => fillStroke(ctx, c, C.ol, lw), t = this.t;
-    ctx.save(); ctx.lineJoin = 'round';
-    if (id === 'botas') { ctx.beginPath(); rrect(ctx, fx - fs * 0.6, fy - fs * 1.05, fs * 1.2, fs * 1.1, fs * 0.25); F('#7a4a2a'); ctx.beginPath(); rrect(ctx, fx - fs * 0.8 + sd * fs * 0.15, fy - fs * 0.05, fs * 1.6, fs * 0.45, fs * 0.2); F('#3a2414'); }
-    else if (id === 'zapatillas') { ctx.beginPath(); rrect(ctx, fx - fs * 0.85 + sd * fs * 0.15, fy - fs * 0.5, fs * 1.7, fs * 0.85, fs * 0.42); F('#ffffff'); ctx.beginPath(); ctx.moveTo(fx - fs * 0.4, fy - fs * 0.2); ctx.lineTo(fx + sd * fs * 0.45, fy + fs * 0.05); ctx.lineWidth = fs * 0.2; ctx.strokeStyle = '#e8495f'; ctx.stroke(); ctx.beginPath(); rrect(ctx, fx - fs * 0.88 + sd * fs * 0.15, fy + fs * 0.18, fs * 1.76, fs * 0.2, fs * 0.1); F('#3d86f2'); }
-    else if (id === 'pantuflas') { ctx.beginPath(); rrect(ctx, fx - fs * 0.8 + sd * fs * 0.12, fy - fs * 0.5, fs * 1.6, fs * 0.95, fs * 0.47); F('#fff2f6'); for (const o of [-0.25, 0.25]) { ctx.beginPath(); ctx.ellipse(fx + sd * fs * 0.12 + o * fs, fy - fs * 0.78, fs * 0.16, fs * 0.38, o * 0.6, 0, TAU); F('#fff2f6'); } ctx.beginPath(); ctx.arc(fx + sd * fs * 0.55, fy - fs * 0.12, fs * 0.08, 0, TAU); ctx.fillStyle = C.ol; ctx.fill(); }
-    else if (id === 'cohete') { const fl = 0.75 + 0.25 * Math.sin(t * 22 + fx); ctx.beginPath(); ctx.moveTo(fx - fs * 0.35, fy + fs * 0.35); ctx.lineTo(fx, fy + fs * (0.35 + 0.9 * fl)); ctx.lineTo(fx + fs * 0.35, fy + fs * 0.35); ctx.closePath(); ctx.fillStyle = '#ff9a20'; ctx.fill(); ctx.beginPath(); rrect(ctx, fx - fs * 0.7 + sd * fs * 0.12, fy - fs * 0.55, fs * 1.4, fs * 0.95, fs * 0.25); F('#59606e'); ctx.beginPath(); rrect(ctx, fx - fs * 0.45, fy + fs * 0.25, fs * 0.9, fs * 0.22, fs * 0.08); F('#3a3f4a'); }
-    else if (id === 'calcetines') { ctx.beginPath(); rrect(ctx, fx - fs * 0.8 + sd * fs * 0.12, fy - fs * 0.48, fs * 1.6, fs * 0.92, fs * 0.45); F('#ffffff'); ctx.save(); ctx.clip(); ctx.fillStyle = '#e8495f'; for (let q = -2; q <= 2; q++) ctx.fillRect(fx - fs, fy - fs * 0.48 + (q + 2) * fs * 0.36, fs * 2, fs * 0.17); ctx.restore(); }
-    else if (id === 'patines') { ctx.beginPath(); rrect(ctx, fx - fs * 0.6, fy - fs * 0.95, fs * 1.2, fs * 1.05, fs * 0.25); F('#ff8fc0'); ctx.beginPath(); rrect(ctx, fx - fs * 0.8, fy + fs * 0.05, fs * 1.6, fs * 0.22, fs * 0.08); F('#e6ecf5'); for (const o of [-0.5, 0.5]) { ctx.beginPath(); ctx.arc(fx + o * fs, fy + fs * 0.45, fs * 0.22, 0, TAU); F('#ffd84a'); } }
-    ctx.restore();
-  }
-  drawWearTail(ctx, id, P, C, lw) {
-    const { b, ux, uy, th } = P, F = c => fillStroke(ctx, c, C.ol, lw);
-    ctx.save(); ctx.lineJoin = 'round';
-    if (id === 'monocola') { const cx = b.x - ux * th * 0.3, cy = b.y - uy * th * 0.3, nx = -uy, ny = ux, R = th * 1.3; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 + ux * R * 0.9, cy + ny * sd * R * 1.6 + uy * R * 0.9, cx + nx * sd * R * 1.5, cy + ny * sd * R * 1.5); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 - ux * R * 0.9, cy + ny * sd * R * 1.6 - uy * R * 0.9, cx, cy); F('#ff5f9e'); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, 0, TAU); F('#ff5f9e'); }
-    else if (id === 'cascabelcola') { const sw = Math.sin(this.t * 4) * 0.3, cx = b.x + Math.sin(sw) * th * 1.4, cy = b.y + Math.cos(sw) * th * 1.4; ctx.beginPath(); ctx.arc(cx, cy, th * 1.05, 0, TAU); F('#ffcf3a'); ctx.beginPath(); ctx.moveTo(cx - th * 0.7, cy); ctx.lineTo(cx + th * 0.7, cy); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy + th * 0.45, th * 0.18, 0, TAU); ctx.fillStyle = C.ol; ctx.fill(); }
     ctx.restore();
   }
   drawPupil(ctx, x, y, r, C) {
@@ -4473,6 +4359,7 @@ function loadSave() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY)
           const has = { feet: g.legs.pairs > 0 && g.plan !== 'spider' && g.plan !== 'crab', hand: g.arms.pairs > 0, wing: g.wings.pairs > 0, tip: g.tail.count > 0, antenna: !!(g.antennae && g.antennae.count), mouth: true, anat: true }, slots = wearSlotsFor(r); // (sólo si de verdad tenía esa parte)
           for (const [k, v] of Object.entries(g.accFrom)) { const id = k === 'anat' ? 'parche' : (WEAR_FROM_PART[k] || {})[v]; if (!id || !WEAR_BY[id] || !has[k]) continue; if (!s.wardrobe.includes(id)) s.wardrobe.push(id); const sl = WEAR_BY[id].slot; if (!slots.includes(sl)) continue; r.outfit = r.outfit || {}; if (!r.outfit[sl]) r.outfit[sl] = id; } }
         s.wear1 = true; }
+      if (!s.wear2) { s.wardrobe = (s.wardrobe || []).filter(id => WEAR_BY[id]); for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.outfit) { for (const k in r.outfit) if (!WEAR_BY[r.outfit[k]] || k !== 'head') delete r.outfit[k]; if (!Object.keys(r.outfit).length) delete r.outfit; } s.wear2 = true; } // sólo quedan los gorros (pedido del dueño)
       s.sel = clamp(s.sel | 0, 0, Math.max(0, s.monsters.length - 1)); return s; } } catch (e) { }
   try { if (raw && raw.length > 40) localStorage.setItem(LOST_KEY, raw); } catch (e) { } // no se pudo leer: se guarda aparte para no perderla (se ofrece recuperarla)
   return { monsters: [newRec()], sel: 0, coins: 0, ults: [], slots: SLOTS_START, barn: [] }; } // partida nueva: empieza en Adoptar abriendo su primer huevo
@@ -5552,7 +5439,7 @@ function renderTrain() {
     h += `<button class="ultslot ${eq ? '' : 'empty'}" id="ultSlot" aria-label="${eq ? ULTS[eq].name : 'Elegir ultimate'}">${eq ? ultIcon(eq, 'big') : '+'}</button>`;
     h += `</div>`;
   }
-  { const of = rec.outfit || {}; h += `<div class="tsec"><div class="thead">Ropa</div><div class="wearslots">${wearSlotsFor(rec).map(sl => { const w = of[sl] && WEAR_BY[of[sl]]; return `<button class="wslot ${w ? '' : 'empty'}" data-wslot="${sl}">${w ? `<img alt="" src="${wearThumb(w.id)}">` : '<i>+</i>'}<span>${WEAR_SLOTS[sl]}</span><b>${w ? w.n : '—'}</b></button>`; }).join('')}</div></div>`; } // ropa y accesorios (pedido del dueño)
+  { const of = rec.outfit || {}; h += `<div class="tsec"><div class="thead">Gorro</div><div class="wearslots">${wearSlotsFor(rec).map(sl => { const w = of[sl] && WEAR_BY[of[sl]]; return `<button class="wslot ${w ? '' : 'empty'}" data-wslot="${sl}">${w ? `<img alt="" src="${wearThumb(w.id)}">` : '<i>+</i>'}<span>${WEAR_SLOTS[sl]}</span><b>${w ? w.n : '—'}</b></button>`; }).join('')}</div></div>`; } // ropa y accesorios (pedido del dueño)
   h += `<div class="tsec"><div class="thead">Tácticas de combate</div>`; // (el ánimo no se muestra, pedido del dueño)
   const NUMS = [2, 1, 0, 1, 2];
   h += TEMPER.map(t => { const v = snapT(rec.temper[t.k]); return `<div class="tact"><div class="tname">${t.tn}</div><div class="axis"><span>${v < -0.25 ? `<b>${t.tl}</b>` : t.tl}</span><div class="axslide" data-ax="${t.k}"><div class="axtrack">${NUMS.map((n, i) => `<u style="left:${i * 25}%"></u>`).join('')}<i style="left:${(v + 1) * 50}%"></i></div><div class="axnums">${NUMS.map((n, i) => `<span style="left:${i * 25}%" class="${Math.abs((v + 1) * 2 - i) < 0.01 ? 'on' : ''}">${n}</span>`).join('')}</div></div><span>${v > 0.25 ? `<b>${t.tr}</b>` : t.tr}</span></div></div>`; }).join('');
@@ -6110,7 +5997,7 @@ function wearThumb(id) {
   m.draw(x); return (WEAR_IMG[id] = cv.toDataURL('image/png'));
 }
 // La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
-const SHOP_ROT_N = { ult: 3, arena: 4, wear: 9 }, SHOP_ROT_MS = 3600000;
+const SHOP_ROT_N = { ult: 3, arena: 4, wear: 6 }, SHOP_ROT_MS = 3600000;
 const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
 const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
 function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
@@ -6132,18 +6019,18 @@ function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al camb
 function renderShopClothes() {
   const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
   const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
-  el.innerHTML = `<div class="tsec"><div class="thead">Ropa y accesorios · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «👕 Vestir».</p>` +
-    (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b><span class="wslotn">${WEAR_SLOTS[w.slot]}</span><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
+  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «🎩 Vestir».</p>` +
+    (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
   el.querySelectorAll('[data-wearbuy]').forEach(b => b.onclick = async () => {
     const w = WEAR_BY[b.dataset.wearbuy]; if (!w || save.coins < w.cost || ownsWear(w.id)) return;
-    if (!await ask(`¿Comprar «${w.n}» por ${w.cost} monedas? Se la puedes poner a cualquiera de tus monstruos con «👕 Vestir».`, { ok: 'Comprar' })) return;
+    if (!await ask(`¿Comprar «${w.n}» por ${w.cost} monedas? Se lo puedes poner a cualquiera de tus monstruos con «🎩 Vestir».`, { ok: 'Comprar' })) return;
     if (save.coins < w.cost || ownsWear(w.id)) return;
     save.coins -= w.cost; SFX.coin(); save.wardrobe = [...(save.wardrobe || []), w.id]; persist(); renderHome(); renderShopClothes(); fx.label = `¡${w.n}!`; fx.labelT = 2;
   });
 }
 function openWearPick(rec, slot) {
   const L = $('wpList'), own = WEAR.filter(w => w.slot === slot && ownsWear(w.id)), cur0 = (rec.outfit || {})[slot];
-  $('wpTitle').textContent = WEAR_SLOTS[slot]; $('wpInfo').textContent = own.length ? '' : 'Todavía no tienes nada para aquí: se compra en la Tienda del pueblo.';
+  $('wpTitle').textContent = WEAR_SLOTS[slot]; $('wpInfo').textContent = own.length ? '' : 'Todavía no tienes gorros: se compran en la Tienda del pueblo.';
   L.innerHTML = own.map(w => `<button class="tpc ${w.id === cur0 ? 'on' : ''}" data-wp="${w.id}"><img alt="" src="${wearThumb(w.id)}" style="width:100%;aspect-ratio:1;border-radius:10px"><b>${w.n}</b><span>${w.id === cur0 ? 'Puesto' : ''}</span></button>`).join('');
   const put = id => { $('wearPick').classList.remove('on'); rec.outfit = { ...(rec.outfit || {}) }; if (id) rec.outfit[slot] = id; else delete rec.outfit[slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit; persist(); renderHome(); renderTrain(); if (id && show) trainFx(WEAR_BY[id].n); };
   L.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => put(b.dataset.wp));
@@ -6238,9 +6125,9 @@ function dressMenu(open) {
 function dressRender() {
   const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
   const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
-  $('dressHint').textContent = own.length ? 'Toca una prenda para ponérsela; tócala de nuevo para quitársela' : '';
+  $('dressHint').textContent = own.length ? 'Toca un gorro para ponérselo; tócalo de nuevo para quitárselo' : '';
   row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id)}"><b>${w.n}</b></div>`).join('')
-    : `<div class="dempty">Todavía no tienes ropa para ${esc(rec.name)}: se compra en la Tienda del pueblo (pestaña «Ropa»).</div>`;
+    : `<div class="dempty">Todavía no tienes gorros: se compran en la Tienda del pueblo (pestaña «Gorros»).</div>`;
 }
 function dressPut(id, on) { // on = true: ponérsela; false: quitársela
   const rec = cur(), w = WEAR_BY[id]; if (!rec || !w || !ownsWear(id)) return;
@@ -6270,7 +6157,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Ropa» en la Tienda del pueblo: 60 prendas y accesorios (sombreros, coronas, lentes, collares, poleras, capas, mochilas, guantes, zapatos y más). Se compran una vez y se los pones a cualquiera de tus monstruos en Estadísticas, en «Ropa».', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Tus monstruos que los tenían los reciben como accesorios, ya puestos.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Ropa sale una tanda sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «👕 Vestir» junto a Luchar (y en el granero): abre tu ropa abajo; desliza para buscar, toca una prenda para ponérsela y tócala de nuevo para quitársela.'] },
+  { v: '1.92', d: '2026-11-28', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros sale una tanda sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo botón «🎩 Vestir» junto a Luchar (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -7682,7 +7569,7 @@ function lanBindDC(peer, dc) {
   dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } lanMsg(m, peer); };
 }
 const lanMine = () => { const ok = r => r && save.monsters.includes(r) && r.stage !== 'egg'; return ok(LAN.mine) ? LAN.mine : ok(cur()) ? cur() : save.monsters.find(ok) || cur(); }; // tu monstruo en Online (se puede cambiar por otro del rancho en la sala, pedido del dueño)
-const lanRec = r => r && ({ user: save.user || undefined, uid: (cloud && cloud.uid) || undefined, /* (el récord Online se guarda por cuenta: sigue igual si cambia de nombre de usuario) */ name: r.name, seed: r.seed, stage: r.stage, level: r.level, pts: r.pts, temper: r.temper, ult: r.ult, gen: r.gen, legacy: r.legacy, genes: r.genes, statGenes: r.statGenes, mood: moodOf(r), outfit: r.outfit });
+const lanRec = r => r && ({ user: save.user || undefined, uid: (cloud && cloud.uid) || undefined, /* (el récord Online se guarda por cuenta: sigue igual si cambia de nombre de usuario) */ name: r.name, seed: r.seed, stage: r.stage, level: r.level, pts: r.pts, temper: r.temper, ult: r.ult, gen: r.gen, legacy: r.legacy, genes: r.genes, statGenes: r.statGenes, mood: moodOf(r), outfit: r.outfit && r.outfit.head ? { head: r.outfit.head } : undefined });
 function lanDrop(peer) { if (!peer) return; try { if (peer.dc) { peer.dc.onclose = null; peer.dc.close(); } } catch (e) { } try { peer.pc.onconnectionstatechange = null; peer.pc.close(); } catch (e) { } }
 function lanClose() {
   LAN.invited = null; LAN.mine = null;
