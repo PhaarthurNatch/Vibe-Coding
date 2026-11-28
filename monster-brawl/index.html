@@ -4556,7 +4556,7 @@ function ranchDeco() {
 // ---------- Pueblo (pedido del dueño): la misma vista del rancho (parado en el centro, deslizar a los lados para girar), con la Tienda y el Criadero ----------
 const TOWN = { th: 0, vth: 0, drag: null, deco: null, hits: [], shop: false };
 const TOWN_COL_TH = -1.15;
-const TOWN_K = 1.45, TOWN_BK = 1.5; // el pueblo más amplio (pedido del dueño): todo ×1,45 más lejos y los edificios ×1,5 más grandes para que se sigan viendo bien // (hacia dónde mira la cámara para tener el Coliseo al centro)
+const TOWN_K = 2.1, TOWN_BK = 1.75; // el pueblo más amplio (pedido del dueño): todo ×2,1 más lejos y los edificios ×1,75 más grandes para que se sigan viendo bien // (hacia dónde mira la cámara para tener el Coliseo al centro)
 function townDeco() {
   if (TOWN.deco) return TOWN.deco;
   const r = rng(51723), d = [], at = (a, rr, o) => Object.assign({ x: Math.sin(a) * rr, z: -Math.cos(a) * rr }, o); // ángulo 0 = de frente al entrar; positivo = a la derecha
@@ -4916,6 +4916,13 @@ function drawRanch(c, r, opt) {
   for (let k = 0; k <= 80; k++) { const a = a0 + (TAU - 2 * a0) * k / 80, dd = CAM_D - RG * Math.cos(a); c.lineTo(cx + RG * Math.sin(a) * F / dd, Yh + camH / dd); }
   c.lineTo(2 * W, r.bottom + 400); c.closePath();
   const gg = c.createLinearGradient(0, Yh, 0, r.bottom); gg.addColorStop(0, TW ? mixRgb(DI.r1, '#b9ab98', 0.8) : DI.r1); gg.addColorStop(1, TW ? mixRgb(DI.r2, '#cbbda9', 0.8) : DI.r2); c.fillStyle = gg; c.fill(); // en el pueblo, una plaza de piedra
+  if (TW) { // baldosas de la plaza: anillos y rayos que se achican con la distancia, para que se note lo grande que es (pedido del dueño)
+    const line = pts => { c.beginPath(); let pen = false; for (const [x, z] of pts) { const q = P(x, z); if (!q.vis) { pen = false; continue; } pen ? c.lineTo(q.X, q.Y) : c.moveTo(q.X, q.Y); pen = true; } c.stroke(); };
+    c.save(); c.strokeStyle = 'rgba(80,66,52,.2)'; c.lineWidth = 1.6;
+    for (let rr = RG * 0.035; rr < RG * 0.99; rr *= 1.38) { line(Array.from({ length: 145 }, (_, k) => [Math.sin(TAU * k / 144) * rr, -Math.cos(TAU * k / 144) * rr])); }
+    for (let i = 0; i < 32; i++) { const a = TAU * (i + 0.5) / 32; line(Array.from({ length: 25 }, (_, k) => { const rr = RG * 0.035 * Math.pow(0.99 / 0.035, k / 24); return [Math.sin(a) * rr, -Math.cos(a) * rr]; })); }
+    c.restore();
+  }
   { // camino de tierra, sobre el suelo: cada tramo se recorta contra el plano cercano antes de proyectarlo (así al girar no se ven esquinas en el extremo cercano)
     const hw = D.pathW, col = SEA === 'invierno' ? ['#b9a58e', '#cdbda8'] : ['#8b6a42', '#a8824f'], DN = 0.03;
     const cam = (x, z) => { const wx = x * co - z * sn, wz = x * sn + z * co; return [wx, CAM_D - wz]; };
