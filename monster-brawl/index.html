@@ -4813,11 +4813,11 @@ function ranchStep(dt) {
         }
       } else if (a.chase) { // juega con un juguete del rancho: lo persigue y lo patea (pedido del dueño)
         const C = a.chase, T = C.toy; C.t += dt;
-        if (!(save.ranchToys || []).includes(T) || C.t > C.dur + C.wait) { if (C.kicks) { moodAdd(a.rec, PLAY_MOOD); if (a.m) a.m.setEmo('happy', 2, 2); } /* jugar le sube la moral (pedido del dueño) */ a.chase = null; a.walk = false; a.idle = 0.8 + Math.random(); }
+        if (!(save.ranchToys || []).includes(T) || C.t > C.dur + C.wait) { if (C.kicks) { if (a.m) a.m.setEmo('happy', 2, 2); } a.chase = null; a.walk = false; a.idle = 0.8 + Math.random(); }
         else if (C.t >= C.wait) { const P = TOY_BY[T.id], dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.5;
           a.m.setEmo('happy', 0.3, 1);
           if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; } }
-          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6; T.vx = Math.cos(ang) * k; T.vz = Math.sin(ang) * k; T.vh = P.float ? 60 : 160 + Math.random() * 220; a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; }
+          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6; T.vx = Math.cos(ang) * k; T.vz = Math.sin(ang) * k; T.vh = P.float ? 60 : 160 + Math.random() * 220; a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; if (C.kicks <= PLAY_MOOD) { moodAdd(a.rec, 1); persist(); ranchHeart(a); } } // cada patada le sube la moral (hasta +4 por juego), también en la vista general (pedido del dueño)
         }
       } else if (a.fly) { // vuelo de un lado al otro del rancho, pasando por encima de uno (pedido del dueño)
         const F = a.fly; F.t += dt / F.dur; const e = Math.min(1, F.t), nx = F.x0 + (F.x1 - F.x0) * e, nz = F.z0 + (F.z1 - F.z0) * e;
