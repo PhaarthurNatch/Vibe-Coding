@@ -6278,7 +6278,7 @@ function feed(id) {
   moodAdd(rec, f.mood); if (f.heart && rec.lives < MAX_LIVES) rec.lives++; persist(); moralRefresh(rec); invRender(); renderShopPets();
   const m = show, mp = m.mouthPos(); m.eatT = 1.4; m.eatChew = true; m.setEmo('happy', 2.4, 3); m.vz = 120; if (m.sleep) m.sleep = false;
   burst(mp.x, mp.y, 10, '#ffe3a8', 140, [2, 3.5]); setTimeout(() => { if (show === m) { burst(mp.x, mp.y - 20, 6, '#ff6b9a', 120, [2, 4]); SFX.heart(); } }, 700);
-  SFX.tap(); fx.label = `+${f.mood} moral${f.heart ? ' · +1 ❤️' : ''}`; fx.labelT = 1.6;
+  SFX.tap(); if (f.heart) { fx.label = '+1 ❤️'; fx.labelT = 1.4; } // (sin mensaje de moral: pedido del dueño)
 }
 let INV = null; // arrastre de comida: { id, c, x0, y0, pid, drag, gh }
 function invDrop() { if (INV) { if (INV.gh) INV.gh.remove(); if (INV.c) INV.c.classList.remove('lift'); } INV = null; if (show && show.eatT > 0 && !show.eatChew) show.eatT = 0; }
@@ -6378,7 +6378,7 @@ function dressPut(id, on) { // on = true: ponérsela; false: quitársela
   rec.outfit = { ...(rec.outfit || {}) }; if (on) rec.outfit[w.slot] = id; else if (rec.outfit[w.slot] === id) delete rec.outfit[w.slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit;
   persist(); dressRender(); if (homePage === 2) renderTrain();
   let up = 0; if (on && Date.now() - (rec.hatMoodT || 0) > HAT_MOOD_MS) { rec.hatMoodT = Date.now(); moodAdd(rec, HAT_MOOD); up = HAT_MOOD; persist(); moralRefresh(rec); } // ponerle un gorro le sube la moral (pedido del dueño; como mucho una vez cada 20 min)
-  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = up ? `${w.n} · +${up} moral` : w.n; fx.labelT = 1.6; SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
+  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; // (sin mensaje de moral: pedido del dueño) SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
 }
 function dressDrop() { }
 const HAT_MOOD = 5, HAT_MOOD_MS = 20 * 60000, PLAY_MOOD = 4;
