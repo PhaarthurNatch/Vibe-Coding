@@ -6249,7 +6249,7 @@ function giveToy(id) { // el juguete va al rancho, junto a él, y se pone a pers
   a.chase = { toy: T, t: 0, wait: 1.1, dur: 10 + Math.random() * 6 }; T.nextT = 25 + Math.random() * 20;
   persist(); SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } invMenu(false); toRanch();
 }
-const TOY_HIT = new WeakMap(), TOY_R = 18; // (dónde se tocó cada juguete del rancho, en pantalla)
+const TOY_HIT = new WeakMap(), TOY_R = 23; // (dónde se tocó cada juguete del rancho, en pantalla)
 function toyClamp(T) { const r = Math.hypot(T.x, T.z) || 1e-3, rr = clamp(r, RANCH_RMIN + 0.03, RANCH_RMAX); T.x *= rr / r; T.z *= rr / r; }
 function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en la cerca, en el centro y en los árboles) y de repente alguno va a jugar con ellos
   const L = save.ranchToys; if (!L || !L.length) return; const A = RANCH.actors || [];
