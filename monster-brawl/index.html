@@ -4162,7 +4162,7 @@ class Battle {
       const fx = m.gx, fy = m.nodes[m.ix.mid].y - 10, z = 1 + 1.1 * e;
       ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-lerp(cx, fx, e), -lerp(cy, fy, e));
     }
-    drawArena(ctx, this.arena);
+    if ((this.kcam && this.kcam.m) || this.cine) drawArena(ctx, this.arena); else drawArenaCached(ctx, this.arena); // (la arena va en caché; con la cámara del K.O. se dibuja directo)
     if (this.bossBody) drawBossBack(ctx, this); // el jefe al fondo
     // sombras
     for (const m of this.ms) {
@@ -4283,7 +4283,26 @@ const ARENAS = [
   { n: 'Panal', w: ['#c87a10', '#f2b030'], wp: 'honey', f: ['#e8a820', '#f6c44a'], fp: 'dots', ln: 'rgba(120,70,0,.3)', ring: 'rgba(255,250,200,.45)', edge: '#9a5a08' },
 ];
 const arnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // azar fijo (siempre el mismo dibujo para la misma arena)
-function drawArena(ctx, ai) {
+function arenaParts(ctx, A, T, g1, wy, X0, XW) { const D = A.deco;
+  if (D === 'embers' || D === 'snow' || D === 'bubbles' || D === 'leaves' || D === 'sakura') { // partículas que caen o suben por toda la arena
+    for (let k = 0; k < 40; k++) { const sp = 20 + arnd(k) * 40, up = D === 'embers' || D === 'bubbles', span = g1 - wy + 40; let y = (arnd(k + 1) * span + T * sp) % span; y = up ? g1 - y : wy - 20 + y; const x = X0 + ((arnd(k + 2) * XW + Math.sin(T + k) * 12) % XW);
+      if (D === 'embers') { ctx.fillStyle = `rgba(255,${120 + k % 80},40,${0.5 + 0.5 * Math.sin(T * 5 + k)})`; ctx.fillRect(x, y, 2.5, 2.5); }
+      else if (D === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 1.5 + arnd(k) * 1.5, 0, TAU); ctx.fill(); }
+      else if (D === 'bubbles') { ctx.strokeStyle = 'rgba(200,240,255,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + arnd(k) * 4, 0, TAU); ctx.stroke(); }
+      else { ctx.fillStyle = D === 'sakura' ? 'rgba(255,170,200,.85)' : ['#d9622a', '#e8a030', '#b8401e'][k % 3]; ctx.beginPath(); ctx.ellipse(x, y, 4, 2, T * 2 + k, 0, TAU); ctx.fill(); } } }
+}
+// Arena en caché (pedido del dueño: «a veces se ralentiza»): el fondo de la arena (muro, suelo, adornos) se dibuja en un lienzo aparte 20 veces por segundo
+// y en cada cuadro sólo se pega esa imagen; las partículas que caen se dibujan en vivo. Con la cámara del K.O. (zoom) se dibuja directo para que no se vea borroso.
+const ARC = { c: null, key: '', n: 0 };
+function drawArenaCached(ctx, ai) {
+  const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b), X0 = -40, XW = ARENA_W + 80, y0 = TOP - Math.ceil(TOP / 20) * 20, y1 = TOP + ARENA_D * DEPTH + 16;
+  const key = [ai, ARENA_W, ARENA_D, TOP, Math.round(sc * 20)].join('|'), A = ARENAS[ai | 0] || ARENAS[0];
+  if (ARC.key !== key || !ARC.c) { ARC.c = ARC.c || document.createElement('canvas'); ARC.c.width = Math.ceil(XW * sc); ARC.c.height = Math.ceil((y1 - y0) * sc); ARC.key = key; ARC.sc = sc; ARC.n = 0; }
+  if (ARC.n++ % 3 === 0) { const x = ARC.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ARC.c.width, ARC.c.height); x.setTransform(sc, 0, 0, sc, -X0 * sc, -y0 * sc); drawArena(x, ai, 'bg'); }
+  ctx.drawImage(ARC.c, X0, y0, XW, y1 - y0);
+  arenaParts(ctx, A, performance.now() / 1000, TOP + ARENA_D * DEPTH, y0, X0, XW);
+}
+function drawArena(ctx, ai, mode) {
   const A = ARENAS[ai | 0] || ARENAS[0], T = performance.now() / 1000;
   const g0 = TOP, g1 = TOP + ARENA_D * DEPTH, X0 = -40, XW = ARENA_W + 80;
   // muro del fondo: ocupa todo el espacio sobre el suelo (ahí se ven los cuerpos de los que están atrás)
@@ -4364,12 +4383,7 @@ function drawArena(ctx, ai) {
   else if (F === 'hazard') { for (const y of [g0 + 4, g1 - 14]) for (let x = X0; x < ARENA_W + 40; x += 24) { ctx.fillStyle = '#f2c200'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y); ctx.lineTo(x + 22, y + 10); ctx.lineTo(x + 10, y + 10); ctx.fill(); } for (let y = 0; y <= ARENA_D; y += 80) line(X0, g0 + y * DEPTH, ARENA_W + 40, g0 + y * DEPTH); }
   else if (F === 'craters') { for (let k = 0; k < 14; k++) { const x = arnd(k * 5) * ARENA_W, y = g0 + arnd(k * 9 + 2) * fh, r = 14 + arnd(k + 30) * 26; ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * DEPTH, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + 2, r, r * DEPTH, 0, 0, Math.PI); ctx.stroke(); } }
   ctx.restore();
-  if (D === 'embers' || D === 'snow' || D === 'bubbles' || D === 'leaves' || D === 'sakura') { // partículas que caen o suben por toda la arena
-    for (let k = 0; k < 40; k++) { const sp = 20 + arnd(k) * 40, up = D === 'embers' || D === 'bubbles', span = g1 - wy + 40; let y = (arnd(k + 1) * span + T * sp) % span; y = up ? g1 - y : wy - 20 + y; const x = X0 + ((arnd(k + 2) * XW + Math.sin(T + k) * 12) % XW);
-      if (D === 'embers') { ctx.fillStyle = `rgba(255,${120 + k % 80},40,${0.5 + 0.5 * Math.sin(T * 5 + k)})`; ctx.fillRect(x, y, 2.5, 2.5); }
-      else if (D === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 1.5 + arnd(k) * 1.5, 0, TAU); ctx.fill(); }
-      else if (D === 'bubbles') { ctx.strokeStyle = 'rgba(200,240,255,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + arnd(k) * 4, 0, TAU); ctx.stroke(); }
-      else { ctx.fillStyle = D === 'sakura' ? 'rgba(255,170,200,.85)' : ['#d9622a', '#e8a030', '#b8401e'][k % 3]; ctx.beginPath(); ctx.ellipse(x, y, 4, 2, T * 2 + k, 0, TAU); ctx.fill(); } } }
+  if (mode !== 'bg') arenaParts(ctx, A, T, g1, wy, X0, XW); // partículas que caen o suben (se dibujan aparte, en vivo, cuando la arena va en caché)
   if (A.ring) { ctx.strokeStyle = A.ring; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ARENA_W / 2, g0 + ARENA_D * DEPTH / 2, 90, 90 * DEPTH, 0, 0, TAU); ctx.stroke(); }
   ctx.fillStyle = A.edge; ctx.fillRect(X0, g1, XW, 16);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(X0, g0, XW, 6);
@@ -5328,7 +5342,7 @@ function toRanch() {
 let scene = 'home', show = null, egg = null, battle = null, growAnim = null, lastMode = 'boss', homeView = null, homeEmpty = null; // homeEmpty: viendo un espacio libre (número de espacio)
 
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; // (DPR: antes 2,5; en el iPhone son ~36% menos píxeles que pintar en cada cuadro)
   // iPhone con la app instalada (barra de estado transparente): innerHeight queda corto y abajo sobraba una franja; se usa el alto de la pantalla
   const iosApp = navigator.standalone === true && matchMedia('(orientation: portrait)').matches && screen.height > H && screen.height - H < 80;
   if (iosApp) H = screen.height;
