@@ -6378,7 +6378,7 @@ function dressPut(id, on) { // on = true: ponérsela; false: quitársela
   rec.outfit = { ...(rec.outfit || {}) }; if (on) rec.outfit[w.slot] = id; else if (rec.outfit[w.slot] === id) delete rec.outfit[w.slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit;
   persist(); dressRender(); if (homePage === 2) renderTrain();
   let up = 0; if (on && Date.now() - (rec.hatMoodT || 0) > HAT_MOOD_MS) { rec.hatMoodT = Date.now(); moodAdd(rec, HAT_MOOD); up = HAT_MOOD; persist(); moralRefresh(rec); } // ponerle un gorro le sube la moral (pedido del dueño; como mucho una vez cada 20 min)
-  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; // (sin mensaje de moral: pedido del dueño) SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
+  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; /* (sin mensaje de moral: pedido del dueño) */ SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
 }
 function dressDrop() { }
 const HAT_MOOD = 5, HAT_MOOD_MS = 20 * 60000, PLAY_MOOD = 4;
