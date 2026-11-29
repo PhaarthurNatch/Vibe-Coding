@@ -6459,7 +6459,7 @@ function dressRender() {
   const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
   const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
   $('dressHint').textContent = own.length ? 'Toca un gorro para ponérselo; tócalo de nuevo para quitárselo' : '';
-  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id, rec)}"><b>${w.n}</b></div>`).join('')
+  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b></div>`).join('')
     : `<div class="dempty">Todavía no tienes gorros: se compran en la Tienda del pueblo (pestaña «Gorros»).</div>`;
 }
 function dressPut(id, on) { // on = true: ponérsela; false: quitársela
