@@ -295,7 +295,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .ultc.on{border-color:var(--acc)}
 .ultc.own{opacity:.75}.ultc .own{grid-row:1/3;grid-column:3;font-size:12px;font-weight:800;color:#5ee08a;white-space:nowrap}
 .ultc.locked b{color:var(--muted)}
-.ultc b{font-size:13px}
+.ultc b{font-size:13px}#shopUlts .ultc b{grid-row:1/3;font-size:15px}
 .ultc .tdesc{grid-column:2}
 .ultc .uicon{grid-row:1/3}
 .uicon{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;background:radial-gradient(circle at 35% 30%,#54468a,#241b40);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);flex:none}.uicon svg{width:78%;height:78%}
@@ -6054,7 +6054,7 @@ function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta
 }
 const shopLeft = () => { const m = Math.max(1, Math.ceil((SHOP_ROT_MS - shopNow() % SHOP_ROT_MS) / 60000)); return m >= 60 ? '1 h' : `${m} min`; };
 const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class="srt">${shopLeft()}</b></div>`;
-const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta hora. Vuelve pronto: la tienda cambia cada hora.'}</p>`;
+const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta tanda. ¡Vuelve pronto!'}</p>`;
 function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
   for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
   if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
@@ -6062,7 +6062,7 @@ function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al camb
 function renderShopClothes() {
   const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
   const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
-  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «🎩 Vestir».</p>` +
+  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>` +
     (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
   el.querySelectorAll('[data-wearbuy]').forEach(b => b.onclick = async () => {
     const w = WEAR_BY[b.dataset.wearbuy]; if (!w || save.coins < w.cost || ownsWear(w.id)) return;
@@ -6084,7 +6084,7 @@ function openWearPick(rec, slot) {
 function renderShopArenas() {
   const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
-  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${shopTimerHtml()}<p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
+  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
     `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b><button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button></div>`; }).join('')}</div>` : shopEmpty(n === ARENAS.length)}</div>`;
   el.querySelectorAll('[data-arenabuy]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.arenabuy, A = ARENAS[i];
@@ -6130,8 +6130,8 @@ function renderShopUlts(hide) {
   const el = $('shopUlts'); el.hidden = hide; if (hide) return;
   if (!ultShopOpen()) { el.innerHTML = `<div class="tsec"><p class="tdesc ultlock">🔒 Las ultimates se desbloquean cuando tengas un monstruo adolescente.</p></div>`; return; }
   const list = shopRot().ult.filter(k => ULTS[k] && !ownsUlt(k)); // tanda de esta hora; lo que ya tienes no sale (pedido del dueño)
-  el.innerHTML = `<div class="tsec">${shopTimerHtml()}${list.length ? `<div class="ultlist">${list.map(k =>
-    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
+  el.innerHTML = `<div class="tsec">${list.length ? `<div class="ultlist">${list.map(k =>
+    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
   el.querySelectorAll('[data-ultbuy]').forEach(b => b.onclick = async () => {
     const k = b.dataset.ultbuy;
     if (save.coins < ULT_COST || !await ask(`¿Desbloquear ${ULTS[k].name} por ${ULT_COST} monedas? Quedará disponible para todos tus monstruos.`, { ok: 'Desbloquear' })) return;
