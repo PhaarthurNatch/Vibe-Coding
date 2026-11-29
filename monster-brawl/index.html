@@ -137,9 +137,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .fshead{display:flex;align-items:center;justify-content:center;gap:14px}.fshead .tcombat{position:static;transform:none;text-shadow:none}
 .tpanel.shop{flex:0 0 100%;width:100%;height:100%;gap:14px}
 .shoptabs{position:relative;display:flex;margin:6px 4px 0;touch-action:none}
-.shoptabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:14px;padding:8px 0 9px;cursor:pointer;pointer-events:auto;transition:color .25s}
+.shoptabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;padding:8px 0 9px;cursor:pointer;pointer-events:auto;transition:color .25s}
 .shoptabs button.on{color:var(--text)}
-.shoptabs i{position:absolute;left:0;bottom:0;width:25%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.shoptabs i{position:absolute;left:0;bottom:0;width:20%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .shopview{flex:1 1 auto;min-height:0;overflow:hidden;margin-top:6px;border-radius:18px}
 .shoptrack{display:flex;height:100%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .arenagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arenac{display:flex;flex-direction:column;gap:4px;background:var(--panel2);border-radius:12px;padding:6px;text-align:center;color:var(--text);font-size:13px}.arenac img{width:100%;aspect-ratio:16/10;border-radius:8px;display:block}.arenac .btn{padding:6px;font-size:13px}.arenac .own{color:#5ee08a;font-weight:800;font-size:12px;padding:6px 0} /* Tienda: arenas (pedido del dueño) */
@@ -329,7 +329,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .wslot img,.wslot i{grid-row:1/3;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:var(--muted)}
 .wslot span{font-size:11px;color:var(--muted)}.wslot b{font-size:13px;line-height:1.15}
 .wslot.empty i{border:2px dashed rgba(255,255,255,.2)}
-.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:19px;padding:15px 10px;white-space:nowrap}
+.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:17px;padding:14px 8px;white-space:nowrap}
 .dressbar{display:none}#homePanel.dressOpen>:not(.dressbar){display:none!important}#homePanel.dressOpen .dressbar{display:block;animation:zoomIn .25s ease-out}
 .dresshead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dresshead span{flex:1;font-size:13px;color:var(--muted)}.dresshead .btn{padding:8px 16px;font-size:15px}
 .dressrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dressrow::-webkit-scrollbar{display:none}
@@ -340,6 +340,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
 .dempty{font-size:13px;color:var(--muted);padding:10px 4px}
 .shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
+.invbar{display:none}#homePanel.invOpen>:not(.invbar){display:none!important}#homePanel.invOpen .invbar{display:block;animation:zoomIn .25s ease-out}
+.dcard .cnt{position:absolute;top:2px;left:6px;font-size:12px;font-weight:800;color:var(--gold)}.dsep{flex:0 0 2px;background:rgba(255,255,255,.14);margin:8px 2px;border-radius:2px}
+.dghost{position:fixed;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none;z-index:80;transition:transform .12s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}.dghost.hot{transform:scale(1.35)}
 </style>
 </head>
 <body>
@@ -353,12 +356,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="pager"><div class="track" id="track" style="transform:translateY(-33.3333%)">
   <div class="page pgShop">
     <div class="nav"><div class="name"><b>Tienda</b><span id="aSub"></span></div></div>
-    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><i></i></div>
+    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><button data-stab="4">Mascotas</button><i></i></div>
     <div class="shopview"><div class="shoptrack" id="shopTrack">
       <div class="panel tpanel shop" id="shopUlts"></div>
       <div class="panel tpanel shop" id="shopGenes"></div>
       <div class="panel tpanel shop" id="shopArenas"></div>
       <div class="panel tpanel shop" id="shopClothes"></div>
+      <div class="panel tpanel shop" id="shopPets"></div>
     </div></div>
     <button class="edgeLbl down" id="shopBack">Pueblo ▼</button>
   </div>
@@ -372,8 +376,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="panel" id="homePanel">
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
-    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button></div>
+    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button><button class="btn dressbtn" id="btnInv">🎒 Inventario</button></div>
     <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint"></span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
+    <div class="invbar" id="invBar"><div class="dresshead"><span id="invHint"></span><button class="btn" id="invOk">Listo</button></div><div class="dressrow" id="invRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
       <button class="btn primary" data-mode="boss">👑 Jefe</button>
@@ -2326,6 +2331,7 @@ class Monster {
 
   homeStep(dt, halfW, maxZ) {
     this.askPet = false; this.bowHead = (this.petBowT = (this.petBowT || 0) - dt) > 0; // de cerca: mientras lo acaricias baja la cabeza
+    if (this.eatT > 0) { this.eatT -= dt; this.eatOpen = this.eatChew ? 0.45 + 0.45 * Math.sin(this.eatT * 22) : 1; } else this.eatChew = false; // comiendo: abre la boca y mastica
     if (!this.held) {
       const vz0 = this.vz, z0 = this.z;
       this.hop(dt);
@@ -2333,7 +2339,7 @@ class Monster {
       if (z0 > 0 && this.z === 0 && vz0 < -380) { this.setEmo('dizzy', 1.1, 4); burst(this.gx, 0, 6, 'rgba(200,190,230,.8)', 120, [2, 4]); } // aterrizaje fuerte
       this.gx += this.vx * dt;
       if (this.z === 0) { // en el suelo: frena y vuelve caminando al centro
-        const want = Math.abs(this.gx) > 3 ? -Math.sign(this.gx) * Math.min(45, Math.abs(this.gx) * 1.5) : 0;
+        const tx = this.playX ?? 0, dxp = this.gx - tx, want = Math.abs(dxp) > 3 ? -Math.sign(dxp) * Math.min(this.playX != null ? 85 : 45, Math.abs(dxp) * 1.5) : 0; // (si juega, va hacia su juguete)
         this.vx += (want - this.vx) * Math.min(1, dt * 5);
       } else this.vx *= Math.exp(-dt * 0.3);
       if (Math.abs(this.gx) > halfW && !this.flung) { this.gx = Math.sign(this.gx) * halfW; this.vx *= -0.5; } // lanzado fuerte: puede salirse de la pantalla
@@ -3241,7 +3247,7 @@ class Monster {
     const calm = typeof scene === 'undefined' || scene !== 'battle', lineM = !MOUTH_SPECIAL.includes(g.mouth.type);
     const keepM = !lineM; // las bocas de línea cambian con la expresión (fuera y dentro de la pelea); las especiales (pico y mandíbulas) no cambian ni se mueven nunca (pedido del dueño)
     const Em = keepM ? 'neutral' : E;
-    let o = calm || keepM ? 0 : this.mouthOpen; // en la pelea se abre al atacar (las especiales no)
+    let o = this.eatT > 0 && !keepM ? this.eatOpen : calm || keepM ? 0 : this.mouthOpen; // en la pelea se abre al atacar (las especiales no); comiendo, mastica
     ctx.lineWidth = lw * 1.2; ctx.strokeStyle = C.ol; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const wavy = (amp, n) => { ctx.beginPath(); for (let i = 0; i <= n; i++) { const x = -mw * 0.7 + i * mw * 1.4 / n, y = my + (i % 2 ? -amp : amp) + jit() * 0.3; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
     const custom = g.mouth.type !== 'none' && g.mouth.type !== 'beak';
@@ -3499,6 +3505,7 @@ class Monster {
     }
     ctx.restore();
   }
+  mouthPos() { const N = this.nodes, I = this.ix, g = this.g, s = this.s, h = N[I.head], par = N[I.neck.length ? I.neck[I.neck.length - 1] : I.upper], tilt = clamp((h.x - par.x) / (40 * s), -1, 1) * 0.35, my = g.mouth.y * g.head.h * s / 2; return { x: h.x - Math.sin(tilt) * my, y: h.y + Math.cos(tilt) * my }; } // dónde está su boca (para darle de comer)
   drawPupil(ctx, x, y, r, C) {
     ctx.fillStyle = C.pupil; ctx.beginPath();
     switch (this.g.eyes.pupilShape) {
@@ -5423,8 +5430,8 @@ function nudgeEgg() { if (egg) { egg.vt += (Math.random() < 0.5 ? -1 : 1) * 4; e
 const visPage = n => n; // mismo orden siempre: Tienda / Rancho o monstruo de cerca / Estadísticas (de cerca, arriba se vuelve al rancho)
 let shopTab = 0; // Tienda: 0 = Ultimates, 1 = Genes, 2 = Arenas (se desliza a los lados, pedido del dueño)
 function setShopTab(n) {
-  if (Math.max(0, Math.min(3, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
-  shopTab = Math.max(0, Math.min(3, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
+  if (Math.max(0, Math.min(4, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
+  shopTab = Math.max(0, Math.min(4, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
   $('shopTabs').querySelector('i').style.transform = `translateX(${100 * shopTab}%)`;
   $('shopTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.stab === shopTab));
 }
@@ -5460,7 +5467,7 @@ document.querySelectorAll('.edgeLbl[data-go]').forEach(b => b.onclick = () => se
 let swipe = null, swipedAt = 0;
 function swipeStart(x, y, target) {
   if (scene !== 'home' || document.querySelector('.modal.on')) return;
-  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
+  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar') || target.closest('.invbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
   const sc = target && target.closest ? target.closest('.tpanel') : null;
   swipe = { x, y, t: performance.now(), touch: touch || (RANCH.drag && RANCH.drag.act ? RANCH.drag : null), top: !sc || sc.scrollTop <= 1, bot: !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 };
 }
@@ -5634,7 +5641,7 @@ function nameNewborn(rec) {
 $('nameBox').onclick = async () => {
   if (homeEmpty != null || cur().stage === 'egg') return; const n = await ask('Nombre del monstruo', { input: cur().name, ok: 'Guardar' }); if (n && n.trim()) { cur().name = n.trim().slice(0, 16); persist(); renderHome(); } };
 // Tienda: sólo ultimates (los huevos se compran en un espacio libre del Home)
-function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); renderShopClothes(); } // las monedas ya se ven arriba
+function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); renderShopClothes(); renderShopPets(); } // las monedas ya se ven arriba
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 // ---------- Criadero: cruzar dos Awakened ----------
 const BREED_COST = 200, BREED_NAP_MS = 15 * 60 * 1000, INCUBATE_MS = 60 * 60 * 1000, BREED_MUTATION = 0.1; // (pedido del dueño: antes 30 min de siesta y 3 h de incubación)
@@ -6108,14 +6115,14 @@ function wearThumb(id, rec) { // el gorro puesto en un monstruo (rec = el selecc
   m.draw(x); return (WEAR_IMG[ck] = cv.toDataURL('image/png'));
 }
 // La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
-const SHOP_ROT_N = { ult: 6, arena: 6, wear: 6 }, SHOP_ROT_MS = 3600000;
+const SHOP_ROT_N = { ult: 6, arena: 6, wear: 6, toy: 6 }, SHOP_ROT_MS = 3600000;
 const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
 const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
 function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
   const h = shopHour(); let R = save.shopRot;
-  if (!R || R.h !== h || !R.wear || R.n !== 6) { // (n: tandas de 6 de cada cosa, pedido del dueño)
+  if (!R || R.h !== h || !R.wear || R.n !== 6 || !R.toy) { // (n: tandas de 6 de cada cosa, pedido del dueño)
     const pick = (pool, n) => { const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-    R = save.shopRot = { h, n: 6, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) };
+    R = save.shopRot = { h, n: 6, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) , toy: pick(TOYS.filter(t => !ownsToy(t.id)).map(t => t.id), SHOP_ROT_N.toy) };
     persist();
   }
   return R;
@@ -6125,7 +6132,7 @@ const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class=
 const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta tanda. ¡Vuelve pronto!'}</p>`;
 function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
   for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
-  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
+  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes', 'shopPets']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
 }
 function renderShopClothes() {
   const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
@@ -6149,6 +6156,118 @@ function openWearPick(rec, slot) {
   $('wpNo').onclick = () => $('wearPick').classList.remove('on');
   $('wearPick').classList.add('on');
 }
+// ---------- Mascotas (pedido del dueño): comida y juguetes de la Tienda; se dan con «🎒 Inventario» viendo al monstruo de cerca ----------
+// save.food = { id: cantidad } (se gasta al dársela), save.toys = [ids] (se compran una vez), rec.toy = el juguete que tiene ese monstruo.
+const FOODS = [ // [id, nombre, precio, moral, +1 corazón]
+  ['manzana', 'Manzana', 10, 5], ['zanahoria', 'Zanahoria', 10, 5], ['dulce', 'Caramelo', 8, 4], ['galleta', 'Galleta', 12, 6], ['sandia', 'Sandía', 20, 8],
+  ['pescado', 'Pescado', 20, 8], ['helado', 'Helado', 25, 10], ['sushi', 'Sushi', 30, 12], ['carne', 'Carne asada', 30, 10, 1], ['pastel', 'Pastel', 40, 15, 1]
+].map(([id, n, cost, mood, heart]) => ({ id, n, cost, mood, heart: !!heart }));
+const FOOD_BY = Object.fromEntries(FOODS.map(f => [f.id, f]));
+const TOYS = [ // [id, nombre, precio, rebote, gravedad, rueda]
+  ['pelota', 'Pelota de fútbol', 60, 0.62, 1, 1], ['playa', 'Pelota de playa', 50, 0.72, 0.55, 1], ['estambre', 'Ovillo de lana', 40, 0.3, 1, 1], ['peluche', 'Osito de peluche', 70, 0.2, 1, 0],
+  ['pato', 'Patito de goma', 40, 0.45, 1, 0], ['hueso', 'Hueso de juguete', 40, 0.3, 1, 0], ['frisbi', 'Frisbi', 50, 0.25, 0.45, 0], ['cubo', 'Cubo de colores', 40, 0.25, 1, 0],
+  ['trompo', 'Trompo', 50, 0.2, 1, 0], ['globo', 'Globo', 30, 0, 0, 0], ['raton', 'Ratón de juguete', 40, 0.3, 1, 0], ['aro', 'Aro', 50, 0.4, 1, 1]
+].map(([id, n, cost, b, g, roll]) => ({ id, n, cost, b, g, roll: !!roll, float: id === 'globo' }));
+const TOY_BY = Object.fromEntries(TOYS.map(t => [t.id, t]));
+const ownsToy = id => (save.toys || []).includes(id);
+const foodCount = id => (save.food || {})[id] | 0;
+function drawFood(c, id, r) { // centrado en 0,0, radio r
+  const F = (col, ol = '#2b2238') => { c.fillStyle = col; c.fill(); c.lineWidth = r * 0.09; c.strokeStyle = ol; c.stroke(); };
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (id === 'manzana') { for (const pass of [0, 1]) for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.3, r * 0.05, r * 0.6, 0, TAU); if (pass) { c.fillStyle = '#e8364f'; c.fill(); } else { c.lineWidth = r * 0.18; c.strokeStyle = '#2b2238'; c.stroke(); } } c.beginPath(); c.moveTo(0, -r * 0.45); c.lineTo(r * 0.08, -r * 0.85); c.lineWidth = r * 0.12; c.strokeStyle = '#6b3f1e'; c.stroke(); c.beginPath(); c.ellipse(r * 0.32, -r * 0.7, r * 0.26, r * 0.12, -0.5, 0, TAU); F('#4fb84a'); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(-r * 0.45, -r * 0.15, r * 0.12, r * 0.2, -0.4, 0, TAU); c.fill(); }
+  else if (id === 'zanahoria') { c.save(); c.rotate(0.6); c.beginPath(); c.moveTo(-r * 0.32, -r * 0.55); c.quadraticCurveTo(0, -r * 0.7, r * 0.32, -r * 0.55); c.lineTo(0, r * 0.95); c.closePath(); F('#ff8a2a'); c.strokeStyle = 'rgba(150,60,0,.5)'; c.lineWidth = r * 0.06; for (const y of [-0.2, 0.15, 0.45]) { c.beginPath(); c.moveTo(-r * 0.15, y * r); c.lineTo(r * 0.05, y * r); c.stroke(); } for (const a of [-0.4, 0, 0.4]) { c.beginPath(); c.ellipse(Math.sin(a) * r * 0.3, -r * 0.85, r * 0.1, r * 0.3, a, 0, TAU); F('#4fb84a'); } c.restore(); }
+  else if (id === 'dulce') { for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * r * 0.45, 0); c.lineTo(sd * r * 0.95, -r * 0.35); c.lineTo(sd * r * 0.95, r * 0.35); c.closePath(); F('#ff9ac8'); } c.beginPath(); c.arc(0, 0, r * 0.5, 0, TAU); F('#ff5fa2'); c.strokeStyle = '#fff'; c.lineWidth = r * 0.1; for (const a of [-0.6, 0.1, 0.8]) { c.beginPath(); c.arc(0, 0, r * 0.32, a, a + 0.5); c.stroke(); } }
+  else if (id === 'galleta') { c.beginPath(); c.arc(0, 0, r * 0.85, 0, TAU); F('#d9a05a'); c.fillStyle = '#5a3418'; for (const [x, y, s] of [[-0.35, -0.3, 0.13], [0.3, -0.35, 0.11], [0.05, 0.1, 0.13], [-0.4, 0.35, 0.1], [0.42, 0.3, 0.12]]) { c.beginPath(); c.arc(x * r, y * r, s * r, 0, TAU); c.fill(); } }
+  else if (id === 'sandia') { c.beginPath(); c.moveTo(-r * 0.95, -r * 0.2); c.arc(0, -r * 0.2, r * 0.95, 0, Math.PI); c.closePath(); F('#3fae4a'); c.beginPath(); c.moveTo(-r * 0.8, -r * 0.2); c.arc(0, -r * 0.2, r * 0.8, 0, Math.PI); c.closePath(); c.fillStyle = '#f04a5e'; c.fill(); c.fillStyle = '#2b2238'; for (const x of [-0.45, -0.15, 0.15, 0.45]) { c.beginPath(); c.ellipse(x * r, r * (0.08 + Math.abs(x) * -0.1 + 0.1), r * 0.05, r * 0.09, 0, 0, TAU); c.fill(); } }
+  else if (id === 'pescado') { c.beginPath(); c.moveTo(r * 0.55, 0); c.lineTo(r * 0.95, -r * 0.4); c.lineTo(r * 0.95, r * 0.4); c.closePath(); F('#4dabf7'); c.beginPath(); c.ellipse(-r * 0.05, 0, r * 0.68, r * 0.42, 0, 0, TAU); F('#74c0fc'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.42, -r * 0.08, r * 0.08, 0, TAU); c.fill(); c.strokeStyle = 'rgba(30,80,140,.5)'; c.lineWidth = r * 0.06; c.beginPath(); c.arc(-r * 0.2, 0, r * 0.25, -1, 1); c.stroke(); }
+  else if (id === 'helado') { c.beginPath(); c.moveTo(-r * 0.4, 0); c.lineTo(r * 0.4, 0); c.lineTo(0, r * 0.98); c.closePath(); F('#e0a85a'); c.strokeStyle = 'rgba(120,70,20,.4)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(-r * 0.25, r * 0.1); c.lineTo(r * 0.12, r * 0.6); c.moveTo(r * 0.25, r * 0.1); c.lineTo(-r * 0.12, r * 0.6); c.stroke(); for (const [x, y, col] of [[0, -0.15, '#ffc6dd'], [-0.2, -0.45, '#bfe8ff'], [0.2, -0.5, '#fff3b0']]) { c.beginPath(); c.arc(x * r, y * r, r * 0.36, 0, TAU); F(col); } c.beginPath(); c.arc(0, -r * 0.85, r * 0.12, 0, TAU); F('#e8364f'); }
+  else if (id === 'sushi') { c.beginPath(); c.ellipse(0, r * 0.15, r * 0.85, r * 0.5, 0, 0, TAU); F('#fbfbf5'); c.beginPath(); c.ellipse(0, -r * 0.12, r * 0.88, r * 0.42, 0, 0, TAU); F('#ff8a5a'); c.strokeStyle = '#fff'; c.lineWidth = r * 0.07; for (const x of [-0.4, 0, 0.4]) { c.beginPath(); c.moveTo(x * r - r * 0.15, -r * 0.35); c.lineTo(x * r + r * 0.12, r * 0.12); c.stroke(); } c.fillStyle = '#2b3a2b'; c.fillRect(-r * 0.12, -r * 0.55, r * 0.24, r * 1.1); }
+  else if (id === 'carne') { c.beginPath(); c.moveTo(r * 0.2, r * 0.2); c.lineTo(r * 0.75, r * 0.75); c.lineWidth = r * 0.22; c.strokeStyle = '#2b2238'; c.stroke(); c.lineWidth = r * 0.13; c.strokeStyle = '#f4ecd8'; c.stroke(); for (const [x, y] of [[0.72, 0.9], [0.9, 0.72]]) { c.beginPath(); c.arc(x * r, y * r, r * 0.13, 0, TAU); F('#f4ecd8'); } c.beginPath(); c.ellipse(-r * 0.15, -r * 0.15, r * 0.62, r * 0.5, -0.7, 0, TAU); F('#a8542a'); c.fillStyle = 'rgba(255,220,180,.35)'; c.beginPath(); c.ellipse(-r * 0.3, -r * 0.3, r * 0.2, r * 0.1, -0.7, 0, TAU); c.fill(); }
+  else if (id === 'pastel') { c.beginPath(); c.moveTo(-r * 0.85, r * 0.6); c.lineTo(r * 0.85, r * 0.6); c.lineTo(r * 0.85, -r * 0.1); c.lineTo(-r * 0.85, -r * 0.45); c.closePath(); F('#f6d7a8'); c.fillStyle = '#ff8fb3'; c.beginPath(); c.moveTo(-r * 0.85, r * 0.15); c.lineTo(r * 0.85, r * 0.3); c.lineTo(r * 0.85, r * 0.42); c.lineTo(-r * 0.85, r * 0.27); c.fill(); c.beginPath(); c.moveTo(-r * 0.85, -r * 0.45); c.lineTo(r * 0.85, -r * 0.1); c.lineTo(r * 0.85, -r * 0.3); c.lineTo(-r * 0.85, -r * 0.62); c.closePath(); F('#fff0f6'); c.beginPath(); c.arc(r * 0.2, -r * 0.6, r * 0.17, 0, TAU); F('#e8364f'); }
+  c.restore();
+}
+function drawToy(c, id, r, t = 0) { // centrado en 0,0, radio r
+  const F = (col, ol = '#2b2238') => { c.fillStyle = col; c.fill(); c.lineWidth = r * 0.09; c.strokeStyle = ol; c.stroke(); };
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (id === 'pelota') { c.beginPath(); c.arc(0, 0, r, 0, TAU); F('#fff'); c.save(); c.clip(); c.fillStyle = '#25212e'; const pent = (x, y, s, a0) => { c.beginPath(); for (let k = 0; k < 5; k++) { const a = a0 + k * TAU / 5; k ? c.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s) : c.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } c.closePath(); c.fill(); }; pent(0, 0, r * 0.32, -Math.PI / 2); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * TAU / 5 + Math.PI / 5; pent(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.3, a); } c.restore(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); }
+  else if (id === 'playa') { const cols = ['#ff6b6b', '#fff', '#4dabf7', '#fff', '#ffd43b', '#fff']; cols.forEach((col, k) => { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, k * TAU / 6, (k + 1) * TAU / 6); c.closePath(); c.fillStyle = col; c.fill(); }); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); c.beginPath(); c.arc(0, 0, r * 0.18, 0, TAU); F('#fff'); }
+  else if (id === 'estambre') { c.beginPath(); c.arc(0, 0, r, 0, TAU); F('#ff8fb3'); c.save(); c.clip(); c.strokeStyle = '#d8608a'; c.lineWidth = r * 0.08; for (let k = -3; k <= 3; k++) { c.beginPath(); c.ellipse(k * r * 0.22, 0, r * 0.35, r * 1.1, 0.5, 0, TAU); c.stroke(); } c.restore(); c.beginPath(); c.moveTo(r * 0.7, r * 0.7); c.quadraticCurveTo(r * 1.3, r * 0.6, r * 1.2, r * 1.0); c.lineWidth = r * 0.08; c.strokeStyle = '#d8608a'; c.stroke(); }
+  else if (id === 'peluche') { for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.45, -r * 0.55, r * 0.22, 0, TAU); F('#c8915a'); } c.beginPath(); c.ellipse(0, r * 0.35, r * 0.55, r * 0.55, 0, 0, TAU); F('#c8915a'); c.beginPath(); c.arc(0, -r * 0.2, r * 0.55, 0, TAU); F('#c8915a'); c.beginPath(); c.ellipse(0, -r * 0.05, r * 0.22, r * 0.16, 0, 0, TAU); F('#f2d6b0'); c.fillStyle = '#2b2238'; for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.2, -r * 0.32, r * 0.06, 0, TAU); c.fill(); } c.beginPath(); c.arc(0, -r * 0.1, r * 0.06, 0, TAU); c.fill(); c.beginPath(); c.ellipse(0, r * 0.4, r * 0.25, r * 0.22, 0, 0, TAU); c.fillStyle = '#f2d6b0'; c.fill(); }
+  else if (id === 'pato') { c.beginPath(); c.ellipse(r * 0.05, r * 0.3, r * 0.85, r * 0.55, 0, 0, TAU); F('#ffd43b'); c.beginPath(); c.arc(-r * 0.25, -r * 0.35, r * 0.45, 0, TAU); F('#ffd43b'); c.beginPath(); c.ellipse(-r * 0.75, -r * 0.25, r * 0.25, r * 0.12, 0.1, 0, TAU); F('#ff8a2a'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.38, -r * 0.45, r * 0.07, 0, TAU); c.fill(); c.beginPath(); c.ellipse(r * 0.25, r * 0.2, r * 0.35, r * 0.2, -0.3, 0, TAU); c.fillStyle = '#f2b81a'; c.fill(); }
+  else if (id === 'hueso') { for (const sd of [-1, 1]) for (const v of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.75, v * r * 0.22, r * 0.26, 0, TAU); F('#f4ecd8'); } c.beginPath(); rrect(c, -r * 0.75, -r * 0.2, r * 1.5, r * 0.4, r * 0.1); c.fillStyle = '#f4ecd8'; c.fill(); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.2); c.lineTo(r * 0.6, -r * 0.2); c.moveTo(-r * 0.6, r * 0.2); c.lineTo(r * 0.6, r * 0.2); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); }
+  else if (id === 'frisbi') { c.beginPath(); c.ellipse(0, 0, r, r * 0.35, 0, 0, TAU); F('#ff6b6b'); c.beginPath(); c.ellipse(0, -r * 0.05, r * 0.6, r * 0.18, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = r * 0.08; c.stroke(); }
+  else if (id === 'cubo') { c.beginPath(); rrect(c, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6, r * 0.18); F('#4dabf7'); c.beginPath(); rrect(c, -r * 0.55, -r * 0.55, r * 1.1, r * 1.1, r * 0.12); c.fillStyle = '#e7f5ff'; c.fill(); c.fillStyle = '#e8364f'; c.font = `900 ${r * 0.95}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('A', 0, r * 0.05); }
+  else if (id === 'trompo') { c.beginPath(); c.moveTo(-r * 0.8, -r * 0.2); c.quadraticCurveTo(0, -r * 0.75, r * 0.8, -r * 0.2); c.lineTo(0, r * 0.95); c.closePath(); F('#9775fa'); c.save(); c.clip(); c.fillStyle = '#ffd43b'; c.fillRect(-r, -r * 0.2, r * 2, r * 0.22); c.fillStyle = '#69db7c'; c.fillRect(-r, r * 0.15, r * 2, r * 0.18); c.restore(); c.beginPath(); rrect(c, -r * 0.09, -r * 0.85, r * 0.18, r * 0.4, r * 0.05); F('#e8364f'); }
+  else if (id === 'globo') { c.beginPath(); c.moveTo(0, r * 0.7); c.quadraticCurveTo(r * 0.2 + Math.sin(t * 3) * r * 0.15, r * 1.4, 0, r * 2.2); c.lineWidth = r * 0.06; c.strokeStyle = '#8a8fa0'; c.stroke(); c.beginPath(); c.ellipse(0, -r * 0.1, r * 0.7, r * 0.85, 0, 0, TAU); F('#ff4f8b'); c.beginPath(); c.moveTo(-r * 0.1, r * 0.72); c.lineTo(r * 0.1, r * 0.72); c.lineTo(0, r * 0.85); c.closePath(); F('#ff4f8b'); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-r * 0.28, -r * 0.4, r * 0.12, r * 0.22, -0.4, 0, TAU); c.fill(); }
+  else if (id === 'raton') { c.beginPath(); c.moveTo(r * 0.7, r * 0.3); c.quadraticCurveTo(r * 1.3, r * 0.2, r * 1.1, -r * 0.3); c.lineWidth = r * 0.08; c.strokeStyle = '#ff8fb3'; c.stroke(); c.beginPath(); c.ellipse(r * 0.1, r * 0.25, r * 0.7, r * 0.45, 0, Math.PI, TAU); c.closePath(); F('#a8a8b8'); c.beginPath(); c.arc(-r * 0.15, -r * 0.2, r * 0.2, 0, TAU); F('#ffb6c8'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.4, 0, r * 0.06, 0, TAU); c.fill(); c.beginPath(); c.arc(-r * 0.62, r * 0.18, r * 0.07, 0, TAU); c.fillStyle = '#ff8fb3'; c.fill(); }
+  else if (id === 'aro') { c.beginPath(); c.arc(0, 0, r, 0, TAU); c.arc(0, 0, r * 0.72, 0, TAU, true); F('#69db7c'); c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.arc(0, 0, r * 0.72, 0, TAU, true); c.clip('evenodd'); c.fillStyle = '#ff6b6b'; for (let k = 0; k < 8; k += 2) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * 1.1, k * TAU / 8, (k + 1) * TAU / 8); c.closePath(); c.fill(); } c.restore(); }
+  c.restore();
+}
+const PET_IMG = {};
+function petImg(kind, id) { const key = kind + ':' + id; if (PET_IMG[key]) return PET_IMG[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'); c.translate(60, kind === 'toy' && id === 'globo' ? 44 : 60); (kind === 'food' ? drawFood : drawToy)(c, id, kind === 'toy' && id === 'globo' ? 30 : 44); return (PET_IMG[key] = cv.toDataURL('image/png')); }
+// Tienda: pestaña «Mascotas» (la comida siempre está; los juguetes rotan cada hora como lo demás)
+function renderShopPets() {
+  const R = shopRot(), el = $('shopPets'), key = R.h + '|' + JSON.stringify(save.food || {}) + '|' + (save.toys || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const toys = (R.toy || []).map(id => TOY_BY[id]).filter(t => t && !ownsToy(t.id)), nt = TOYS.filter(t => ownsToy(t.id)).length;
+  el.innerHTML = `<div class="tsec"><div class="thead">Comida</div><div class="weargrid">${FOODS.map(f => `<div class="arenac"><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b><span class="wslotn">${foodCount(f.id) ? `Tienes ${foodCount(f.id)}` : '&nbsp;'}</span><button class="btn" data-foodbuy="${f.id}" ${save.coins < f.cost ? 'disabled' : ''}><span class="ci"></span>${f.cost}</button></div>`).join('')}</div></div>` +
+    `<div class="tsec"><div class="thead">Juguetes · ${nt}/${TOYS.length}</div>${toys.length ? `<div class="weargrid">${toys.map(t => `<div class="arenac"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b><button class="btn" data-toybuy="${t.id}" ${save.coins < t.cost ? 'disabled' : ''}><span class="ci"></span>${t.cost}</button></div>`).join('')}</div>` : shopEmpty(nt === TOYS.length)}</div>`;
+  el.querySelectorAll('[data-foodbuy]').forEach(b => b.onclick = () => { const f = FOOD_BY[b.dataset.foodbuy]; if (!f || save.coins < f.cost) return; save.coins -= f.cost; SFX.coin(); save.food = { ...(save.food || {}), [f.id]: foodCount(f.id) + 1 }; persist(); renderHome(); renderShopPets(); fx.label = `+1 ${f.n}`; fx.labelT = 1.4; });
+  el.querySelectorAll('[data-toybuy]').forEach(b => b.onclick = async () => { const t = TOY_BY[b.dataset.toybuy]; if (!t || save.coins < t.cost || ownsToy(t.id)) return; if (!await ask(`¿Comprar «${t.n}» por ${t.cost} monedas? Se lo puedes dar a tus monstruos con «🎒 Inventario».`, { ok: 'Comprar' })) return; if (save.coins < t.cost || ownsToy(t.id)) return; save.coins -= t.cost; SFX.coin(); save.toys = [...(save.toys || []), t.id]; persist(); renderHome(); renderShopPets(); fx.label = `¡${t.n}!`; fx.labelT = 2; });
+}
+// «🎒 Inventario» (pedido del dueño): comida y juguetes en una fila que se desliza; la comida se arrastra hasta la boca del monstruo para dársela; un juguete se toca para dárselo (y otra vez para quitárselo)
+function invMenu(open) { const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('invOpen'); invDrop(); return; } P.classList.remove('fightOpen', 'dressOpen'); P.classList.add('invOpen'); invRender(); $('invRow').scrollLeft = 0; }
+function invRender() {
+  const rec = cur(), row = $('invRow'); if (!rec || rec.stage === 'egg' || !row) return;
+  const foods = FOODS.filter(f => foodCount(f.id) > 0), toys = TOYS.filter(t => ownsToy(t.id));
+  $('invHint').textContent = foods.length || toys.length ? (foods.length ? 'Arrastra la comida hasta su boca · toca un juguete para dárselo' : 'Toca un juguete para dárselo') : '';
+  row.innerHTML = foods.map(f => `<div class="dcard food" data-f="${f.id}"><span class="cnt">×${foodCount(f.id)}</span><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b></div>`).join('') + (foods.length && toys.length ? '<i class="dsep"></i>' : '') +
+    toys.map(t => `<div class="dcard ${rec.toy === t.id ? 'on' : ''}" data-t="${t.id}"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
+    (foods.length || toys.length ? '' : `<div class="dempty">Todavía no tienes comida ni juguetes: se compran en la Tienda del pueblo (pestaña «Mascotas»).</div>`);
+}
+function giveToy(id) { const rec = cur(), t = TOY_BY[id]; if (!rec || !t || !ownsToy(id)) return; if (rec.toy === id) { delete rec.toy; SFX.tap(); } else { rec.toy = id; SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } fx.label = t.n; fx.labelT = 1.2; } persist(); invRender(); }
+function mouthScreen() { if (!show || !homeView) return null; const m = show.mouthPos(); return { x: homeView.cx + m.x * homeView.k, y: homeView.gy + m.y * homeView.k, r: Math.max(34, show.g.head.w * show.s * homeView.k * 0.45) }; }
+function feed(id) {
+  const rec = cur(), f = FOOD_BY[id]; if (!rec || !f || foodCount(id) <= 0 || !show) return;
+  save.food = { ...save.food, [id]: foodCount(id) - 1 }; if (save.food[id] <= 0) delete save.food[id];
+  moodAdd(rec, f.mood); if (f.heart && rec.lives < MAX_LIVES) rec.lives++; persist(); moralRefresh(rec); invRender(); renderShopPets();
+  const m = show, mp = m.mouthPos(); m.eatT = 1.4; m.eatChew = true; m.setEmo('happy', 2.4, 3); m.vz = 120; if (m.sleep) m.sleep = false;
+  burst(mp.x, mp.y, 10, '#ffe3a8', 140, [2, 3.5]); setTimeout(() => { if (show === m) { burst(mp.x, mp.y - 20, 6, '#ff6b9a', 120, [2, 4]); SFX.heart(); } }, 700);
+  SFX.tap(); fx.label = `+${f.mood} moral${f.heart ? ' · +1 ❤️' : ''}`; fx.labelT = 1.6;
+}
+let INV = null; // arrastre de comida: { id, c, x0, y0, pid, drag, gh }
+function invDrop() { if (INV) { if (INV.gh) INV.gh.remove(); if (INV.c) INV.c.classList.remove('lift'); } INV = null; if (show && show.eatT > 0 && !show.eatChew) show.eatT = 0; }
+// el juguete de cerca (rancho y granero): rebota, rueda y el monstruo va a patearlo; tocarlo también lo patea
+let HT = null;
+function homeToySync() { const rec = show && !ranchMode ? cur() : null, id = rec && rec.toy && TOY_BY[rec.toy] ? rec.toy : null;
+  if (!id) { if (HT && HT.m) HT.m.playX = null; HT = null; return; }
+  if (HT && HT.rec === rec && HT.id === id && HT.m === show) return;
+  if (HT && HT.m) HT.m.playX = null;
+  const sz = show.estSize(), r = clamp(sz.h * 0.13, 10, 26), sd = Math.random() < 0.5 ? -1 : 1;
+  HT = { rec, id, m: show, r, x: sd * Math.min(homeBounds.halfW - r, sz.w * 0.6 + r * 2), z: TOY_BY[id].float ? 70 : 60, vx: 0, vz: 0, rot: 0, cd: 1 + Math.random(), moodT: 0, t: 0 };
+}
+function homeToyStep(dt) {
+  const T = HT, P = TOY_BY[T.id], m = T.m, hw = homeBounds.halfW; T.t += dt;
+  if (P.float) { const goal = 75 + Math.sin(T.t * 1.4) * 8; T.vz += (goal - T.z) * 3 * dt; T.vz *= Math.exp(-dt * 2); T.vx *= Math.exp(-dt * 0.8); }
+  else T.vz -= 900 * P.g * dt;
+  T.z += T.vz * dt; T.x += T.vx * dt;
+  if (!P.float && T.z <= 0) { T.z = 0; if (T.vz < -80) { T.vz = -T.vz * P.b; if (P.b > 0.4) SFX.tap(); } else T.vz = 0; T.vx *= Math.exp(-dt * (P.roll ? 1.1 : 4.5)); }
+  if (Math.abs(T.x) > hw - T.r) { T.x = Math.sign(T.x) * (hw - T.r); T.vx = -T.vx * 0.6; }
+  T.rot += (P.roll ? T.vx / T.r : T.id === 'trompo' && T.z === 0 ? 0 : T.vx / (T.r * 3)) * dt; if (T.id === 'trompo') T.spin = (T.spin || 0) + dt * (T.z === 0 ? 14 : 4);
+  T.cd -= dt; if (!m || m.held || m.sleep || m.flung || zoom || slide) { if (m) m.playX = null; return; }
+  const d = T.x - m.gx, reach = m.estSize().w * 0.42 + T.r, still = Math.abs(T.vx) < 140 && (P.float || T.z < 30);
+  if (T.cd > 0 || !still) { if (Math.abs(T.vx) < 40) m.playX = null; return; }
+  if (Math.abs(d) > reach) { m.playX = T.x - Math.sign(d) * reach * 0.75; return; }
+  if (m.z > 0) return;
+  const dir = Math.abs(T.x) > hw * 0.55 ? -Math.sign(T.x) : Math.sign(d) || 1; // patea hacia el centro si está cerca del borde
+  T.vx = dir * (200 + Math.random() * 260); T.vz = P.float ? 140 : 160 + Math.random() * 260; m.playX = null; m.vz = 130; m.setEmo('happy', 1.4, 2); T.cd = 1.4 + Math.random() * 2.8; SFX.boing();
+  if (T.t - T.moodT > 30) { T.moodT = T.t; moodAdd(T.rec, 1); moralRefresh(T.rec); } // jugar sube un poquito la moral
+}
+function drawHomeToy(c) {
+  const T = HT; if (!T || zoom || slide) return; const P = TOY_BY[T.id];
+  c.save(); c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(T.x, 0, T.r * (1 - Math.min(0.6, T.z / 260)), T.r * 0.28, 0, 0, TAU); c.fill();
+  c.translate(T.x, -T.z - (P.float ? T.r * 2.4 : T.r)); if (T.id === 'trompo') c.scale(Math.cos(T.spin || 0) * 0.15 + 0.85, 1); else c.rotate(P.float ? Math.sin(T.t * 1.3) * 0.1 : T.rot); drawToy(c, T.id, T.r, T.t); c.restore();
+}
+function homeToyTap(p) { const T = HT; if (!T || zoom || slide) return false; const P = TOY_BY[T.id], cy = -T.z - (P.float ? T.r * 2.4 : T.r); if (Math.hypot(p.x - T.x, p.y - cy) > T.r * 1.6) return false; T.vx = (T.x >= p.x ? 1 : -1) * (220 + Math.random() * 160); T.vz = P.float ? 120 : 280 + Math.random() * 120; T.cd = Math.max(T.cd, 0.8); SFX.boing(); return true; }
 function renderShopArenas() {
   const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
@@ -6227,11 +6346,11 @@ $('btnFree').onclick = async () => {
 if (!BOSS_OPEN) document.querySelector('[data-mode="boss"]').textContent = '🔒 Jefe · pronto';
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => b.dataset.mode === 'ffa' ? openTeamPick() : goBattle(b.dataset.mode, [cur()]));
 // "Luchar" abre los modos de pelea (y la pelea local); ✕ los cierra. Se cierran solos al cambiar de monstruo o volver al rancho.
-const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); };
+const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); invMenu(false); };
 // «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; tocar una prenda se la pone y tocarla de nuevo se la quita (también en el granero).
 function dressMenu(open) {
   const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('dressOpen'); dressDrop(); return; }
-  P.classList.remove('fightOpen'); P.classList.add('dressOpen'); dressRender();
+  P.classList.remove('fightOpen', 'invOpen'); P.classList.add('dressOpen'); dressRender();
 }
 function dressRender() {
   const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
@@ -6254,6 +6373,19 @@ $('dressRow').addEventListener('click', e => { // tocar una prenda se la pone; t
   dressPut(w.id, (rec.outfit || {})[w.slot] !== w.id);
 });
 $('btnFight').onclick = () => fightMenu(true);
+$('btnInv').onclick = () => invMenu(true); $('invOk').onclick = () => invMenu(false);
+$('invRow').addEventListener('click', e => { const c = e.target.closest('.dcard[data-t]'); if (c) giveToy(c.dataset.t); });
+$('invRow').addEventListener('pointerdown', e => { const c = e.target.closest('.dcard[data-f]'); if (!c) return; invDrop(); INV = { id: c.dataset.f, c, x0: e.clientX, y0: e.clientY, pid: e.pointerId, drag: false }; });
+const invNear = (x, y, k) => { const M = mouthScreen(); return !!M && Math.hypot(x - M.x, y - M.y) < M.r * k; };
+addEventListener('pointermove', e => { // la comida se arrastra hacia arriba, hasta la boca (abre la boca cuando se acerca)
+  const D = INV; if (!D || e.pointerId !== D.pid) return; const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if (!D.drag) { if (dy < -10 && -dy > Math.abs(dx) * 1.1) { D.drag = true; D.c.classList.add('lift'); const g = D.gh = new Image(); g.className = 'dghost'; g.src = petImg('food', D.id); document.body.appendChild(g); SFX.tap(); } else if (Math.abs(dx) > 12) { invDrop(); return; } else return; }
+  const y = e.clientY - 30; D.gh.style.left = e.clientX + 'px'; D.gh.style.top = y + 'px'; D.gh.classList.toggle('hot', invNear(e.clientX, y, 1)); if (show && !show.eatChew) show.eatT = invNear(e.clientX, y, 2.4) ? 0.3 : 0; e.preventDefault();
+}, { passive: false });
+addEventListener('pointerup', e => { const D = INV; if (!D || e.pointerId !== D.pid) return;
+  if (D.drag) { const ok = invNear(e.clientX, e.clientY - 30, 1); invDrop(); if (ok) feed(D.id); }
+  else { invDrop(); D.c.classList.remove('nudge'); void D.c.offsetWidth; D.c.classList.add('nudge'); $('invHint').textContent = '¡Arrástrala hacia arriba, hasta su boca!'; } });
+addEventListener('pointercancel', e => { if (INV && e.pointerId === INV.pid) invDrop(); });
 
 // ---------- Ajustes: exportar / importar partida ----------
 // Copia local: cada 2 min (y al salir de la app) se guarda una copia de la partida (COPY_KEY); exportar la refresca y la da como código.
@@ -6268,7 +6400,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
+  { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nueva pestaña «Mascotas» en la Tienda: comida (siempre a la venta) y juguetes (cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral; la carne y el pastel le dan un corazón) y le das juguetes para que juegue.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -6922,6 +7054,7 @@ cv.addEventListener('pointerdown', e => {
   const p = toLocal(e);
   if (egg) { if (Math.abs(p.x) < egg.w * 0.9 && p.y < 20 && p.y > -egg.h * 1.3) tapEgg(); return; }
   if (!show) return;
+  if (homeToyTap(p)) return; // tocar el juguete lo patea
   const sz = show.estSize();
   if (!(Math.abs(p.x - show.gx) < sz.w * 0.6 && p.y + show.z < 20 && p.y + show.z > -sz.h * 1.1)) return;
   touch = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), last: p, pet: false, petOk: false, grab: false, id: e.pointerId, hist: [[p.x, p.y, performance.now()]] };
@@ -7543,14 +7676,14 @@ function drawCloseUp(ctx, r, onHome, pz) {
   if (fa < 1) { ctx.globalAlpha = fa; if (show) show.alpha = fa; }
   const occ = { E, show: E ? null : show, vacant, k, pal };
   const sl = slide, T = withBg ? travelFade() : null; // también en Estadísticas
-  if (withBg) { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawFxParts(ctx); ctx.restore(); } // el monstruo ya está en el rancho (en vivo): sólo los efectos encima
+  if (withBg) { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawHomeToy(ctx); drawFxParts(ctx); ctx.restore(); } // el monstruo ya está en el rancho (en vivo): sólo los efectos encima
   else if (sl) { // cambiar de monstruo: tarjetas que se deslizan (la anterior sale, la nueva entra)
     const t = sl.t, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, wid = r.width + 80;
     ctx.save(); ctx.beginPath(); ctx.rect(0, r.top + 2, W, r.height); ctx.clip(); // no tapa el nombre ni el panel
     ctx.save(); ctx.globalAlpha = 1 - e * 0.7; ctx.translate(homeView.cx - sl.d * e * wid, homeView.gy); ctx.scale(sl.prev.k, sl.prev.k); drawOcc(ctx, sl.prev); ctx.restore();
     ctx.save(); ctx.translate(homeView.cx + sl.d * (1 - e) * wid, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawFxParts(ctx); ctx.restore();
     ctx.restore();
-  } else { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawFxParts(ctx); ctx.restore(); }
+  } else { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawHomeToy(ctx); drawFxParts(ctx); ctx.restore(); }
   ctx.globalAlpha = 1; if (show) show.alpha = 1;
   if (fx.flash > 0) { ctx.fillStyle = `rgba(255,250,235,${fx.flash * 0.55})`; ctx.fillRect(0, 0, W, H); }
   if (fx.labelT > 0 && fx.label) {
@@ -7579,7 +7712,7 @@ function loopFrame(now) {
   if (scene === 'home' && (show || egg || homeEmpty != null || barnFree || ranchMode || zoom)) {
     if (slide && (slide.t += dt / (slide.dur || SLIDE_S)) >= 1) slide = null;
     if (zoom && (zoom.t += dt / (zoom.dur || ZOOM_S)) >= 1) { const d = zoom.dir; zoom = null; if (d < 0) { homeEmpty = null; if (barnCtx) barnExit(); else if (save.monsters.length) renderHome(); } }
-    acc += dt; let n = 0;
+    homeToySync();acc += dt; let n = 0;
     while (acc >= STEP && n++ < 5) {
       acc -= STEP; fxStep(STEP);
       if (egg && firstEgg()) { // el primer huevo se mueve solo, como si algo quisiera salir
@@ -7587,7 +7720,7 @@ function loopFrame(now) {
         if (egg.wig < 0) { egg.vt += (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 2.5); egg.sq = 0.07; egg.wig = Math.random() < 0.55 ? 0.16 + Math.random() * 0.08 : 1.1 + Math.random() * 1.6; }
       }
       if (egg && !ranchMode) { egg.update(STEP); const er = cur(); if (er && er.readyAt && Date.now() >= er.readyAt && Math.random() < STEP * 0.9) egg.vt += (Math.random() < 0.5 ? -1 : 1) * 3; } // huevo criado listo: se mueve solo
-      else if (show && !ranchMode) { show.homeStep(STEP, homeBounds.halfW, homeBounds.maxZ);
+      else if (show && !ranchMode) { show.homeStep(STEP, homeBounds.halfW, homeBounds.maxZ); if (HT) homeToyStep(STEP);
         if (show.flung && !zoom && homePage === 1 && (Math.abs(show.gx) > homeBounds.halfW + 60 || show.z > homeBounds.maxZ + 140)) { show.flung = false; if (barnCtx) barnFling(); else toRanch(); } } // lo lanzaste fuera de la pantalla: la cámara retrocede al rancho
       ranchStep(STEP); // el rancho sigue vivo también de fondo en la vista de cerca
       if (barnCtx) barnCtxStep(STEP); // de cerca en el granero: los demás del granero siguen vivos
