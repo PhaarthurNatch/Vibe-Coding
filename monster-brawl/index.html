@@ -2194,7 +2194,8 @@ class Monster {
       el.ax = a.sd * Math.sin(t * 1.6 + a.p) * 1.5; el.ay = sw * 4;
       ha.ax = a.sd * Math.sin(t * 1.6 + a.p + 0.5) * 2; ha.ay = sw * 6;
       if (this.held || this.z > 25) { const fl = Math.sin(t * 15 + a.sd + a.p) * 5; el.ax += a.sd * 3 + fl; el.ay -= 6; ha.ax += a.sd * 5 - fl; ha.ay -= 10 + fl; } // patalea
-      ha.useT = false; ha.boost = 1; el.stretch = ha.stretch = 0;
+      ha.useT = false; ha.boost = 1; el.useT = false; el.boost = 1; el.stretch = ha.stretch = 0;
+      if (this.carrying && a.p === 0 && FINGER_HANDS.includes(g.arms.hand)) { const c = this.holdCenter(); if (c) { ha.useT = true; ha.boost = 4; ha.tx = c.x + a.sd * TOY_R * 0.8; ha.ty = c.y; el.useT = true; el.boost = 3; el.tx = (att.x + ha.tx) / 2 + a.sd * g.arms.upper * s * 0.35; el.ty = (att.y + ha.ty) / 2 + g.arms.upper * s * 0.15; } } // lleva el frisbi: cada mano toma un borde (y el codo se dobla)
       if (this.atkArm === a && (this.state === 'windup' || this.state === 'strike')) {
         const dx = this.atkDir.x, dy = this.atkDir.y * DEPTH, reach = (g.arms.upper + g.arms.fore) * s;
         ha.useT = true; ha.boost = 4;
@@ -2696,6 +2697,7 @@ class Monster {
     if (!g.blob && !hid('torso')) this.drawTorso(ctx, C, lw);
     if (spi) { for (const L of I.legs) if (L.role === 'side') this.drawLeg(ctx, L, C.limbD, C, lw); for (const L of I.legs) if (L.role === 'front') this.drawLeg(ctx, L, C.limb, C, lw); } // a los lados y adelante, por delante del cuerpo
     for (const a of I.arms) if (a.p > 0 && !hid('arm:' + a.p)) this.drawArm(ctx, a, C, lw);
+    if (this.carryToy && this.carrying && !back) { const cp = this.carryPos(); if (cp.hand) { ctx.save(); ctx.translate(cp.x, cp.y); drawToy(ctx, this.carryToy, TOY_R * 0.85, this.t); ctx.restore(); } } // el frisbi entre el cuerpo y las manos: las manos quedan encima, tomándolo
     for (const a of I.arms) if (a.p === 0 && !hid('arm:0') ) this.drawArm(ctx, a, C, lw);
     if (g.shoulders.size > 0 && g.arms.pairs > 0 && !hid('shoulders')) for (const si of I.shoulders) { // sólo donde nacen los brazos principales
       const n = N[si], r = g.shoulders.size * s;
@@ -3504,8 +3506,11 @@ class Monster {
     }
     ctx.restore();
   }
-  carryPos() { // dónde lleva algo: en las manos si tiene dedos (el par de adelante), si no en la boca (pedido del dueño)
-    const g = this.g, I = this.ix; if (g.arms.pairs > 0 && FINGER_HANDS.includes(g.arms.hand)) { const H = I.arms.filter(a => a.p === 0).map(a => this.nodes[a.ha]); if (H.length) { const x = H.reduce((t, n) => t + n.x, 0) / H.length, y = H.reduce((t, n) => t + n.y, 0) / H.length; return { x, y, hand: true }; } }
+  holdCenter() { // delante de la panza, donde se juntan las dos manos del par de adelante
+    const I = this.ix, g = this.g, A = I.arms.filter(a => a.p === 0); if (!A.length) return null; const N = this.nodes, x = A.reduce((t, a) => t + N[a.att].x, 0) / A.length, y = A.reduce((t, a) => t + N[a.att].y, 0) / A.length;
+    return { x, y: y + (g.arms.upper + g.arms.fore) * this.s * 0.55 }; }
+  carryPos() { // dónde lleva algo: con las dos manos si tiene dedos (pedido del dueño: que ambas manos toquen el frisbi), si no en la boca
+    if (this.g.arms.pairs > 0 && FINGER_HANDS.includes(this.g.arms.hand)) { const c = this.holdCenter(); if (c) return { ...c, hand: true }; }
     return this.mouthPos(); }
   mouthPos() { const N = this.nodes, I = this.ix, g = this.g, s = this.s, h = N[I.head], par = N[I.neck.length ? I.neck[I.neck.length - 1] : I.upper], tilt = clamp((h.x - par.x) / (40 * s), -1, 1) * 0.35, my = g.mouth.y * g.head.h * s / 2; return { x: h.x - Math.sin(tilt) * my, y: h.y + Math.cos(tilt) * my }; } // dónde está su boca (para darle de comer)
   drawPupil(ctx, x, y, r, C) {
@@ -4776,14 +4781,14 @@ function ranchStep(dt) {
         const S = a.sidestep; vx = S.x * 0.9; vz = S.z * 0.9; a.x += vx * dt; a.z += vz * dt; a.walk = false; if ((S.t -= dt) < 0) { a.sidestep = null; a.idle = Math.max(a.idle || 0, 0.4); }
       } else if (a.fetch) { // frisbi: corre a buscarlo, lo atrapa y te lo trae (pedido del dueño)
         const Fe = a.fetch, T = Fe.toy, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.9; Fe.t += dt; a.m.setEmo('happy', 0.3, 1);
-        if (!(save.ranchToys || []).includes(T) || Fe.t > 40) { if (TOY_CARRY.get(T) === a) { TOY_CARRY.delete(T); T.state = 'rest'; } a.fetch = null; a.idle = 0.5; }
+        if (!(save.ranchToys || []).includes(T) || Fe.t > 40) { if (TOY_CARRY.get(T) === a) { TOY_CARRY.delete(T); T.state = 'rest'; } a.m.carrying = false; a.fetch = null; a.idle = 0.5; }
         else if (Fe.t < (Fe.wait || 0)) a.awayT = Math.max(a.awayT || 0, 0.2); // mira cómo sale volando
         else if (Fe.phase === 'run') { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3;
           if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; }
-          else if (T.h < 42) { TOY_CARRY.set(T, a); T.state = 'carry'; Fe.phase = 'back'; a.m.vz = T.h > 12 ? 240 : 120; a.m.setEmo('happy', 1.5, 2); if (T.h > 12) ranchHeart(a); } } // ¡lo atrapó! (si iba en el aire, de un salto)
+          else if (T.h < 42) { TOY_CARRY.set(T, a); T.state = 'carry'; Fe.phase = 'back'; a.m.carrying = true; a.m.carryToy = T.id; a.m.vz = T.h > 12 ? 240 : 120; a.m.setEmo('happy', 1.5, 2); if (T.h > 12) ranchHeart(a); } } // ¡lo atrapó! (si iba en el aire, de un salto)
         else { const L = lookDir(), side = Fe.side ?? (Fe.side = (Math.random() - 0.5) * 0.5), R0 = RANCH_RMIN + 0.06, c = Math.cos(side), sn = Math.sin(side), gx = (L.x * c - L.z * sn) * R0, gz = (L.x * sn + L.z * c) * R0, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz) || 1e-3;
           if (d > 0.05) { vx = dx / d * sp * 0.8; vz = dz / d * sp * 0.8; a.x += vx * dt; a.z += vz * dt; }
-          else { TOY_CARRY.delete(T); T.state = 'rest'; const r = Math.hypot(a.x, a.z) || 1; T.x = a.x - a.z / r * 0.12; T.z = a.z + a.x / r * 0.12; toyClamp(T); // lo deja junto a ti
+          else { TOY_CARRY.delete(T); T.state = 'rest'; a.m.carrying = false; const r = Math.hypot(a.x, a.z) || 1; T.x = a.x - a.z / r * 0.12; T.z = a.z + a.x / r * 0.12; toyClamp(T); // lo deja junto a ti
             a.fetch = null; a.idle = 1.5; a.awayT = -0.8; a.m.vz = 150; a.m.setEmo('happy', 2.2, 2); ranchHeart(a); ranchHeart(a); moodAdd(a.rec, 3); persist(); }
         }
         const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; }
@@ -5050,7 +5055,7 @@ function drawRanch(c, r, opt) {
       if (al > 0.02) { const R = Math.max(5, 16 * k); (RANCH.flyGlow = RANCH.flyGlow || []).push([p.X, y, R, al]); const gl = c.createRadialGradient(p.X, y, 0, p.X, y, R); gl.addColorStop(0, `rgba(230,255,120,${0.55 * al})`); gl.addColorStop(1, 'rgba(230,255,120,0)'); c.fillStyle = gl; c.fillRect(p.X - R, y - R, 2 * R, 2 * R); c.fillStyle = `rgba(250,255,190,${al})`; c.beginPath(); c.arc(p.X, y, Math.max(1.4, 2.6 * k), 0, TAU); c.fill(); }
       continue; }
     if (it.toy) { const T = it.toy, Pt = TOY_BY[T.id], k = u * p.sc, R = TOY_R, al = nearM(p) * cut(p); if (!Pt || al <= 0.01) continue;
-      if (it.car && it.car.m) { const m = it.car.m, mp = m.carryPos(); c.save(); c.globalAlpha = al * (opt && opt.focus && it.car !== opt.focus ? ghost : 1); c.translate(p.X + mp.x * k, p.Y + mp.y * k + R * 0.15 * k); c.scale(k, k); c.rotate(Math.sin(TN * 6) * 0.15); drawToy(c, T.id, R * 0.85, TN); c.restore(); continue; } // en su boca
+      if (it.car && it.car.m) { const m = it.car.m, mp = m.carryPos(); if (mp.hand && !m.back) continue; /* (con las manos lo dibuja el propio monstruo, bajo sus manos) */ c.save(); c.globalAlpha = al * (opt && opt.focus && it.car !== opt.focus ? ghost : 1); c.translate(p.X + mp.x * k, p.Y + mp.y * k + (mp.hand ? 0 : R * 0.15 * k)); c.scale(k, k); if (!mp.hand) c.rotate(Math.sin(TN * 6) * 0.15); drawToy(c, T.id, R * 0.85, TN); c.restore(); continue; } // en su boca
       c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(p.X, p.Y, R * k * (1 - Math.min(0.6, T.h / 260)), R * k * 0.28, 0, 0, TAU); c.fill();
       const yy = p.Y - ((T.h || 0) + (Pt.float ? R * 2.4 : R)) * k; c.translate(p.X, yy); c.scale(k, k); if (T.state === 'fly') c.scale(1, 0.75 + 0.25 * Math.sin(TN * 18)); else c.rotate(Pt.float ? Math.sin(TN * 1.3) * 0.1 : T.id === 'frisbi' ? 0 : T.rot || 0); drawToy(c, T.id, R, TN); c.restore();
       TOY_HIT.set(T, { x: p.X, y: yy, r: Math.max(24, R * k * 1.8), depth: p.Y }); continue; }
@@ -6293,7 +6298,7 @@ function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en 
   }
 }
 function ranchToyTap(x, y) { let best = null; for (const T of save.ranchToys || []) { const h = TOY_HIT.get(T); if (h && Math.hypot(x - h.x, y - h.y) < h.r && (!best || h.depth > TOY_HIT.get(best).depth)) best = T; } return best; }
-function putAwayToy(T) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); TOY_CARRY.delete(T); for (const a of RANCH.actors || []) { if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } if (a.fetch && a.fetch.toy === T) { a.fetch = null; a.idle = 0.5; } } persist(); SFX.back(); }
+function putAwayToy(T) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); TOY_CARRY.delete(T); for (const a of RANCH.actors || []) { if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } if (a.fetch && a.fetch.toy === T) { a.fetch = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } } persist(); SFX.back(); }
 // Frisbi (pedido del dueño): tócalo y lo lanzas lejos hacia donde miras; un monstruo corre a buscarlo, lo atrapa (saltando si va en el aire) y te lo trae de vuelta
 const TOY_CARRY = new WeakMap(), FINGER_HANDS = ['fist', 'claw', 'paw', 'finger', 'bean', 'gauntlet', 'glove', 'mitten']; // frisbi → el monstruo que lo lleva en la boca
 const lookDir = () => ({ x: -Math.sin(RANCH.th), z: -Math.cos(RANCH.th) }); // hacia dónde mira la cámara
