@@ -295,7 +295,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .ultc.on{border-color:var(--acc)}
 .ultc.own{opacity:.75}.ultc .own{grid-row:1/3;grid-column:3;font-size:12px;font-weight:800;color:#5ee08a;white-space:nowrap}
 .ultc.locked b{color:var(--muted)}
-.ultc b{font-size:13px}
+.ultc b{font-size:13px}#shopUlts .ultc b{grid-row:1/3;font-size:15px}
 .ultc .tdesc{grid-column:2}
 .ultc .uicon{grid-row:1/3}
 .uicon{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;background:radial-gradient(circle at 35% 30%,#54468a,#241b40);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);flex:none}.uicon svg{width:78%;height:78%}
@@ -329,7 +329,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .wslot img,.wslot i{grid-row:1/3;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:var(--muted)}
 .wslot span{font-size:11px;color:var(--muted)}.wslot b{font-size:13px;line-height:1.15}
 .wslot.empty i{border:2px dashed rgba(255,255,255,.2)}
-.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:19px;padding:15px 10px;white-space:nowrap}
+.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:17px;padding:14px 8px;white-space:nowrap}
 .dressbar{display:none}#homePanel.dressOpen>:not(.dressbar){display:none!important}#homePanel.dressOpen .dressbar{display:block;animation:zoomIn .25s ease-out}
 .dresshead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dresshead span{flex:1;font-size:13px;color:var(--muted)}.dresshead .btn{padding:8px 16px;font-size:15px}
 .dressrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dressrow::-webkit-scrollbar{display:none}
@@ -340,6 +340,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
 .dempty{font-size:13px;color:var(--muted);padding:10px 4px}
 .shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
+.invbar{display:none}#homePanel.invOpen>:not(.invbar){display:none!important}#homePanel.invOpen .invbar{display:block;animation:zoomIn .25s ease-out}
+.dcard .cnt{position:absolute;top:2px;left:6px;font-size:12px;font-weight:800;color:var(--gold)}.dsep{flex:0 0 2px;background:rgba(255,255,255,.14);margin:8px 2px;border-radius:2px}
+.dghost{position:fixed;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none;z-index:80;transition:transform .12s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}.dghost.hot{transform:scale(1.35)}
+.invbar .dcard{touch-action:none}
 </style>
 </head>
 <body>
@@ -353,12 +357,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="pager"><div class="track" id="track" style="transform:translateY(-33.3333%)">
   <div class="page pgShop">
     <div class="nav"><div class="name"><b>Tienda</b><span id="aSub"></span></div></div>
-    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><i></i></div>
+    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Mascotas</button><i></i></div>
     <div class="shopview"><div class="shoptrack" id="shopTrack">
       <div class="panel tpanel shop" id="shopUlts"></div>
       <div class="panel tpanel shop" id="shopGenes"></div>
       <div class="panel tpanel shop" id="shopArenas"></div>
-      <div class="panel tpanel shop" id="shopClothes"></div>
+      <div class="panel tpanel shop" id="shopClothes"><div id="shopPets"></div><div id="shopHats"></div></div>
     </div></div>
     <button class="edgeLbl down" id="shopBack">Pueblo ▼</button>
   </div>
@@ -372,8 +376,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="panel" id="homePanel">
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
-    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button></div>
+    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button><button class="btn dressbtn" id="btnInv">🎒 Inventario</button></div>
     <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint"></span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
+    <div class="invbar" id="invBar"><div class="dresshead"><span id="invHint"></span><button class="btn" id="invOk">Listo</button></div><div class="dressrow" id="invRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
       <button class="btn primary" data-mode="boss">👑 Jefe</button>
@@ -1199,7 +1204,10 @@ const LOOKS_NEW7 = { head: ['drop', 'cloud', 'oct'], torso: ['pear', 'egg'], han
 // rec.outfit = { ranura: id } por monstruo; save.wardrobe = ids comprados (de la cuenta, sirven para todos). No cambian nada en la pelea.
 const WEAR_SLOTS = { head: 'Gorro' };
 const WEAR = [ // sólo gorros (pedido del dueño: se quitó todo lo demás)
-  ['copa', 'Sombrero de copa', 'head', 80], ['gorra', 'Gorra', 'head', 40], ['lana', 'Gorro de lana', 'head', 40], ['corona', 'Corona', 'head', 150], ['mago', 'Sombrero de mago', 'head', 90], ['fiesta', 'Gorro de fiesta', 'head', 40], ['vaquero', 'Sombrero vaquero', 'head', 70], ['chef', 'Gorro de chef', 'head', 60], ['vikingo', 'Casco vikingo', 'head', 90], ['flores', 'Corona de flores', 'head', 60], ['audifonos', 'Audífonos', 'head', 70], ['aureola', 'Aureola', 'head', 120], ['conejo', 'Cintillo de conejo', 'head', 50], ['helice', 'Gorra con hélice', 'head', 60], ['pirata', 'Sombrero pirata', 'head', 80], ['tiara', 'Tiara', 'head', 100], ['navidad', 'Gorro navideño', 'head', 50], ['mono', 'Moño', 'head', 30]
+  ['copa', 'Sombrero de copa', 'head', 80], ['gorra', 'Gorra', 'head', 40], ['lana', 'Gorro de lana', 'head', 40], ['corona', 'Corona', 'head', 150], ['mago', 'Sombrero de mago', 'head', 90], ['fiesta', 'Gorro de fiesta', 'head', 40], ['vaquero', 'Sombrero vaquero', 'head', 70], ['chef', 'Gorro de chef', 'head', 60], ['vikingo', 'Casco vikingo', 'head', 90], ['flores', 'Corona de flores', 'head', 60], ['audifonos', 'Audífonos', 'head', 70], ['aureola', 'Aureola', 'head', 120], ['conejo', 'Cintillo de conejo', 'head', 50], ['helice', 'Gorra con hélice', 'head', 60], ['pirata', 'Sombrero pirata', 'head', 80], ['tiara', 'Tiara', 'head', 100], ['navidad', 'Gorro navideño', 'head', 50], ['mono', 'Moño', 'head', 30],
+  ['gato', 'Gorro de gatito', 'head', 50], ['oso', 'Gorro de osito', 'head', 50], ['panda', 'Gorro de panda', 'head', 60], ['rana', 'Gorro de ranita', 'head', 50], ['fresa', 'Gorro de fresa', 'head', 50], ['pollito', 'Pollito', 'head', 70],
+  ['cupcake', 'Cupcake', 'head', 60], ['nube', 'Nubecita', 'head', 70], ['arcoiris', 'Diadema de arcoíris', 'head', 60], ['hongo', 'Sombrero de hongo', 'head', 50], ['unicornio', 'Diadema de unicornio', 'head', 80], ['girasol', 'Girasol', 'head', 40],
+  ['corazones', 'Diadema de corazones', 'head', 50], ['boina', 'Boina', 'head', 40], ['dino', 'Gorro de dinosaurio', 'head', 60], ['estrellita', 'Estrellita', 'head', 50] // gorros tiernos (pedido del dueño)
 ].map(([id, n, slot, cost]) => ({ id, n, slot, cost }));
 const WEAR_BY = Object.fromEntries(WEAR.map(w => [w.id, w]));
 // partes que en realidad eran ropa o accesorios (pedido del dueño): ya no salen como partes del cuerpo; quien las tenía recibe el accesorio (migración save.wear1)
@@ -2187,7 +2195,8 @@ class Monster {
       el.ax = a.sd * Math.sin(t * 1.6 + a.p) * 1.5; el.ay = sw * 4;
       ha.ax = a.sd * Math.sin(t * 1.6 + a.p + 0.5) * 2; ha.ay = sw * 6;
       if (this.held || this.z > 25) { const fl = Math.sin(t * 15 + a.sd + a.p) * 5; el.ax += a.sd * 3 + fl; el.ay -= 6; ha.ax += a.sd * 5 - fl; ha.ay -= 10 + fl; } // patalea
-      ha.useT = false; ha.boost = 1; el.stretch = ha.stretch = 0;
+      ha.useT = false; ha.boost = 1; el.useT = false; el.boost = 1; el.stretch = ha.stretch = 0;
+      if (this.carrying && a.p === 0 && FINGER_HANDS.includes(g.arms.hand)) { const c = this.holdCenter(); if (c) { ha.useT = true; ha.boost = 4; ha.tx = c.x + a.sd * TOY_R * 0.8; ha.ty = c.y; el.useT = true; el.boost = 3; el.tx = (att.x + ha.tx) / 2 + a.sd * g.arms.upper * s * 0.35; el.ty = (att.y + ha.ty) / 2 + g.arms.upper * s * 0.15; } } // lleva el frisbi: cada mano toma un borde (y el codo se dobla)
       if (this.atkArm === a && (this.state === 'windup' || this.state === 'strike')) {
         const dx = this.atkDir.x, dy = this.atkDir.y * DEPTH, reach = (g.arms.upper + g.arms.fore) * s;
         ha.useT = true; ha.boost = 4;
@@ -2323,6 +2332,7 @@ class Monster {
 
   homeStep(dt, halfW, maxZ) {
     this.askPet = false; this.bowHead = (this.petBowT = (this.petBowT || 0) - dt) > 0; // de cerca: mientras lo acaricias baja la cabeza
+    if (this.eatT > 0) { this.eatT -= dt; this.eatOpen = this.eatChew ? 0.45 + 0.45 * Math.sin(this.eatT * 22) : 1; } else this.eatChew = false; // comiendo: abre la boca y mastica
     if (!this.held) {
       const vz0 = this.vz, z0 = this.z;
       this.hop(dt);
@@ -2330,7 +2340,7 @@ class Monster {
       if (z0 > 0 && this.z === 0 && vz0 < -380) { this.setEmo('dizzy', 1.1, 4); burst(this.gx, 0, 6, 'rgba(200,190,230,.8)', 120, [2, 4]); } // aterrizaje fuerte
       this.gx += this.vx * dt;
       if (this.z === 0) { // en el suelo: frena y vuelve caminando al centro
-        const want = Math.abs(this.gx) > 3 ? -Math.sign(this.gx) * Math.min(45, Math.abs(this.gx) * 1.5) : 0;
+        const tx = this.playX ?? 0, dxp = this.gx - tx, want = Math.abs(dxp) > 3 ? -Math.sign(dxp) * Math.min(this.playX != null ? 85 : 45, Math.abs(dxp) * 1.5) : 0; // (si juega, va hacia su juguete)
         this.vx += (want - this.vx) * Math.min(1, dt * 5);
       } else this.vx *= Math.exp(-dt * 0.3);
       if (Math.abs(this.gx) > halfW && !this.flung) { this.gx = Math.sign(this.gx) * halfW; this.vx *= -0.5; } // lanzado fuerte: puede salirse de la pantalla
@@ -2688,6 +2698,7 @@ class Monster {
     if (!g.blob && !hid('torso')) this.drawTorso(ctx, C, lw);
     if (spi) { for (const L of I.legs) if (L.role === 'side') this.drawLeg(ctx, L, C.limbD, C, lw); for (const L of I.legs) if (L.role === 'front') this.drawLeg(ctx, L, C.limb, C, lw); } // a los lados y adelante, por delante del cuerpo
     for (const a of I.arms) if (a.p > 0 && !hid('arm:' + a.p)) this.drawArm(ctx, a, C, lw);
+    if (this.carryToy && this.carrying && !back) { const cp = this.carryPos(); if (cp.hand) { ctx.save(); ctx.translate(cp.x, cp.y); drawToy(ctx, this.carryToy, TOY_R * 0.85, this.t); ctx.restore(); } } // el frisbi entre el cuerpo y las manos: las manos quedan encima, tomándolo
     for (const a of I.arms) if (a.p === 0 && !hid('arm:0') ) this.drawArm(ctx, a, C, lw);
     if (g.shoulders.size > 0 && g.arms.pairs > 0 && !hid('shoulders')) for (const si of I.shoulders) { // sólo donde nacen los brazos principales
       const n = N[si], r = g.shoulders.size * s;
@@ -3238,7 +3249,7 @@ class Monster {
     const calm = typeof scene === 'undefined' || scene !== 'battle', lineM = !MOUTH_SPECIAL.includes(g.mouth.type);
     const keepM = !lineM; // las bocas de línea cambian con la expresión (fuera y dentro de la pelea); las especiales (pico y mandíbulas) no cambian ni se mueven nunca (pedido del dueño)
     const Em = keepM ? 'neutral' : E;
-    let o = calm || keepM ? 0 : this.mouthOpen; // en la pelea se abre al atacar (las especiales no)
+    let o = this.eatT > 0 && !keepM ? this.eatOpen : calm || keepM ? 0 : this.mouthOpen; // en la pelea se abre al atacar (las especiales no); comiendo, mastica
     ctx.lineWidth = lw * 1.2; ctx.strokeStyle = C.ol; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const wavy = (amp, n) => { ctx.beginPath(); for (let i = 0; i <= n; i++) { const x = -mw * 0.7 + i * mw * 1.4 / n, y = my + (i % 2 ? -amp : amp) + jit() * 0.3; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
     const custom = g.mouth.type !== 'none' && g.mouth.type !== 'beak';
@@ -3436,7 +3447,7 @@ class Monster {
   // ---------- Ropa y accesorios (pedido del dueño) ----------
   wearStar(ctx, x, y, R, n = 5) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const an = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? R * 0.45 : R; i ? ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr) : ctx.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); }
   drawWearHead(ctx, hw, hh, C, lw, back) { // sombreros (también de espaldas) y lo de la cara (en el marco de la cabeza: centro 0,0)
-    const W = this.rec && this.rec.outfit; if (!W) return;
+    const W = this.rec && this.rec.outfit; if (!W || (this.hatOff && !this._hatDraw)) return; /* (al quedar K.O. el gorro se cae: lo dibuja Battle.hats) */
     const F = c => fillStroke(ctx, c, C.ol, lw), R = hw, y0 = -hh * 0.82, t = this.t, g = this.g, s = this.s;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const id = WEAR_BY[W.head] ? W.head : null; // (sólo gorros: pedido del dueño)
@@ -3461,9 +3472,48 @@ class Monster {
       else if (id === 'tiara') { ctx.beginPath(); ctx.moveTo(-R * 0.5, y0 + R * 0.12); ctx.lineTo(-R * 0.32, y0 - R * 0.1); ctx.lineTo(-R * 0.15, y0 + R * 0.02); ctx.lineTo(0, y0 - R * 0.28); ctx.lineTo(R * 0.15, y0 + R * 0.02); ctx.lineTo(R * 0.32, y0 - R * 0.1); ctx.lineTo(R * 0.5, y0 + R * 0.12); ctx.closePath(); F('#e6ecf5'); ctx.beginPath(); ctx.arc(0, y0 - R * 0.08, R * 0.07, 0, TAU); ctx.fillStyle = '#ff5fa2'; ctx.fill(); }
       else if (id === 'navidad') { ctx.beginPath(); ctx.moveTo(-R * 0.75, y0 + R * 0.1); ctx.quadraticCurveTo(-R * 0.2, y0 - R * 0.9, R * 0.62, y0 - R * 0.72); ctx.quadraticCurveTo(R * 0.75, y0 - R * 0.3, R * 0.75, y0 + R * 0.1); ctx.closePath(); F('#d8283e'); ctx.beginPath(); rrect(ctx, -R * 0.82, y0 - R * 0.02, R * 1.64, R * 0.24, R * 0.12); F('#fff'); ctx.beginPath(); ctx.arc(R * 0.64, y0 - R * 0.74, R * 0.15, 0, TAU); F('#fff'); }
       else if (id === 'mono') { const cx = R * 0.42, cy = y0 + R * 0.08, Q = R * 0.36; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy - Q * 0.9, cx + sd * Q * 1.3, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy + Q * 0.9, cx, cy); F('#ff5f9e'); } ctx.beginPath(); ctx.arc(cx, cy, Q * 0.35, 0, TAU); F('#ff5f9e'); }
+      // gorros tiernos (pedido del dueño)
+      else if (id === 'gato' || id === 'panda' || id === 'oso') { const col = id === 'gato' ? '#b9a2ff' : id === 'panda' ? '#f4f4f4' : '#a8754a', ear = id === 'panda' ? '#2a2630' : col, inner = id === 'gato' ? '#ffb6d0' : id === 'oso' ? '#e8c39a' : '#2a2630';
+        for (const sd of [-1, 1]) { ctx.beginPath(); if (id === 'gato') { ctx.moveTo(sd * R * 0.78, y0 + R * 0.02); ctx.lineTo(sd * R * 0.66, y0 - R * 0.8); ctx.lineTo(sd * R * 0.16, y0 - R * 0.42); ctx.closePath(); } else ctx.arc(sd * R * 0.58, y0 - R * 0.45, R * 0.25, 0, TAU); F(ear); ctx.beginPath(); if (id === 'gato') { ctx.moveTo(sd * R * 0.66, y0 - R * 0.16); ctx.lineTo(sd * R * 0.6, y0 - R * 0.6); ctx.lineTo(sd * R * 0.32, y0 - R * 0.4); ctx.closePath(); } else ctx.arc(sd * R * 0.58, y0 - R * 0.45, R * 0.12, 0, TAU); ctx.fillStyle = inner; ctx.fill(); }
+        ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.82, R * 0.66, 0, Math.PI, TAU); ctx.closePath(); F(col); ctx.beginPath(); rrect(ctx, -R * 0.86, y0 + R * 0.02, R * 1.72, R * 0.24, R * 0.12); F(id === 'panda' ? '#2a2630' : id === 'gato' ? '#9a80f0' : '#8a5a34'); }
+      else if (id === 'rana') { for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * R * 0.42, y0 - R * 0.5, R * 0.26, 0, TAU); F('#6fcf5a'); ctx.beginPath(); ctx.arc(sd * R * 0.42, y0 - R * 0.52, R * 0.16, 0, TAU); F('#fff'); ctx.beginPath(); ctx.arc(sd * R * 0.42, y0 - R * 0.5, R * 0.08, 0, TAU); ctx.fillStyle = '#1f1b26'; ctx.fill(); }
+        ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.82, R * 0.6, 0, Math.PI, TAU); ctx.closePath(); F('#6fcf5a'); ctx.fillStyle = 'rgba(255,120,150,.55)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * R * 0.5, y0 - R * 0.02, R * 0.1, R * 0.06, 0, 0, TAU); ctx.fill(); } }
+      else if (id === 'fresa') { ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.82, R * 0.7, 0, Math.PI, TAU); ctx.closePath(); F('#f0344e'); ctx.fillStyle = '#ffe9a0';
+        for (let k = 0; k < 10; k++) { const a = Math.PI * (1.12 + 0.76 * arnd(k + 3)), rr = 0.25 + 0.5 * arnd(k + 11); ctx.beginPath(); ctx.ellipse(Math.cos(a) * R * 0.82 * rr, y0 + R * 0.15 + Math.sin(a) * R * 0.7 * rr, R * 0.03, R * 0.05, 0, 0, TAU); ctx.fill(); }
+        for (let k = 0; k < 5; k++) { ctx.save(); ctx.translate(0, y0 - R * 0.52); ctx.rotate((k - 2) * 0.62); ctx.beginPath(); ctx.ellipse(0, R * 0.14, R * 0.08, R * 0.18, 0, 0, TAU); F('#3fae4a'); ctx.restore(); } ctx.beginPath(); ctx.moveTo(0, y0 - R * 0.52); ctx.lineTo(R * 0.06, y0 - R * 0.78); ctx.lineWidth = R * 0.07; ctx.strokeStyle = '#2f8a3a'; ctx.stroke(); }
+      else if (id === 'pollito') { const b = Math.abs(Math.sin(t * 3)) * R * 0.05, cy = y0 - R * 0.22 - b; ctx.beginPath(); ctx.ellipse(0, cy, R * 0.34, R * 0.3, 0, 0, TAU); F('#ffd93b'); ctx.beginPath(); ctx.arc(R * 0.08, cy - R * 0.32, R * 0.2, 0, TAU); F('#ffd93b');
+        ctx.beginPath(); ctx.moveTo(R * 0.26, cy - R * 0.35); ctx.lineTo(R * 0.4, cy - R * 0.3); ctx.lineTo(R * 0.26, cy - R * 0.25); ctx.closePath(); F('#ff9a2a'); ctx.fillStyle = '#1f1b26'; ctx.beginPath(); ctx.arc(R * 0.14, cy - R * 0.37, R * 0.035, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-R * 0.08, cy + R * 0.02, R * 0.14, R * 0.09, 0.5, 0, TAU); ctx.fillStyle = '#f2c41a'; ctx.fill(); ctx.beginPath(); ctx.moveTo(R * 0.04, cy - R * 0.5); ctx.quadraticCurveTo(R * 0.1, cy - R * 0.66, R * 0.16, cy - R * 0.5); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); }
+      else if (id === 'cupcake') { ctx.beginPath(); ctx.moveTo(-R * 0.5, y0 - R * 0.1); ctx.lineTo(R * 0.5, y0 - R * 0.1); ctx.lineTo(R * 0.4, y0 + R * 0.14); ctx.lineTo(-R * 0.4, y0 + R * 0.14); ctx.closePath(); F('#ff9ac0'); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = lw; for (const x of [-0.25, 0, 0.25]) { ctx.beginPath(); ctx.moveTo(x * R, y0 - R * 0.08); ctx.lineTo(x * R * 0.85, y0 + R * 0.12); ctx.stroke(); }
+        for (const [y, w, h] of [[-0.22, 0.56, 0.18], [-0.4, 0.4, 0.15], [-0.55, 0.22, 0.12]]) { ctx.beginPath(); ctx.ellipse(0, y0 + y * R, w * R, h * R, 0, 0, TAU); F('#fff0f6'); } ctx.fillStyle = '#7fd8ff'; for (let k = 0; k < 7; k++) { ctx.fillStyle = ['#7fd8ff', '#ffd84a', '#b48cff', '#7be08a'][k % 4]; ctx.fillRect((arnd(k + 40) - 0.5) * R * 0.8, y0 - R * (0.2 + arnd(k + 50) * 0.35), R * 0.07, R * 0.03); }
+        ctx.beginPath(); ctx.arc(0, y0 - R * 0.72, R * 0.1, 0, TAU); F('#e8364f'); ctx.beginPath(); ctx.moveTo(0, y0 - R * 0.8); ctx.quadraticCurveTo(R * 0.05, y0 - R * 0.92, R * 0.14, y0 - R * 0.95); ctx.lineWidth = lw; ctx.strokeStyle = '#3a7a2a'; ctx.stroke(); }
+      else if (id === 'nube') { const b = Math.sin(t * 2) * R * 0.05, cy = y0 - R * 0.45 + b, cl = [[-R * 0.32, cy + R * 0.05, R * 0.22], [R * 0.32, cy + R * 0.05, R * 0.22], [0, cy - R * 0.08, R * 0.3]];
+        ctx.lineWidth = lw * 2; ctx.strokeStyle = C.ol; for (const [x, y, r] of cl) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); } ctx.fillStyle = '#fff'; for (const [x, y, r] of cl) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#1f1b26'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * R * 0.12, cy + R * 0.0, R * 0.035, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(0, cy + R * 0.04, R * 0.06, 0.2, Math.PI - 0.2); ctx.lineWidth = lw; ctx.strokeStyle = '#1f1b26'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,140,170,.6)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * R * 0.24, cy + R * 0.07, R * 0.06, R * 0.035, 0, 0, TAU); ctx.fill(); } }
+      else if (id === 'arcoiris') { ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa'].forEach((c, k) => { ctx.beginPath(); ctx.arc(0, y0 + R * 0.1, R * (0.8 - k * 0.075), Math.PI, TAU); ctx.lineWidth = R * 0.08; ctx.strokeStyle = c; ctx.stroke(); });
+        for (const sd of [-1, 1]) for (const [dx, dy, r] of [[-0.1, 0, 0.12], [0.1, 0, 0.12], [0, -0.08, 0.13]]) { ctx.beginPath(); ctx.arc(sd * R * 0.62 + dx * R, y0 + R * 0.12 + dy * R, r * R, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); } }
+      else if (id === 'hongo') { ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.08, R * 0.95, R * 0.72, 0, Math.PI, TAU); ctx.quadraticCurveTo(0, y0 + R * 0.24, -R * 0.95, y0 + R * 0.08); F('#e8364f'); ctx.fillStyle = '#fff'; for (const [x, y, r] of [[0, -0.45, 0.14], [-0.5, -0.2, 0.12], [0.5, -0.22, 0.13], [-0.22, -0.1, 0.07], [0.25, -0.5, 0.07]]) { ctx.beginPath(); ctx.arc(x * R, y0 + y * R, r * R, 0, TAU); ctx.fill(); } }
+      else if (id === 'unicornio') { ctx.beginPath(); ctx.moveTo(-R * 0.16, y0 + R * 0.08); ctx.lineTo(0, y0 - R * 0.85); ctx.lineTo(R * 0.16, y0 + R * 0.08); ctx.closePath(); F('#fff2fa'); ctx.save(); ctx.clip(); ctx.strokeStyle = '#ffb6e0'; ctx.lineWidth = R * 0.06; for (let k = 0; k < 5; k++) { const y = y0 - k * R * 0.17; ctx.beginPath(); ctx.moveTo(-R * 0.2, y + R * 0.03); ctx.lineTo(R * 0.2, y - R * 0.07); ctx.stroke(); } ctx.restore();
+        for (const [x, c] of [[-0.36, '#b9a6ff'], [0.36, '#7fe0ff'], [-0.6, '#ff8fb3'], [0.6, '#ffd36b']]) { ctx.beginPath(); ctx.arc(x * R, y0 + R * 0.08 + Math.abs(x) * R * 0.12, R * 0.11, 0, TAU); F(c); } }
+      else if (id === 'girasol') { ctx.save(); ctx.translate(R * 0.45, y0 - R * 0.05); ctx.rotate(Math.sin(t * 1.5) * 0.08); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * R * 0.25, Math.sin(a) * R * 0.25, R * 0.14, R * 0.06, a, 0, TAU); F('#ffd23a'); } ctx.beginPath(); ctx.arc(0, 0, R * 0.17, 0, TAU); F('#6b3f1e'); ctx.fillStyle = 'rgba(255,220,120,.35)'; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc((arnd(k + 60) - 0.5) * R * 0.2, (arnd(k + 70) - 0.5) * R * 0.2, R * 0.025, 0, TAU); ctx.fill(); } ctx.restore(); }
+      else if (id === 'corazones') { ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.25, R * 0.85, R * 0.4, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = R * 0.09; ctx.strokeStyle = '#ff5f9e'; ctx.stroke();
+        for (const sd of [-1, 1]) { const bx = sd * R * 0.4, by = y0 - R * 0.05, w = Math.sin(t * 4 + sd) * R * 0.08, hx = bx + sd * R * 0.12 + w, hy = by - R * 0.55; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + sd * R * 0.2, by - R * 0.3, hx, hy); ctx.lineWidth = lw * 1.2; ctx.strokeStyle = '#3b3f4f'; ctx.stroke(); ctx.beginPath(); heartPath(ctx, hx, hy + R * 0.05, R * 0.3); F('#ff4f8b'); } }
+      else if (id === 'boina') { ctx.save(); ctx.translate(0, y0 + R * 0.02); ctx.rotate(-0.15); ctx.beginPath(); ctx.ellipse(-R * 0.05, -R * 0.12, R * 0.9, R * 0.32, 0, 0, TAU); F('#ff7aa8'); ctx.beginPath(); ctx.moveTo(-R * 0.05, -R * 0.42); ctx.lineTo(-R * 0.02, -R * 0.56); ctx.lineWidth = R * 0.07; ctx.strokeStyle = '#d84f80'; ctx.stroke(); ctx.restore(); }
+      else if (id === 'dino') { for (let k = 0; k < 5; k++) { const a = Math.PI * (1.2 + k * 0.15), x = Math.cos(a) * R * 0.82, y = y0 + R * 0.15 + Math.sin(a) * R * 0.66; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.moveTo(-R * 0.13, R * 0.06); ctx.lineTo(0, -R * 0.22); ctx.lineTo(R * 0.13, R * 0.06); ctx.closePath(); F('#ff9a3a'); ctx.restore(); }
+        ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.82, R * 0.66, 0, Math.PI, TAU); ctx.closePath(); F('#5ec46a'); ctx.fillStyle = '#fff'; for (let k = 0; k < 6; k++) { const x = -R * 0.66 + k * R * 0.22; ctx.beginPath(); ctx.moveTo(x, y0 + R * 0.15); ctx.lineTo(x + R * 0.07, y0 + R * 0.26); ctx.lineTo(x + R * 0.14, y0 + R * 0.15); ctx.fill(); } }
+      else if (id === 'estrellita') { const w = Math.sin(t * 3) * R * 0.1, sy = y0 - R * 0.75; ctx.beginPath(); ctx.moveTo(0, y0 + R * 0.05); for (let k = 1; k <= 20; k++) { const f = k / 20; ctx.lineTo(Math.sin(f * Math.PI * 8) * R * 0.07 + w * f, y0 + R * 0.05 + (sy - y0 - R * 0.05) * f); } ctx.lineWidth = lw * 1.2; ctx.strokeStyle = '#8a8fa0'; ctx.stroke();
+        this.wearStar(ctx, w, sy, R * 0.3); F('#ffd84a'); ctx.fillStyle = '#1f1b26'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(w + sd * R * 0.07, sy, R * 0.03, 0, TAU); ctx.fill(); } }
     }
     ctx.restore();
   }
+  holdCenter() { // delante de la panza, donde se juntan las dos manos del par de adelante
+    const I = this.ix, g = this.g, A = I.arms.filter(a => a.p === 0); if (!A.length) return null; const N = this.nodes, x = A.reduce((t, a) => t + N[a.att].x, 0) / A.length, y = A.reduce((t, a) => t + N[a.att].y, 0) / A.length;
+    return { x, y: y + (g.arms.upper + g.arms.fore) * this.s * 0.55 }; }
+  carryPos() { // dónde lleva algo: con las dos manos si tiene dedos (pedido del dueño: que ambas manos toquen el frisbi), si no en la boca
+    if (this.g.arms.pairs > 0 && FINGER_HANDS.includes(this.g.arms.hand)) { const c = this.holdCenter(); if (c) return { ...c, hand: true }; }
+    return this.mouthPos(); }
+  mouthPos() { const N = this.nodes, I = this.ix, g = this.g, s = this.s, h = N[I.head], par = N[I.neck.length ? I.neck[I.neck.length - 1] : I.upper], tilt = clamp((h.x - par.x) / (40 * s), -1, 1) * 0.35, my = g.mouth.y * g.head.h * s / 2; return { x: h.x - Math.sin(tilt) * my, y: h.y + Math.cos(tilt) * my }; } // dónde está su boca (para darle de comer)
   drawPupil(ctx, x, y, r, C) {
     ctx.fillStyle = C.pupil; ctx.beginPath();
     switch (this.g.eyes.pupilShape) {
@@ -4112,7 +4162,7 @@ class Battle {
       const fx = m.gx, fy = m.nodes[m.ix.mid].y - 10, z = 1 + 1.1 * e;
       ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-lerp(cx, fx, e), -lerp(cy, fy, e));
     }
-    drawArena(ctx, this.arena);
+    if ((this.kcam && this.kcam.m) || this.cine) drawArena(ctx, this.arena); else drawArenaCached(ctx, this.arena); // (la arena va en caché; con la cámara del K.O. se dibuja directo)
     if (this.bossBody) drawBossBack(ctx, this); // el jefe al fondo
     // sombras
     for (const m of this.ms) {
@@ -4126,8 +4176,12 @@ class Battle {
     for (const p of this.proj) { const gy = TOP + p.y * DEPTH; ctx.fillStyle = 'rgba(30,15,40,.2)'; ctx.beginPath(); ctx.ellipse(p.x, gy, p.r, p.r * 0.4, 0, 0, TAU); ctx.fill(); }
     // monstruos ordenados por profundidad
     // monstruos (vivos y noqueados) y proyectiles por profundidad: lo de adelante tapa a lo de atrás (antes los noqueados iban siempre detrás)
-    const sorted = [...this.ms.map(m => ({ y: m.y, m })), ...(this.heads || []).map(h => ({ y: h.m.y, m: h.m })), ...this.proj.map(p => ({ y: p.y, p })), ...this.mines.map(b => ({ y: b.y, b }))].sort((a, b) => a.y - b.y);
+    for (const m of this.ms) if (m.dead && !m.hatOff && m.rec && m.rec.outfit && WEAR_BY[m.rec.outfit.head]) { // K.O.: se le cae el gorro (pedido del dueño; sólo los de jugadores tienen gorro)
+      m.hatOff = true; const N = m.nodes[m.ix.head], hw = m.g.head.w * m.s / 2, hh = m.g.head.h * m.s / 2, gy = TOP + m.y * DEPTH;
+      (this.hats = this.hats || []).push({ m, x: N.x, wy: m.y, h: gy - N.y, rest: hh * 0.82, vx: (Math.random() - 0.5) * 240 + (m.vx || 0) * 0.3, vh: 320 + Math.random() * 120, rot: 0, vr: (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5), hw, hh, lw: 2 * m.s, t: performance.now() }); }
+    const sorted = [...this.ms.map(m => ({ y: m.y, m })), ...(this.hats || []).map(H => ({ y: H.wy, hat: H })), ...(this.heads || []).map(h => ({ y: h.m.y, m: h.m })), ...this.proj.map(p => ({ y: p.y, p })), ...this.mines.map(b => ({ y: b.y, b }))].sort((a, b) => a.y - b.y);
     for (const it of sorted) {
+      if (it.hat) { drawFallenHat(ctx, it.hat); continue; }
       if (it.m) { if (it.m.state === 'grabbed' && it.m.grabbedBy && it.m.grabbedBy.held === it.m) it.m.grabbedBy.draw(ctx, 'thumb'); /* el pulgar del Titán va detrás del monstruo agarrado (pedido del dueño) */ it.m.draw(ctx); continue; }
       if (it.b) { drawMine(ctx, it.b, this.time); continue; }
       const p = it.p, Y = (pt) => TOP + pt[1] * DEPTH - pt[2];
@@ -4214,9 +4268,41 @@ const ARENAS = [
   { n: 'Fábrica', w: ['#2e3238', '#4a5058'], wp: 'tiles', f: ['#5a5e64', '#6e7278'], fp: 'hazard', ln: 'rgba(20,20,20,.4)', ring: 'rgba(255,200,0,.6)', edge: '#2a2c30', deco: 'gears' },
   { n: 'Pradera de flores', w: ['#6cc0ff', '#cdeeff'], wp: 'sky', f: ['#6db84a', '#8fd06a'], fp: 'flowers', ln: 'rgba(30,80,20,.35)', ring: 'rgba(255,255,255,.35)', edge: '#3e6a24', deco: 'clouds' },
   { n: 'Arcoíris', w: ['#ff9aa2', '#ffd1a8'], wp: 'rainbow', f: ['#f6f0ff', '#fff8f0'], fp: 'pastel', ln: 'rgba(160,140,200,.25)', ring: 'rgba(255,140,200,.5)', edge: '#c8b0e8' },
+  // más arenas (pedido del dueño): se agregan al final para no cambiar las compradas (save.arenas guarda índices)
+  { n: 'Pastelería', w: ['#7a4a3a', '#b8786a'], wp: 'stripes', c2: '#f6d6c8', f: ['#f6e4d6', '#fff2ea'], fp: 'checker', ln: 'rgba(160,100,80,.25)', ring: 'rgba(255,120,170,.5)', edge: '#a8685a', deco: 'sweets' },
+  { n: 'Bosque de hongos', w: ['#12081f', '#2e1a46'], wp: 'none', f: ['#2e3a2a', '#3e4e36'], fp: 'grass', ln: 'rgba(10,20,5,.45)', ring: 'rgba(180,140,255,.4)', edge: '#1a1410', deco: 'mushrooms' },
+  { n: 'Aurora boreal', w: ['#020814', '#0e2a3a'], wp: 'sky', f: ['#e8f2fa', '#ffffff'], fp: 'snowfloor', ln: 'rgba(120,150,190,.25)', ring: 'rgba(80,255,170,.4)', edge: '#a8c0d4', deco: 'aurora' },
+  { n: 'Biblioteca', w: ['#3a2416', '#5a3a22'], wp: 'shelves', f: ['#7a2a2a', '#943a36'], fp: 'tiles', ln: 'rgba(40,10,10,.3)', ring: 'rgba(255,215,120,.4)', edge: '#4a2a18' },
+  { n: 'Isla tropical', w: ['#3aa8ff', '#aee4ff'], wp: 'sky', f: ['#f0d898', '#fbe8b8'], fp: 'dots', ln: 'rgba(160,120,50,.3)', ring: 'rgba(40,200,200,.45)', edge: '#2ab0c8', deco: 'palms' },
+  { n: 'Juguetería', w: ['#ffd84a', '#fff0a8'], wp: 'stripes', c2: '#ff9a5a', f: ['#f6f0ff', '#fff8f0'], fp: 'pastel', ln: 'rgba(160,140,200,.25)', ring: 'rgba(80,160,255,.5)', edge: '#ff8a4a', deco: 'balloons' },
+  { n: 'Cañón', w: ['#f08a4a', '#ffcf9a'], wp: 'sky', f: ['#c86a3a', '#da8450'], fp: 'waves', ln: 'rgba(110,50,20,.3)', ring: 'rgba(255,230,190,.35)', edge: '#8a3e1e', deco: 'mesas' },
+  { n: 'Pirámides', w: ['#f6b860', '#ffe4a8'], wp: 'sky', f: ['#e2b46a', '#f2cc88'], fp: 'waves', ln: 'rgba(150,100,30,.3)', ring: 'rgba(255,245,210,.4)', edge: '#b8863a', deco: 'pyramids' },
+  { n: 'Luna', w: ['#000004', '#0a0a1e'], wp: 'sky', f: ['#9a9aa2', '#b8b8c0'], fp: 'craters', ln: 'rgba(0,0,0,.2)', ring: 'rgba(200,220,255,.35)', edge: '#6a6a72', deco: 'earth' },
+  { n: 'Cascada', w: ['#1e3a2a', '#3a6a4a'], wp: 'none', f: ['#4f8a3a', '#6aa24a'], fp: 'grass', ln: 'rgba(20,60,10,.35)', ring: 'rgba(200,240,255,.35)', edge: '#3a2a17', deco: 'waterfall' },
+  { n: 'Feria nocturna', w: ['#0a0a2a', '#2a1a4a'], wp: 'sky', f: ['#3a2a4a', '#4a3a5a'], fp: 'rings', ln: 'rgba(255,200,90,.35)', ring: 'rgba(255,90,170,.6)', edge: '#1a1028', deco: 'lights' },
+  { n: 'Panal', w: ['#c87a10', '#f2b030'], wp: 'honey', f: ['#e8a820', '#f6c44a'], fp: 'dots', ln: 'rgba(120,70,0,.3)', ring: 'rgba(255,250,200,.45)', edge: '#9a5a08' },
 ];
 const arnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // azar fijo (siempre el mismo dibujo para la misma arena)
-function drawArena(ctx, ai) {
+function arenaParts(ctx, A, T, g1, wy, X0, XW) { const D = A.deco;
+  if (D === 'embers' || D === 'snow' || D === 'bubbles' || D === 'leaves' || D === 'sakura') { // partículas que caen o suben por toda la arena
+    for (let k = 0; k < 40; k++) { const sp = 20 + arnd(k) * 40, up = D === 'embers' || D === 'bubbles', span = g1 - wy + 40; let y = (arnd(k + 1) * span + T * sp) % span; y = up ? g1 - y : wy - 20 + y; const x = X0 + ((arnd(k + 2) * XW + Math.sin(T + k) * 12) % XW);
+      if (D === 'embers') { ctx.fillStyle = `rgba(255,${120 + k % 80},40,${0.5 + 0.5 * Math.sin(T * 5 + k)})`; ctx.fillRect(x, y, 2.5, 2.5); }
+      else if (D === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 1.5 + arnd(k) * 1.5, 0, TAU); ctx.fill(); }
+      else if (D === 'bubbles') { ctx.strokeStyle = 'rgba(200,240,255,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + arnd(k) * 4, 0, TAU); ctx.stroke(); }
+      else { ctx.fillStyle = D === 'sakura' ? 'rgba(255,170,200,.85)' : ['#d9622a', '#e8a030', '#b8401e'][k % 3]; ctx.beginPath(); ctx.ellipse(x, y, 4, 2, T * 2 + k, 0, TAU); ctx.fill(); } } }
+}
+// Arena en caché (pedido del dueño: «a veces se ralentiza»): el fondo de la arena (muro, suelo, adornos) se dibuja en un lienzo aparte 20 veces por segundo
+// y en cada cuadro sólo se pega esa imagen; las partículas que caen se dibujan en vivo. Con la cámara del K.O. (zoom) se dibuja directo para que no se vea borroso.
+const ARC = { c: null, key: '', n: 0 };
+function drawArenaCached(ctx, ai) {
+  const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b), X0 = -40, XW = ARENA_W + 80, y0 = TOP - Math.ceil(TOP / 20) * 20, y1 = TOP + ARENA_D * DEPTH + 16;
+  const key = [ai, ARENA_W, ARENA_D, TOP, Math.round(sc * 20)].join('|'), A = ARENAS[ai | 0] || ARENAS[0];
+  if (ARC.key !== key || !ARC.c) { ARC.c = ARC.c || document.createElement('canvas'); ARC.c.width = Math.ceil(XW * sc); ARC.c.height = Math.ceil((y1 - y0) * sc); ARC.key = key; ARC.sc = sc; ARC.n = 0; }
+  if (ARC.n++ % 3 === 0) { const x = ARC.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ARC.c.width, ARC.c.height); x.setTransform(sc, 0, 0, sc, -X0 * sc, -y0 * sc); drawArena(x, ai, 'bg'); }
+  ctx.drawImage(ARC.c, X0, y0, XW, y1 - y0);
+  arenaParts(ctx, A, performance.now() / 1000, TOP + ARENA_D * DEPTH, y0, X0, XW);
+}
+function drawArena(ctx, ai, mode) {
   const A = ARENAS[ai | 0] || ARENAS[0], T = performance.now() / 1000;
   const g0 = TOP, g1 = TOP + ARENA_D * DEPTH, X0 = -40, XW = ARENA_W + 80;
   // muro del fondo: ocupa todo el espacio sobre el suelo (ahí se ven los cuerpos de los que están atrás)
@@ -4237,13 +4323,15 @@ function drawArena(ctx, ai) {
   else if (A.wp === 'waves') { ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 3; for (let y = wy + 10; y < g0; y += 22) { ctx.beginPath(); for (let x = X0; x <= ARENA_W + 40; x += 10) { const yy = y + Math.sin(x * 0.04 + T * 1.2 + y) * 4; x === X0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } ctx.stroke(); } }
   else if (A.wp === 'neon') { ctx.save(); ctx.shadowBlur = 12; for (let k = 0; k < 3; k++) { ctx.shadowColor = ctx.strokeStyle = ['#00f0ff', '#ff3cc8', '#9d4bff'][k]; ctx.lineWidth = 3; const y = wy + wh * (0.3 + k * 0.22); line(X0, y, ARENA_W + 40, y); } ctx.restore(); }
   else if (A.wp === 'columns') { for (let x = 20; x < ARENA_W; x += 110) { ctx.fillStyle = 'rgba(255,240,200,.25)'; ctx.fillRect(x, wy, 34, wh); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x + 26, wy, 8, wh); ctx.fillStyle = 'rgba(255,240,200,.35)'; ctx.fillRect(x - 6, g0 - 14, 46, 14); } }
+  else if (A.wp === 'shelves') { for (let y = wy + 6; y < g0; y += 46) { ctx.fillStyle = 'rgba(40,20,8,.6)'; ctx.fillRect(X0, y + 36, XW, 6); for (let x = X0; x < ARENA_W + 40;) { const q = x * 7 + y, bw = 8 + arnd(q) * 10, bh = 22 + arnd(q + 1) * 12; ctx.fillStyle = ['#b8402e', '#3f6fb5', '#3f8a4a', '#d9a02a', '#7a4ab0', '#c8c0a8'][Math.floor(arnd(q + 2) * 6)]; ctx.fillRect(x, y + 36 - bh, bw, bh); x += bw + 1 + (arnd(q + 3) < 0.1 ? 16 : 0); } } }
+  else if (A.wp === 'honey') { ctx.strokeStyle = 'rgba(120,70,0,.35)'; ctx.lineWidth = 2; const r = 16, hw2 = r * Math.sqrt(3); ctx.beginPath(); for (let row = 0, y = wy; y < g0 + r; y += r * 1.5, row++) for (let x = X0 + (row % 2) * hw2 / 2; x < ARENA_W + 40 + hw2; x += hw2) for (let k = 0; k <= 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; k ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.stroke(); }
   // adornos del fondo
   const D = A.deco, H = wh;
-  if (D === 'stars' || D === 'planet' || D === 'graves') { for (let k = 0; k < 60; k++) { const a = 0.4 + 0.6 * Math.abs(Math.sin(T * (0.8 + arnd(k) * 2) + k)); ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.fillRect(X0 + arnd(k * 3) * XW, wy + arnd(k * 5 + 1) * H * 0.85, 2, 2); } }
+  if (D === 'stars' || D === 'planet' || D === 'graves' || D === 'earth' || D === 'aurora' || D === 'lights') { for (let k = 0; k < 60; k++) { const a = 0.4 + 0.6 * Math.abs(Math.sin(T * (0.8 + arnd(k) * 2) + k)); ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.fillRect(X0 + arnd(k * 3) * XW, wy + arnd(k * 5 + 1) * H * 0.85, 2, 2); } }
   if (D === 'stars' || D === 'graves') { ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(ARENA_W * 0.8, wy + H * 0.3, 22, 0, TAU); ctx.fill(); ctx.fillStyle = A.w[0]; ctx.beginPath(); ctx.arc(ARENA_W * 0.8 + 9, wy + H * 0.3 - 5, 19, 0, TAU); ctx.fill(); }
   if (D === 'planet') { ctx.fillStyle = '#c86a3a'; ctx.beginPath(); ctx.arc(ARENA_W * 0.25, wy + H * 0.4, 38, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,220,180,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(ARENA_W * 0.25, wy + H * 0.4, 62, 14, -0.3, 0, TAU); ctx.stroke(); }
   if (D === 'graves') for (let x = 30; x < ARENA_W; x += 90) { const h = 30 + arnd(x) * 16; ctx.fillStyle = '#5a5a66'; ctx.beginPath(); ctx.roundRect(x, g0 - h, 30, h, [14, 14, 0, 0]); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 13, g0 - h + 8, 4, 14); ctx.fillRect(x + 8, g0 - h + 12, 14, 4); }
-  if (D === 'sun' || D === 'sunset') { const sy = D === 'sunset' ? g0 - 8 : wy + H * 0.3, sx = ARENA_W * (D === 'sunset' ? 0.5 : 0.78); const rg = ctx.createRadialGradient(sx, sy, 5, sx, sy, 90); rg.addColorStop(0, 'rgba(255,240,180,.9)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = rg; ctx.fillRect(sx - 90, sy - 90, 180, 180); ctx.fillStyle = D === 'sunset' ? '#ffcf70' : '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 26, 0, TAU); ctx.fill(); }
+  if (D === 'sun' || D === 'sunset' || D === 'palms' || D === 'pyramids') { const sy = D === 'sunset' ? g0 - 8 : wy + H * 0.3, sx = ARENA_W * (D === 'sunset' ? 0.5 : 0.78); const rg = ctx.createRadialGradient(sx, sy, 5, sx, sy, 90); rg.addColorStop(0, 'rgba(255,240,180,.9)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = rg; ctx.fillRect(sx - 90, sy - 90, 180, 180); ctx.fillStyle = D === 'sunset' ? '#ffcf70' : '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 26, 0, TAU); ctx.fill(); }
   if (D === 'clouds' || D === 'sun') for (let k = 0; k < 5; k++) { const x = ((arnd(k) * XW + T * (6 + k * 2)) % (XW + 120)) - 100, y = wy + H * (0.15 + arnd(k + 9) * 0.5); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (const [dx, dy, r] of [[0, 0, 16], [18, -8, 20], [38, 0, 15], [20, 5, 16]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, TAU); ctx.fill(); } }
   if (D === 'peaks') { ctx.fillStyle = '#9ab4d4'; ctx.beginPath(); ctx.moveTo(X0, g0); for (let x = X0; x <= ARENA_W + 40; x += 80) ctx.lineTo(x + 40, g0 - 40 - arnd(x) * 50), ctx.lineTo(x + 80, g0); ctx.fill(); ctx.fillStyle = '#fff'; for (let x = X0; x <= ARENA_W + 40; x += 80) { const py = g0 - 40 - arnd(x) * 50; ctx.beginPath(); ctx.moveTo(x + 40, py); ctx.lineTo(x + 52, py + 14); ctx.lineTo(x + 28, py + 14); ctx.fill(); } }
   if (D === 'trees' || D === 'vines') for (let x = X0; x < ARENA_W + 40; x += 46) { const h = H * (0.5 + arnd(x) * 0.4); if (D === 'trees') { ctx.fillStyle = 'rgba(8,30,14,.7)'; ctx.beginPath(); ctx.moveTo(x, g0); ctx.lineTo(x + 23, g0 - h); ctx.lineTo(x + 46, g0); ctx.fill(); } else { ctx.strokeStyle = 'rgba(60,140,50,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 10, wy); for (let y = wy; y < wy + h; y += 8) ctx.lineTo(x + 10 + Math.sin(y * 0.15 + T + x) * 5, y); ctx.stroke(); ctx.fillStyle = 'rgba(80,170,60,.8)'; for (let y = wy + 12; y < wy + h; y += 18) { ctx.beginPath(); ctx.ellipse(x + 15 + Math.sin(y * 0.15 + T + x) * 5, y, 6, 3, 0.5, 0, TAU); ctx.fill(); } } }
@@ -4255,6 +4343,23 @@ function drawArena(ctx, ai) {
   if (D === 'columns') for (let x = 40; x < ARENA_W; x += 150) { const h = H * (0.4 + arnd(x) * 0.5); ctx.fillStyle = 'rgba(220,205,170,.8)'; ctx.fillRect(x, g0 - h, 28, h); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x + 20, g0 - h, 8, h); }
   if (D === 'gears') for (let k = 0; k < 4; k++) { const x = 60 + k * (ARENA_W / 4), y = wy + H * (0.35 + (k % 2) * 0.2), r = 22 + (k % 2) * 10, a = T * (k % 2 ? -0.6 : 0.8); ctx.fillStyle = 'rgba(140,145,155,.6)'; ctx.beginPath(); for (let t = 0; t < 16; t++) { const rr = t % 2 ? r : r + 7, aa = a + t * Math.PI / 8; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } ctx.fill(); ctx.fillStyle = A.w[1]; ctx.beginPath(); ctx.arc(x, y, r * 0.35, 0, TAU); ctx.fill(); }
   if (D === 'sakura') { ctx.fillStyle = 'rgba(90,50,40,.8)'; ctx.fillRect(ARENA_W * 0.15, g0 - H * 0.6, 10, H * 0.6); ctx.fillStyle = 'rgba(255,170,200,.8)'; for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(ARENA_W * 0.15 + (arnd(k) - 0.5) * 120, g0 - H * 0.6 + (arnd(k + 4) - 0.5) * 50, 22, 0, TAU); ctx.fill(); } }
+  // adornos de las arenas nuevas (pedido del dueño)
+  if (D === 'sweets') for (let k = 0; k < 7; k++) { const x = 40 + k * (ARENA_W - 80) / 6, y = wy + H * (0.3 + arnd(k + 5) * 0.35) + Math.sin(T * 1.2 + k) * 4;
+    if (k % 2) { ctx.fillStyle = '#e8a060'; ctx.beginPath(); ctx.arc(x, y, 16, 0, TAU); ctx.fill(); ctx.fillStyle = ['#ff8fb3', '#b48cff', '#7fd8ff'][k % 3]; ctx.beginPath(); ctx.arc(x, y - 2, 14, 0, TAU); ctx.fill(); ctx.fillStyle = A.w[1]; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); }
+    else { ctx.fillStyle = '#c87a4a'; ctx.beginPath(); ctx.moveTo(x - 12, y); ctx.lineTo(x + 12, y); ctx.lineTo(x + 9, y + 16); ctx.lineTo(x - 9, y + 16); ctx.fill(); ctx.fillStyle = '#fff0f6'; ctx.beginPath(); ctx.arc(x - 7, y - 2, 8, 0, TAU); ctx.arc(x + 7, y - 2, 8, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x, y - 9, 9, 0, TAU); ctx.fill(); ctx.fillStyle = '#e8364f'; ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, TAU); ctx.fill(); } }
+  if (D === 'mushrooms') for (let x = X0 + 20; x < ARENA_W + 40; x += 70) { const h = H * (0.25 + arnd(x) * 0.35), r = 18 + arnd(x + 1) * 16, gl = 0.6 + 0.4 * Math.sin(T * 1.5 + x), c = ['#ff6fb0', '#7fd8ff', '#b48cff'][Math.floor(arnd(x + 2) * 3)];
+    ctx.fillStyle = 'rgba(230,220,200,.85)'; ctx.fillRect(x - 4, g0 - h, 8, h); ctx.globalAlpha = 0.3 * gl; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, g0 - h, r * 1.8, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(x, g0 - h, r, r * 0.6, 0, Math.PI, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; for (const dx of [-0.4, 0.1, 0.5]) { ctx.beginPath(); ctx.arc(x + dx * r, g0 - h - r * 0.3, r * 0.1, 0, TAU); ctx.fill(); } }
+  if (D === 'aurora') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const c = ['rgba(80,255,170,', 'rgba(120,180,255,', 'rgba(200,120,255,'][k], gr = ctx.createLinearGradient(0, wy + H * 0.05, 0, wy + H * 0.7); gr.addColorStop(0, c + '0)'); gr.addColorStop(0.45, c + '.32)'); gr.addColorStop(1, c + '0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(X0, wy + H * 0.7); for (let x = X0; x <= ARENA_W + 40; x += 20) ctx.lineTo(x, wy + H * (0.12 + k * 0.08) + Math.sin(x * 0.012 + T * 0.6 + k * 2) * H * 0.08); ctx.lineTo(ARENA_W + 40, wy + H * 0.7); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+  if (D === 'palms') for (const [x, h, sd] of [[ARENA_W * 0.08, H * 0.75, 1], [ARENA_W * 0.9, H * 0.65, -1], [ARENA_W * 0.32, H * 0.45, 1]]) { ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, g0); ctx.quadraticCurveTo(x + sd * 20, g0 - h * 0.5, x + sd * 10, g0 - h); ctx.stroke(); const tx = x + sd * 10, ty = g0 - h; ctx.fillStyle = '#2f9a44'; for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.55 + Math.sin(T * 1.3 + k) * 0.05; ctx.beginPath(); ctx.ellipse(tx + Math.cos(a) * 26, ty + Math.sin(a) * 14 + 8, 30, 7, a, 0, TAU); ctx.fill(); } }
+  if (D === 'balloons') for (let k = 0; k < 9; k++) { const x = X0 + 30 + arnd(k) * (XW - 60), y = wy + H * (0.25 + arnd(k + 3) * 0.45) + Math.sin(T * 1.1 + k * 1.7) * 6; ctx.strokeStyle = 'rgba(80,80,80,.5)'; ctx.lineWidth = 1; line(x, y + 16, x + Math.sin(T + k) * 3, y + 48); ctx.fillStyle = ['#ff6b6b', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2', '#ff922b'][k % 6]; ctx.beginPath(); ctx.ellipse(x, y, 13, 16, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(x - 4, y - 6, 3, 5, -0.4, 0, TAU); ctx.fill(); }
+  if (D === 'mesas') for (const [x0, w, h, c] of [[X0, 170, 0.55, '#b8542a'], [ARENA_W * 0.42, 130, 0.38, '#c8683a'], [ARENA_W * 0.7, 220, 0.62, '#a8482a']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0, g0); ctx.lineTo(x0 + 18, g0 - H * h); ctx.lineTo(x0 + w - 18, g0 - H * h); ctx.lineTo(x0 + w, g0); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.15)'; for (let k = 1; k < 4; k++) ctx.fillRect(x0 + 10, g0 - H * h * k / 4, w - 20, 3); }
+  if (D === 'pyramids') for (const [x, sc] of [[ARENA_W * 0.25, 1], [ARENA_W * 0.55, 0.7], [ARENA_W * 0.82, 0.85]]) { const h = H * 0.55 * sc, w = h * 1.5; ctx.fillStyle = '#e0b060'; ctx.beginPath(); ctx.moveTo(x - w / 2, g0); ctx.lineTo(x, g0 - h); ctx.lineTo(x + w / 2, g0); ctx.fill(); ctx.fillStyle = 'rgba(120,70,20,.25)'; ctx.beginPath(); ctx.moveTo(x, g0 - h); ctx.lineTo(x + w / 2, g0); ctx.lineTo(x + w * 0.1, g0); ctx.fill(); }
+  if (D === 'earth') { const x = ARENA_W * 0.72, y = wy + H * 0.35; ctx.save(); ctx.beginPath(); ctx.arc(x, y, 30, 0, TAU); ctx.clip(); ctx.fillStyle = '#3b7dd8'; ctx.fill(); ctx.fillStyle = '#4caf50'; for (const [dx, dy, r] of [[-10, -8, 10], [8, 6, 12], [14, -14, 6], [-16, 14, 7]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x - 4 + Math.sin(T * 0.3) * 6, y + 16, 16, 4, 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x + 14, y + 6, 30, 0, TAU); ctx.fill(); ctx.restore(); }
+  if (D === 'waterfall') { const x0 = ARENA_W * 0.38, w = ARENA_W * 0.24; ctx.fillStyle = '#2a3a32'; ctx.beginPath(); ctx.moveTo(X0, g0); ctx.lineTo(X0, wy + H * 0.1); ctx.lineTo(x0 + 6, wy + H * 0.1); ctx.lineTo(x0, g0); ctx.fill(); ctx.beginPath(); ctx.moveTo(ARENA_W + 40, g0); ctx.lineTo(ARENA_W + 40, wy + H * 0.1); ctx.lineTo(x0 + w - 6, wy + H * 0.1); ctx.lineTo(x0 + w, g0); ctx.fill();
+    const wg2 = ctx.createLinearGradient(0, wy, 0, g0); wg2.addColorStop(0, '#8fd8ff'); wg2.addColorStop(1, '#d8f4ff'); ctx.fillStyle = wg2; ctx.fillRect(x0, wy + H * 0.1, w, H); ctx.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 0; k < 16; k++) { const x = x0 + arnd(k) * (w - 4), y = wy + H * 0.1 + (arnd(k + 1) * H + T * 140) % (H * 0.9); ctx.fillRect(x, y, 3, 18); }
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(x0 + w * (0.1 + k * 0.2), g0 - 4 + Math.sin(T * 3 + k) * 2, 22, 10, 0, 0, TAU); ctx.fill(); } }
+  if (D === 'lights') for (let row = 0; row < 2; row++) { const yb = wy + H * (0.2 + row * 0.25), yy = x => yb + Math.abs(Math.sin((x - X0) / 140 * Math.PI)) * 22; ctx.strokeStyle = 'rgba(20,20,30,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = X0; x <= ARENA_W + 40; x += 10) x === X0 ? ctx.moveTo(x, yy(x)) : ctx.lineTo(x, yy(x)); ctx.stroke();
+    for (let x = X0 + 10 + row * 14, k = 0; x < ARENA_W + 40; x += 28, k++) { const y = yy(x) + 5, on = 0.55 + 0.45 * Math.sin(T * 3 + k * 1.3 + row); ctx.fillStyle = ['#ff6b6b', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2'][k % 5]; ctx.globalAlpha = on; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, TAU); ctx.fill(); ctx.globalAlpha = on * 0.3; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } }
   ctx.restore();
   // suelo
   const gg = ctx.createLinearGradient(0, g0, 0, g1); gg.addColorStop(0, A.f[0]); gg.addColorStop(1, A.f[1]);
@@ -4276,13 +4381,9 @@ function drawArena(ctx, ai) {
   else if (F === 'clouds') { ctx.fillStyle = 'rgba(200,215,240,.35)'; for (let k = 0; k < 20; k++) { const x = X0 + arnd(k) * XW, y = g0 + arnd(k + 70) * fh; ctx.beginPath(); ctx.ellipse(x, y, 30, 8, 0, 0, TAU); ctx.fill(); } }
   else if (F === 'rings') { ctx.lineWidth = 3; for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.ellipse(ARENA_W / 2, g0 + fh / 2, 90 * k, 90 * k * DEPTH, 0, 0, TAU); ctx.stroke(); } }
   else if (F === 'hazard') { for (const y of [g0 + 4, g1 - 14]) for (let x = X0; x < ARENA_W + 40; x += 24) { ctx.fillStyle = '#f2c200'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y); ctx.lineTo(x + 22, y + 10); ctx.lineTo(x + 10, y + 10); ctx.fill(); } for (let y = 0; y <= ARENA_D; y += 80) line(X0, g0 + y * DEPTH, ARENA_W + 40, g0 + y * DEPTH); }
+  else if (F === 'craters') { for (let k = 0; k < 14; k++) { const x = arnd(k * 5) * ARENA_W, y = g0 + arnd(k * 9 + 2) * fh, r = 14 + arnd(k + 30) * 26; ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * DEPTH, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + 2, r, r * DEPTH, 0, 0, Math.PI); ctx.stroke(); } }
   ctx.restore();
-  if (D === 'embers' || D === 'snow' || D === 'bubbles' || D === 'leaves' || D === 'sakura') { // partículas que caen o suben por toda la arena
-    for (let k = 0; k < 40; k++) { const sp = 20 + arnd(k) * 40, up = D === 'embers' || D === 'bubbles', span = g1 - wy + 40; let y = (arnd(k + 1) * span + T * sp) % span; y = up ? g1 - y : wy - 20 + y; const x = X0 + ((arnd(k + 2) * XW + Math.sin(T + k) * 12) % XW);
-      if (D === 'embers') { ctx.fillStyle = `rgba(255,${120 + k % 80},40,${0.5 + 0.5 * Math.sin(T * 5 + k)})`; ctx.fillRect(x, y, 2.5, 2.5); }
-      else if (D === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 1.5 + arnd(k) * 1.5, 0, TAU); ctx.fill(); }
-      else if (D === 'bubbles') { ctx.strokeStyle = 'rgba(200,240,255,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + arnd(k) * 4, 0, TAU); ctx.stroke(); }
-      else { ctx.fillStyle = D === 'sakura' ? 'rgba(255,170,200,.85)' : ['#d9622a', '#e8a030', '#b8401e'][k % 3]; ctx.beginPath(); ctx.ellipse(x, y, 4, 2, T * 2 + k, 0, TAU); ctx.fill(); } } }
+  if (mode !== 'bg') arenaParts(ctx, A, T, g1, wy, X0, XW); // partículas que caen o suben (se dibujan aparte, en vivo, cuando la arena va en caché)
   if (A.ring) { ctx.strokeStyle = A.ring; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ARENA_W / 2, g0 + ARENA_D * DEPTH / 2, 90, 90 * DEPTH, 0, 0, TAU); ctx.stroke(); }
   ctx.fillStyle = A.edge; ctx.fillRect(X0, g1, XW, 16);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(X0, g0, XW, 6);
@@ -4366,6 +4467,8 @@ function loadSave() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY)
           const has = { feet: g.legs.pairs > 0 && g.plan !== 'spider' && g.plan !== 'crab', hand: g.arms.pairs > 0, wing: g.wings.pairs > 0, tip: g.tail.count > 0, antenna: !!(g.antennae && g.antennae.count), mouth: true, anat: true }, slots = wearSlotsFor(r); // (sólo si de verdad tenía esa parte)
           for (const [k, v] of Object.entries(g.accFrom)) { const id = k === 'anat' ? 'parche' : (WEAR_FROM_PART[k] || {})[v]; if (!id || !WEAR_BY[id] || !has[k]) continue; if (!s.wardrobe.includes(id)) s.wardrobe.push(id); const sl = WEAR_BY[id].slot; if (!slots.includes(sl)) continue; r.outfit = r.outfit || {}; if (!r.outfit[sl]) r.outfit[sl] = id; } }
         s.wear1 = true; }
+      for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.toy) delete r.toy; // (los juguetes ahora viven en el rancho: save.ranchToys)
+      if ((s.toys || []).includes('trompo')) { s.toys = s.toys.filter(t => t !== 'trompo'); s.coins = (s.coins || 0) + 50; } if (s.ranchToys) s.ranchToys = s.ranchToys.filter(t => t && t.id !== 'trompo'); // se quitó el trompo (pedido del dueño): se devuelven sus monedas
       if (!s.wear2) { s.wardrobe = (s.wardrobe || []).filter(id => WEAR_BY[id]); for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.outfit) { for (const k in r.outfit) if (!WEAR_BY[r.outfit[k]] || k !== 'head') delete r.outfit[k]; if (!Object.keys(r.outfit).length) delete r.outfit; } s.wear2 = true; } // sólo quedan los gorros (pedido del dueño)
       s.sel = clamp(s.sel | 0, 0, Math.max(0, s.monsters.length - 1)); return s; } } catch (e) { }
   try { if (raw && raw.length > 40) localStorage.setItem(LOST_KEY, raw); } catch (e) { } // no se pudo leer: se guarda aparte para no perderla (se ofrece recuperarla)
@@ -4641,12 +4744,13 @@ function ranchStep(dt) {
     RANCH.th += (want - RANCH.th) * (slide && slide.travel ? 1 : Math.min(1, dt * 6)); RANCH.vth = 0;
   } else if (!RANCH.drag) { RANCH.th += RANCH.vth * dt; RANCH.vth *= Math.exp(-dt * 3); }
   const A = RANCH.actors, V = RANCH.view, c = Math.cos(RANCH.th), sn = Math.sin(RANCH.th);
+  ranchToysStep(dt, focus); // juguetes del rancho (pedido del dueño)
   if (!RANCH.napInit) { RANCH.napInit = true; if (dayInfo().night) for (const a of A) if (a.kind === 'mon' && a.m && !resting(a.rec) && Math.random() < 0.35) { a.nap = { t: 60 + Math.random() * 240 }; a.m.sleep = true; a.walk = false; } } // de noche, al entrar algunos ya están durmiendo
   for (const a of A) if (a.nap && ((a.nap.t -= dt) < 0 || a === focus)) { a.nap = null; if (a.m) a.m.sleep = resting(a.rec); a.idle = 0.5 + Math.random(); } // despierta al terminar la siesta o si lo eliges
   if (++RANCH.frame % 60 === 0) for (const a of A) { a.tp = tpOf(a.rec); if (a.m) { a.m.sleep = resting(a.rec) || !!a.nap; a.m.baseEmo = baseEmoFor(a.rec); a.m.battered = isBattered(a.rec); } }
   // A veces dos monstruos juegan entre sí (pedido del dueño): se buscan y saltan juntos, o uno persigue al otro
   const TP = a => a.tp || (a.tp = tpOf(a.rec)), soc = a => Math.max(0.15, 1 + RP.soc * TP(a).agr); // sociable (de cerca) / solitario (de lejos)
-  const canPlay = a => a.kind === 'mon' && a !== focus && !a.m.sleep && !a.fly && !a.play && !a.come && !a.greet && !a.fam && !a.rest && !a.m.held && a.m.z === 0;
+  const canPlay = a => a.kind === 'mon' && a !== focus && !a.m.sleep && !a.fly && !a.play && !a.come && !a.greet && !a.fam && !a.rest && !a.chase && !a.fetch && !a.hold && !a.m.held && a.m.z === 0;
   RANCH.famCd = RANCH.famCd || {};
   for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { // padre e hijo que se cruzan: se saludan y les salen corazones (pedido del dueño)
     const a = A[i], b = A[j];
@@ -4695,6 +4799,25 @@ function ranchStep(dt) {
         if (t > 2.3) { a.fam = null; a.idle = 0.5 + Math.random(); }
       } else if (a.sidestep) { // ágil («esquivar»): se aparta de un saltito cuando otro pasa muy cerca
         const S = a.sidestep; vx = S.x * 0.9; vz = S.z * 0.9; a.x += vx * dt; a.z += vz * dt; a.walk = false; if ((S.t -= dt) < 0) { a.sidestep = null; a.idle = Math.max(a.idle || 0, 0.4); }
+      } else if (a.fetch) { // frisbi: corre a buscarlo, lo atrapa y te lo trae (pedido del dueño)
+        const Fe = a.fetch, T = Fe.toy, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.9; Fe.t += dt; a.m.setEmo('happy', 0.3, 1);
+        if (!(save.ranchToys || []).includes(T) || Fe.t > 70) { if (TOY_CARRY.get(T) === a) { TOY_CARRY.delete(T); T.state = 'rest'; } a.m.carrying = false; a.fetch = null; a.idle = 0.5; }
+        else if (Fe.t < (Fe.wait || 0)) a.awayT = Math.max(a.awayT || 0, 0.2); // mira cómo sale volando
+        else if (Fe.phase === 'run' && (T.state === 'held' || (TOY_CARRY.has(T) && TOY_CARRY.get(T) !== a))) { Fe.phase = 'return'; Fe.side = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.35); } // otro llegó primero (o lo tomaste tú): vuelve junto a ti para la próxima (pedido del dueño)
+        else if (Fe.phase === 'return') { const L = lookDir(), R0 = RANCH_RMIN + 0.1, c = Math.cos(Fe.side), sn = Math.sin(Fe.side), gx = (L.x * c - L.z * sn) * R0, gz = (L.x * sn + L.z * c) * R0, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz) || 1e-3;
+          Fe.rt = (Fe.rt || 0) + dt; if (d > 0.15 && Fe.rt < 5) { vx = dx / d * sp * 0.75; vz = dz / d * sp * 0.75; a.x += vx * dt; a.z += vz * dt; } else { a.fetch = null; a.fan = RANCH.t; a.idle = 6 + Math.random() * 4; a.awayT = -0.6; a.m.setEmo('happy', 1.2, 1); } }
+        else if (Fe.phase === 'run') { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3;
+          if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; }
+          else if (T.h < 42) { TOY_CARRY.set(T, a); T.state = 'carry'; Fe.phase = 'back'; a.m.carrying = true; a.m.carryToy = T.id; a.m.vz = T.h > 12 ? 240 : 120; a.m.setEmo('happy', 1.5, 2); if (T.h > 12) ranchHeart(a); } } // ¡lo atrapó! (si iba en el aire, de un salto)
+        else { const L = lookDir(), side = Fe.side ?? (Fe.side = (Math.random() - 0.5) * 0.5), R0 = RANCH_RMIN + 0.06, c = Math.cos(side), sn = Math.sin(side), gx = (L.x * c - L.z * sn) * R0, gz = (L.x * sn + L.z * c) * R0, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz) || 1e-3;
+          if (Fe.phase === 'back' && d > 0.05) { vx = dx / d * sp * 0.8; vz = dz / d * sp * 0.8; a.x += vx * dt; a.z += vz * dt; }
+          else { // llegó: te lo ofrece y espera que lo tomes con el dedo (pedido del dueño)
+            if (Fe.phase !== 'wait') { Fe.phase = 'wait'; Fe.wt = 0; a.m.vz = 150; a.m.setEmo('happy', 2, 2); }
+            Fe.wt += dt; a.awayT = Math.min(a.awayT || 0, -0.5); if (a.m.z === 0 && Math.random() < dt * 0.6) a.m.vz = 110; // saltitos esperando
+            if (Fe.wt > 25) { TOY_CARRY.delete(T); T.state = 'rest'; a.m.carrying = false; const r = Math.hypot(a.x, a.z) || 1; T.x = a.x / r * 0.4; T.z = a.z / r * 0.4; T.h = 40; // nadie lo tomó: lo deja frente a ti y se va
+              a.fetch = null; a.idle = 1.5; moodAdd(a.rec, 3); persist(); } }
+        }
+        const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; }
       } else if (a.rest) { // sentado descansando un rato (pasa poco)
         a.walk = false; a.m.sitting = true;
         if ((a.rest.t -= dt) < 0) { a.rest = null; a.m.sitting = false; a.idle = 0.8 + Math.random(); }
@@ -4734,6 +4857,26 @@ function ranchStep(dt) {
           a.m.setEmo(P.lead ? (P.t < 2 ? 'scared' : 'happy') : (P.t < 1 ? 'angry' : 'happy'), 0.3, 1); // jugando: el que huye se asusta (de juego) y el que persigue pone cara de "te voy a pillar", luego ríen
           if (a.m.z === 0 && Math.random() < dt * 0.8) a.m.vz = 170;
           if (P.t > 6) { a.play = null; a.walk = false; a.idle = 1 + Math.random() * 2; a.m.setEmo('happy', 1.2, 2); }
+        }
+      } else if (a.hold) { // de vez en cuando toma un juguete y se queda con él un rato; después lo deja en el piso o se pone a jugar con él (pedido del dueño)
+        const Hd = a.hold, T = Hd.toy, sp = 0.16 + (a.m.st.speed || 100) / 1800; Hd.t += dt; const car = TOY_CARRY.get(T);
+        if (!(save.ranchToys || []).includes(T) || (car && car !== a) || T.state === 'held' || Hd.t > 60 || (Hd.phase === 'go' && Hd.t > 10)) { if (car === a) TOY_CARRY.delete(T); a.m.carrying = false; a.hold = null; a.idle = 0.8; }
+        else if (Hd.phase === 'go') { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3;
+          if (d > 0.13) { vx = dx / d * sp * 1.3; vz = dz / d * sp * 1.3; a.x += vx * dt; a.z += vz * dt; }
+          else if (T.h < 30) { TOY_CARRY.set(T, a); a.m.carrying = true; a.m.carryToy = T.id; Hd.phase = 'hold'; Hd.ht = 0; a.m.vz = 120; a.m.setEmo('happy', 1.5, 2); } }
+        else { Hd.ht += dt; a.m.setEmo('happy', 0.3, 1);
+          if (Hd.ht > Hd.dur) { TOY_CARRY.delete(T); a.m.carrying = false; const r = Math.hypot(a.x, a.z) || 1; T.x = a.x - a.x / r * 0.08; T.z = a.z - a.z / r * 0.08; T.h = 25; T.vh = 0; T.vx = T.vz = 0; toyClamp(T); a.hold = null; // lo deja en el piso…
+            if (Math.random() < 0.5) a.chase = { toy: T, t: 0, wait: 0.6, dur: 6 + Math.random() * 7 }; else a.idle = 1 + Math.random() * 2; } // …o se pone a jugar con él
+          else if (Hd.pause > 0) Hd.pause -= dt;
+          else { if (!Hd.goal) for (let k = 0; k < 10; k++) { const ang = Math.random() * TAU, dd = 0.3 + Math.random() * 0.8, nx = a.x + Math.cos(ang) * dd, nz = a.z + Math.sin(ang) * dd, rr = Math.hypot(nx, nz); if (rr > RANCH_RMIN && rr < RANCH_RMAX && !(RANCH.trees || []).some(t => Math.hypot(nx - t.x, nz - t.z) < t.cr + 0.03)) { Hd.goal = [nx, nz]; break; } } // pasea con él
+            if (Hd.goal) { const dx = Hd.goal[0] - a.x, dz = Hd.goal[1] - a.z, d = Math.hypot(dx, dz) || 1e-3; if (d < 0.04) { Hd.goal = null; Hd.pause = 1 + Math.random() * 3; if (Math.random() < 0.3 && a.m.z === 0) a.m.vz = 140; } else { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; } } else Hd.pause = 0.5; } }
+      } else if (a.chase) { // juega con un juguete del rancho: lo persigue y lo patea (pedido del dueño)
+        const C = a.chase, T = C.toy; C.t += dt;
+        if (!(save.ranchToys || []).includes(T) || C.t > C.dur + C.wait || (TOY_CARRY.has(T) && TOY_CARRY.get(T) !== a)) { if (C.kicks) { if (a.m) a.m.setEmo('happy', 2, 2); } a.chase = null; a.walk = false; a.idle = 0.8 + Math.random(); }
+        else if (C.t >= C.wait) { const P = TOY_BY[T.id], dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.5;
+          a.m.setEmo('happy', 0.3, 1);
+          if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; } }
+          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6, sky = (T.id === 'globo' || T.id === 'playa') && Math.random() < 0.35; T.vx = Math.cos(ang) * k * (sky ? 0.35 : 1); T.vz = Math.sin(ang) * k * (sky ? 0.35 : 1); T.vh = P.float ? 60 : 160 + Math.random() * 220; if (sky) { if (P.float) T.skyT = 4 + Math.random() * 2; else T.vh = 650 + Math.random() * 250; a.m.vz = 260; a.m.setEmo('surprised', 0.6, 2, ['happy', 1.5]); } /* de repente lo lanza al cielo (globo y pelota de playa; pedido del dueño) */ a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; if (C.kicks <= PLAY_MOOD) { moodAdd(a.rec, 1); persist(); ranchHeart(a); } } // cada patada le sube la moral (hasta +4 por juego), también en la vista general (pedido del dueño)
         }
       } else if (a.fly) { // vuelo de un lado al otro del rancho, pasando por encima de uno (pedido del dueño)
         const F = a.fly; F.t += dt / F.dur; const e = Math.min(1, F.t), nx = F.x0 + (F.x1 - F.x0) * e, nz = F.z0 + (F.z1 - F.z0) * e;
@@ -4881,6 +5024,7 @@ function drawRanch(c, r, opt) {
   // lo cercano se ve enorme, lo lejano chico, y lo que queda detrás no se ve: hay que girar.
   const TN = performance.now() / 1000; // tiempo para que las plantas se mezan
   const TW = !!(opt && opt.town), D = TW ? townDeco() : ranchDeco(), C = ranchCam(r), { cx, Yh, CAM_D, NEAR, F, camH, kb, co, sn, P } = C; // TW: el pueblo (la misma vista del rancho, con su propio decorado)
+  if (!TW) RANCH.camK = C.kb / C.F; // (para pasar del monstruo de cerca al rancho: unidades del monstruo → del rancho)
   const V = RANCH.view = { cx, RX: F * 1.15, kb, r };
   const ghost = opt && opt.ghost != null ? opt.ghost : 1; // vista de cerca: lo demás del rancho se vuelve transparente para no estorbar
   const cut = p => opt && opt.cullD ? clamp((p.d - opt.cullD) / 0.06 + 1, 0, 1) : 1; // de cerca: lo que queda delante del elegido desaparece
@@ -4941,6 +5085,7 @@ function drawRanch(c, r, opt) {
     for (const f of RANCH.flies) { const fx = f.x + Math.sin(TN * 0.25 * f.sp + f.ph) * 0.12, fz = f.z + Math.cos(TN * 0.2 * f.sp + f.ph * 1.3) * 0.12, p = P(fx, fz); if (p.vis) items.push({ y: p.Y, fly: f, p }); }
   }
   for (const a of TW ? [] : RANCH.actors) { const p = P(a.x, a.z); a.sc = p.sc; a.hit = null; if (!p.vis) continue; if (a.kind === 'free' && !(opt && (a === opt.focus || a === opt.focus2))) continue; /* espacio libre: no se ve en el rancho (sólo de cerca) */ items.push({ y: p.Y + 0.1, a, p }); }
+  if (!TW) for (const T of save.ranchToys || []) { if (FRIS && FRIS.T === T) continue; const car = TOY_CARRY.get(T), p = P(car ? car.x : T.x, car ? car.z : T.z); TOY_HIT.delete(T); if (p.vis) items.push({ y: p.Y + (car ? 0.2 : 0.05), toy: T, p, car }); } // juguetes del rancho (el frisbi que llevan en la boca, delante de quien lo lleva)
   items.sort((u, v) => u.y - v.y);
   const u = kb; // tamaño: el mismo para monstruos y decorado
   for (const it of items) {
@@ -4948,6 +5093,11 @@ function drawRanch(c, r, opt) {
     if (it.fly) { const f = it.fly, bl = Math.max(0, Math.sin(TN * 1.7 * f.sp + f.ph)) ** 2, y = p.Y - (f.h + Math.sin(TN * 0.9 + f.ph) * 8) * k, al = DI.fly * (0.25 + 0.75 * bl) * near(p);
       if (al > 0.02) { const R = Math.max(5, 16 * k); (RANCH.flyGlow = RANCH.flyGlow || []).push([p.X, y, R, al]); const gl = c.createRadialGradient(p.X, y, 0, p.X, y, R); gl.addColorStop(0, `rgba(230,255,120,${0.55 * al})`); gl.addColorStop(1, 'rgba(230,255,120,0)'); c.fillStyle = gl; c.fillRect(p.X - R, y - R, 2 * R, 2 * R); c.fillStyle = `rgba(250,255,190,${al})`; c.beginPath(); c.arc(p.X, y, Math.max(1.4, 2.6 * k), 0, TAU); c.fill(); }
       continue; }
+    if (it.toy) { const T = it.toy, Pt = TOY_BY[T.id], k = u * p.sc, R = TOY_R, al = near(p); if (!Pt || al <= 0.01) continue;
+      if (it.car && it.car.m) { const m = it.car.m, mp = m.carryPos(); TOY_HIT.set(T, { x: p.X + mp.x * k, y: p.Y + mp.y * k, r: Math.max(34, R * k * 2.2), depth: p.Y + 1 }); if (mp.hand && !m.back) continue; /* (con las manos lo dibuja el propio monstruo, bajo sus manos) */ c.save(); c.globalAlpha = al * (opt && opt.focus && it.car !== opt.focus ? ghost : 1); c.translate(p.X + mp.x * k, p.Y + mp.y * k + (mp.hand ? 0 : R * 0.15 * k)); c.scale(k, k); if (!mp.hand) c.rotate(Math.sin(TN * 6) * 0.15); drawToy(c, T.id, R * 0.85, TN); c.restore(); continue; } // en su boca
+      c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(p.X, p.Y, R * k * (1 - Math.min(0.6, T.h / 260)), R * k * 0.28, 0, 0, TAU); c.fill();
+      const yy = p.Y - ((T.h || 0) + (Pt.float ? R * 2.4 : T.id === 'frisbi' ? R * 0.33 : R)) * k; /* (el frisbi es plano: queda apoyado en su sombra) */ c.translate(p.X, yy); c.scale(k, k); if (T.state === 'fly') c.scale(1, 0.75 + 0.25 * Math.sin(TN * 18)); else c.rotate(Pt.float ? Math.sin(TN * 1.3) * 0.1 : T.id === 'frisbi' ? 0 : T.rot || 0); drawToy(c, T.id, R, TN); c.restore();
+      TOY_HIT.set(T, { x: p.X, y: yy, r: Math.max(24, R * k * 1.8), depth: p.Y }); continue; }
     if (it.a) {
       const a = it.a; a.scr = { X: p.X, Y: p.Y, k }; c.save(); c.globalAlpha = nearM(p) * (opt && opt.alphaOf ? opt.alphaOf(a) : opt && a === opt.hide ? opt.hideA : 1) * (opt && opt.focus && a !== opt.focus && a !== opt.focus2 ? ghost : 1); if (c.globalAlpha <= 0.01) { c.restore(); continue; } c.translate(p.X, p.Y); c.scale(k, k);
       if (a.fadeIn != null) { a.fadeIn = Math.min(1, a.fadeIn + 1 / 60 / 0.9); const f = a.fadeIn < 0.5 ? 2 * a.fadeIn ** 2 : 1 - (-2 * a.fadeIn + 2) ** 2 / 2; if (a.m) a.m.alpha = f; if (f >= 0.99) { a.fadeIn = null; if (a.m) a.m.alpha = 1; } } /* aparece poco a poco */
@@ -5102,6 +5252,7 @@ function ranchHit(x, y) { // el habitante más adelante bajo el dedo
 }
 function ranchTap(x, y, act) {
   const a = act !== undefined ? act : ranchHit(x, y), B = RANCH.barnHit;
+  { const T = ranchToyTap(x, y); if (T && (!a || a.hit.depth < TOY_HIT.get(T).depth + 30)) { if (T.id === 'frisbi') frisbeeTap(T); else putAwayToy(T); return; } } // tocar un juguete del rancho lo guarda (pedido del dueño); el frisbi se lanza
   if (B && x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && (!a || a.hit.depth < B.depth)) { enterBarn(); return; } // el granero (si no hay un monstruo delante)
   const Tn = RANCH.townHit; if (Tn && x > Tn.x0 && x < Tn.x1 && y > Tn.y0 && y < Tn.y1 && (!a || a.hit.depth < Tn.depth)) { enterTown(); return; } // el pueblo: por ahora vacío (pedido del dueño)
   if (a) { SFX.click(); ranchZoomTo(a); }
@@ -5191,7 +5342,7 @@ function toRanch() {
 let scene = 'home', show = null, egg = null, battle = null, growAnim = null, lastMode = 'boss', homeView = null, homeEmpty = null; // homeEmpty: viendo un espacio libre (número de espacio)
 
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; // (DPR: antes 2,5; en el iPhone son ~36% menos píxeles que pintar en cada cuadro)
   // iPhone con la app instalada (barra de estado transparente): innerHeight queda corto y abajo sobraba una franja; se usa el alto de la pantalla
   const iosApp = navigator.standalone === true && matchMedia('(orientation: portrait)').matches && screen.height > H && screen.height - H < 80;
   if (iosApp) H = screen.height;
@@ -5392,7 +5543,7 @@ document.querySelectorAll('.edgeLbl[data-go]').forEach(b => b.onclick = () => se
 let swipe = null, swipedAt = 0;
 function swipeStart(x, y, target) {
   if (scene !== 'home' || document.querySelector('.modal.on')) return;
-  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
+  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar') || target.closest('.invbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
   const sc = target && target.closest ? target.closest('.tpanel') : null;
   swipe = { x, y, t: performance.now(), touch: touch || (RANCH.drag && RANCH.drag.act ? RANCH.drag : null), top: !sc || sc.scrollTop <= 1, bot: !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 };
 }
@@ -5566,7 +5717,7 @@ function nameNewborn(rec) {
 $('nameBox').onclick = async () => {
   if (homeEmpty != null || cur().stage === 'egg') return; const n = await ask('Nombre del monstruo', { input: cur().name, ok: 'Guardar' }); if (n && n.trim()) { cur().name = n.trim().slice(0, 16); persist(); renderHome(); } };
 // Tienda: sólo ultimates (los huevos se compran en un espacio libre del Home)
-function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); renderShopClothes(); } // las monedas ya se ven arriba
+function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); renderShopClothes(); renderShopPets(); } // las monedas ya se ven arriba
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 // ---------- Criadero: cruzar dos Awakened ----------
 const BREED_COST = 200, BREED_NAP_MS = 15 * 60 * 1000, INCUBATE_MS = 60 * 60 * 1000, BREED_MUTATION = 0.1; // (pedido del dueño: antes 30 min de siesta y 3 h de incubación)
@@ -6040,29 +6191,29 @@ function wearThumb(id, rec) { // el gorro puesto en un monstruo (rec = el selecc
   m.draw(x); return (WEAR_IMG[ck] = cv.toDataURL('image/png'));
 }
 // La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
-const SHOP_ROT_N = { ult: 6, arena: 6, wear: 6 }, SHOP_ROT_MS = 3600000;
+const SHOP_ROT_N = { ult: 9, arena: 9, wear: 3, toy: 3, food: 3 }, SHOP_ROT_MS = 3600000;
 const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
 const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
 function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
   const h = shopHour(); let R = save.shopRot;
-  if (!R || R.h !== h || !R.wear || R.n !== 6) { // (n: tandas de 6 de cada cosa, pedido del dueño)
+  if (!R || R.h !== h || !R.wear || R.n !== 93 || !R.toy || !R.food) { // (n: 9 ultimates y arenas, 3 gorros y juguetes por hora, pedido del dueño; antes 12 y 6) // (n: tandas de 6 de cada cosa, pedido del dueño)
     const pick = (pool, n) => { const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-    R = save.shopRot = { h, n: 6, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) };
+    R = save.shopRot = { h, n: 93, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) , toy: pick(TOYS.filter(t => !ownsToy(t.id)).map(t => t.id), SHOP_ROT_N.toy) , food: pick(FOODS.map(f => f.id), SHOP_ROT_N.food) /* la comida también rota (se puede comprar muchas veces: no se filtra) */ };
     persist();
   }
   return R;
 }
 const shopLeft = () => { const m = Math.max(1, Math.ceil((SHOP_ROT_MS - shopNow() % SHOP_ROT_MS) / 60000)); return m >= 60 ? '1 h' : `${m} min`; };
 const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class="srt">${shopLeft()}</b></div>`;
-const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta hora. Vuelve pronto: la tienda cambia cada hora.'}</p>`;
+const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta tanda. ¡Vuelve pronto!'}</p>`;
 function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
   for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
-  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
+  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopHats', 'shopPets']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
 }
 function renderShopClothes() {
-  const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const R = shopRot(), el = $('shopHats'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
   const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
-  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «🎩 Vestir».</p>` +
+  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>` +
     (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
   el.querySelectorAll('[data-wearbuy]').forEach(b => b.onclick = async () => {
     const w = WEAR_BY[b.dataset.wearbuy]; if (!w || save.coins < w.cost || ownsWear(w.id)) return;
@@ -6081,10 +6232,167 @@ function openWearPick(rec, slot) {
   $('wpNo').onclick = () => $('wearPick').classList.remove('on');
   $('wearPick').classList.add('on');
 }
+// ---------- Mascotas (pedido del dueño): comida y juguetes de la Tienda; se dan con «🎒 Inventario» viendo al monstruo de cerca ----------
+// save.food = { id: cantidad } (se gasta al dársela), save.toys = [ids] (se compran una vez), rec.toy = el juguete que tiene ese monstruo.
+const FOODS = [ // [id, nombre, precio, moral, +1 corazón]
+  ['manzana', 'Manzana', 10, 5], ['zanahoria', 'Zanahoria', 10, 5], ['dulce', 'Caramelo', 8, 4], ['galleta', 'Galleta', 12, 6], ['sandia', 'Sandía', 20, 8],
+  ['pescado', 'Pescado', 20, 8], ['helado', 'Helado', 25, 10], ['sushi', 'Sushi', 30, 12], ['carne', 'Carne asada', 30, 10], ['pastel', 'Pastel', 40, 15] // (ya no dan corazones: pedido del dueño)
+].map(([id, n, cost, mood, heart]) => ({ id, n, cost, mood, heart: !!heart }));
+const FOOD_BY = Object.fromEntries(FOODS.map(f => [f.id, f]));
+const TOYS = [ // [id, nombre, precio, rebote, gravedad, rueda]
+  ['pelota', 'Pelota de fútbol', 60, 0.62, 1, 1], ['playa', 'Pelota de playa', 50, 0.72, 0.55, 1], ['estambre', 'Ovillo de lana', 40, 0.3, 1, 1], ['peluche', 'Osito de peluche', 70, 0.2, 1, 0],
+  ['pato', 'Patito de goma', 40, 0.45, 1, 0], ['hueso', 'Hueso de juguete', 40, 0.3, 1, 0], ['frisbi', 'Frisbi', 50, 0.25, 0.45, 0], ['cubo', 'Cubo de colores', 40, 0.25, 1, 0],
+  ['globo', 'Globo', 30, 0, 0, 0], ['raton', 'Ratón de juguete', 40, 0.3, 1, 0], ['aro', 'Aro', 50, 0.4, 1, 1]
+].map(([id, n, cost, b, g, roll]) => ({ id, n, cost, b, g, roll: !!roll, float: id === 'globo' }));
+const TOY_BY = Object.fromEntries(TOYS.map(t => [t.id, t]));
+const ownsToy = id => (save.toys || []).includes(id);
+const foodCount = id => (save.food || {})[id] | 0;
+function drawFood(c, id, r) { // centrado en 0,0, radio r
+  const F = (col, ol = '#2b2238') => { c.fillStyle = col; c.fill(); c.lineWidth = r * 0.09; c.strokeStyle = ol; c.stroke(); };
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (id === 'manzana') { for (const pass of [0, 1]) for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.3, r * 0.05, r * 0.6, 0, TAU); if (pass) { c.fillStyle = '#e8364f'; c.fill(); } else { c.lineWidth = r * 0.18; c.strokeStyle = '#2b2238'; c.stroke(); } } c.beginPath(); c.moveTo(0, -r * 0.45); c.lineTo(r * 0.08, -r * 0.85); c.lineWidth = r * 0.12; c.strokeStyle = '#6b3f1e'; c.stroke(); c.beginPath(); c.ellipse(r * 0.32, -r * 0.7, r * 0.26, r * 0.12, -0.5, 0, TAU); F('#4fb84a'); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(-r * 0.45, -r * 0.15, r * 0.12, r * 0.2, -0.4, 0, TAU); c.fill(); }
+  else if (id === 'zanahoria') { c.save(); c.rotate(0.6); c.beginPath(); c.moveTo(-r * 0.32, -r * 0.55); c.quadraticCurveTo(0, -r * 0.7, r * 0.32, -r * 0.55); c.lineTo(0, r * 0.95); c.closePath(); F('#ff8a2a'); c.strokeStyle = 'rgba(150,60,0,.5)'; c.lineWidth = r * 0.06; for (const y of [-0.2, 0.15, 0.45]) { c.beginPath(); c.moveTo(-r * 0.15, y * r); c.lineTo(r * 0.05, y * r); c.stroke(); } for (const a of [-0.4, 0, 0.4]) { c.beginPath(); c.ellipse(Math.sin(a) * r * 0.3, -r * 0.85, r * 0.1, r * 0.3, a, 0, TAU); F('#4fb84a'); } c.restore(); }
+  else if (id === 'dulce') { for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * r * 0.45, 0); c.lineTo(sd * r * 0.95, -r * 0.35); c.lineTo(sd * r * 0.95, r * 0.35); c.closePath(); F('#ff9ac8'); } c.beginPath(); c.arc(0, 0, r * 0.5, 0, TAU); F('#ff5fa2'); c.strokeStyle = '#fff'; c.lineWidth = r * 0.1; for (const a of [-0.6, 0.1, 0.8]) { c.beginPath(); c.arc(0, 0, r * 0.32, a, a + 0.5); c.stroke(); } }
+  else if (id === 'galleta') { c.beginPath(); c.arc(0, 0, r * 0.85, 0, TAU); F('#d9a05a'); c.fillStyle = '#5a3418'; for (const [x, y, s] of [[-0.35, -0.3, 0.13], [0.3, -0.35, 0.11], [0.05, 0.1, 0.13], [-0.4, 0.35, 0.1], [0.42, 0.3, 0.12]]) { c.beginPath(); c.arc(x * r, y * r, s * r, 0, TAU); c.fill(); } }
+  else if (id === 'sandia') { c.beginPath(); c.moveTo(-r * 0.95, -r * 0.2); c.arc(0, -r * 0.2, r * 0.95, 0, Math.PI); c.closePath(); F('#3fae4a'); c.beginPath(); c.moveTo(-r * 0.8, -r * 0.2); c.arc(0, -r * 0.2, r * 0.8, 0, Math.PI); c.closePath(); c.fillStyle = '#f04a5e'; c.fill(); c.fillStyle = '#2b2238'; for (const x of [-0.45, -0.15, 0.15, 0.45]) { c.beginPath(); c.ellipse(x * r, r * (0.08 + Math.abs(x) * -0.1 + 0.1), r * 0.05, r * 0.09, 0, 0, TAU); c.fill(); } }
+  else if (id === 'pescado') { c.beginPath(); c.moveTo(r * 0.55, 0); c.lineTo(r * 0.95, -r * 0.4); c.lineTo(r * 0.95, r * 0.4); c.closePath(); F('#4dabf7'); c.beginPath(); c.ellipse(-r * 0.05, 0, r * 0.68, r * 0.42, 0, 0, TAU); F('#74c0fc'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.42, -r * 0.08, r * 0.08, 0, TAU); c.fill(); c.strokeStyle = 'rgba(30,80,140,.5)'; c.lineWidth = r * 0.06; c.beginPath(); c.arc(-r * 0.2, 0, r * 0.25, -1, 1); c.stroke(); }
+  else if (id === 'helado') { c.beginPath(); c.moveTo(-r * 0.4, 0); c.lineTo(r * 0.4, 0); c.lineTo(0, r * 0.98); c.closePath(); F('#e0a85a'); c.strokeStyle = 'rgba(120,70,20,.4)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(-r * 0.25, r * 0.1); c.lineTo(r * 0.12, r * 0.6); c.moveTo(r * 0.25, r * 0.1); c.lineTo(-r * 0.12, r * 0.6); c.stroke(); for (const [x, y, col] of [[0, -0.15, '#ffc6dd'], [-0.2, -0.45, '#bfe8ff'], [0.2, -0.5, '#fff3b0']]) { c.beginPath(); c.arc(x * r, y * r, r * 0.36, 0, TAU); F(col); } c.beginPath(); c.arc(0, -r * 0.85, r * 0.12, 0, TAU); F('#e8364f'); }
+  else if (id === 'sushi') { c.beginPath(); c.ellipse(0, r * 0.15, r * 0.85, r * 0.5, 0, 0, TAU); F('#fbfbf5'); c.beginPath(); c.ellipse(0, -r * 0.12, r * 0.88, r * 0.42, 0, 0, TAU); F('#ff8a5a'); c.strokeStyle = '#fff'; c.lineWidth = r * 0.07; for (const x of [-0.4, 0, 0.4]) { c.beginPath(); c.moveTo(x * r - r * 0.15, -r * 0.35); c.lineTo(x * r + r * 0.12, r * 0.12); c.stroke(); } c.fillStyle = '#2b3a2b'; c.fillRect(-r * 0.12, -r * 0.55, r * 0.24, r * 1.1); }
+  else if (id === 'carne') { c.beginPath(); c.moveTo(r * 0.2, r * 0.2); c.lineTo(r * 0.75, r * 0.75); c.lineWidth = r * 0.22; c.strokeStyle = '#2b2238'; c.stroke(); c.lineWidth = r * 0.13; c.strokeStyle = '#f4ecd8'; c.stroke(); for (const [x, y] of [[0.72, 0.9], [0.9, 0.72]]) { c.beginPath(); c.arc(x * r, y * r, r * 0.13, 0, TAU); F('#f4ecd8'); } c.beginPath(); c.ellipse(-r * 0.15, -r * 0.15, r * 0.62, r * 0.5, -0.7, 0, TAU); F('#a8542a'); c.fillStyle = 'rgba(255,220,180,.35)'; c.beginPath(); c.ellipse(-r * 0.3, -r * 0.3, r * 0.2, r * 0.1, -0.7, 0, TAU); c.fill(); }
+  else if (id === 'pastel') { c.beginPath(); c.moveTo(-r * 0.85, r * 0.6); c.lineTo(r * 0.85, r * 0.6); c.lineTo(r * 0.85, -r * 0.1); c.lineTo(-r * 0.85, -r * 0.45); c.closePath(); F('#f6d7a8'); c.fillStyle = '#ff8fb3'; c.beginPath(); c.moveTo(-r * 0.85, r * 0.15); c.lineTo(r * 0.85, r * 0.3); c.lineTo(r * 0.85, r * 0.42); c.lineTo(-r * 0.85, r * 0.27); c.fill(); c.beginPath(); c.moveTo(-r * 0.85, -r * 0.45); c.lineTo(r * 0.85, -r * 0.1); c.lineTo(r * 0.85, -r * 0.3); c.lineTo(-r * 0.85, -r * 0.62); c.closePath(); F('#fff0f6'); c.beginPath(); c.arc(r * 0.2, -r * 0.6, r * 0.17, 0, TAU); F('#e8364f'); }
+  c.restore();
+}
+function drawToy(c, id, r, t = 0) { // centrado en 0,0, radio r
+  const F = (col, ol = '#2b2238') => { c.fillStyle = col; c.fill(); c.lineWidth = r * 0.09; c.strokeStyle = ol; c.stroke(); };
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (id === 'pelota') { c.beginPath(); c.arc(0, 0, r, 0, TAU); F('#fff'); c.save(); c.clip(); c.fillStyle = '#25212e'; const pent = (x, y, s, a0) => { c.beginPath(); for (let k = 0; k < 5; k++) { const a = a0 + k * TAU / 5; k ? c.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s) : c.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } c.closePath(); c.fill(); }; pent(0, 0, r * 0.32, -Math.PI / 2); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * TAU / 5 + Math.PI / 5; pent(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.3, a); } c.restore(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); }
+  else if (id === 'playa') { const cols = ['#ff6b6b', '#fff', '#4dabf7', '#fff', '#ffd43b', '#fff']; cols.forEach((col, k) => { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, k * TAU / 6, (k + 1) * TAU / 6); c.closePath(); c.fillStyle = col; c.fill(); }); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); c.beginPath(); c.arc(0, 0, r * 0.18, 0, TAU); F('#fff'); }
+  else if (id === 'estambre') { c.beginPath(); c.arc(0, 0, r, 0, TAU); F('#ff8fb3'); c.save(); c.clip(); c.strokeStyle = '#d8608a'; c.lineWidth = r * 0.08; for (let k = -3; k <= 3; k++) { c.beginPath(); c.ellipse(k * r * 0.22, 0, r * 0.35, r * 1.1, 0.5, 0, TAU); c.stroke(); } c.restore(); c.beginPath(); c.moveTo(r * 0.7, r * 0.7); c.quadraticCurveTo(r * 1.3, r * 0.6, r * 1.2, r * 1.0); c.lineWidth = r * 0.08; c.strokeStyle = '#d8608a'; c.stroke(); }
+  else if (id === 'peluche') { for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.45, -r * 0.55, r * 0.22, 0, TAU); F('#c8915a'); } c.beginPath(); c.ellipse(0, r * 0.35, r * 0.55, r * 0.55, 0, 0, TAU); F('#c8915a'); c.beginPath(); c.arc(0, -r * 0.2, r * 0.55, 0, TAU); F('#c8915a'); c.beginPath(); c.ellipse(0, -r * 0.05, r * 0.22, r * 0.16, 0, 0, TAU); F('#f2d6b0'); c.fillStyle = '#2b2238'; for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.2, -r * 0.32, r * 0.06, 0, TAU); c.fill(); } c.beginPath(); c.arc(0, -r * 0.1, r * 0.06, 0, TAU); c.fill(); c.beginPath(); c.ellipse(0, r * 0.4, r * 0.25, r * 0.22, 0, 0, TAU); c.fillStyle = '#f2d6b0'; c.fill(); }
+  else if (id === 'pato') { c.beginPath(); c.ellipse(r * 0.05, r * 0.3, r * 0.85, r * 0.55, 0, 0, TAU); F('#ffd43b'); c.beginPath(); c.arc(-r * 0.25, -r * 0.35, r * 0.45, 0, TAU); F('#ffd43b'); c.beginPath(); c.ellipse(-r * 0.75, -r * 0.25, r * 0.25, r * 0.12, 0.1, 0, TAU); F('#ff8a2a'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.38, -r * 0.45, r * 0.07, 0, TAU); c.fill(); c.beginPath(); c.ellipse(r * 0.25, r * 0.2, r * 0.35, r * 0.2, -0.3, 0, TAU); c.fillStyle = '#f2b81a'; c.fill(); }
+  else if (id === 'hueso') { for (const sd of [-1, 1]) for (const v of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.75, v * r * 0.22, r * 0.26, 0, TAU); F('#f4ecd8'); } c.beginPath(); rrect(c, -r * 0.75, -r * 0.2, r * 1.5, r * 0.4, r * 0.1); c.fillStyle = '#f4ecd8'; c.fill(); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.2); c.lineTo(r * 0.6, -r * 0.2); c.moveTo(-r * 0.6, r * 0.2); c.lineTo(r * 0.6, r * 0.2); c.lineWidth = r * 0.09; c.strokeStyle = '#2b2238'; c.stroke(); }
+  else if (id === 'frisbi') { c.beginPath(); c.ellipse(0, 0, r, r * 0.35, 0, 0, TAU); F('#ff6b6b'); c.beginPath(); c.ellipse(0, -r * 0.05, r * 0.6, r * 0.18, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = r * 0.08; c.stroke(); }
+  else if (id === 'cubo') { c.beginPath(); rrect(c, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6, r * 0.18); F('#4dabf7'); c.beginPath(); rrect(c, -r * 0.55, -r * 0.55, r * 1.1, r * 1.1, r * 0.12); c.fillStyle = '#e7f5ff'; c.fill(); c.fillStyle = '#e8364f'; c.font = `900 ${r * 0.95}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('A', 0, r * 0.05); }
+  else if (id === 'globo') { c.beginPath(); c.moveTo(0, r * 0.7); c.quadraticCurveTo(r * 0.2 + Math.sin(t * 3) * r * 0.15, r * 1.4, 0, r * 2.2); c.lineWidth = r * 0.06; c.strokeStyle = '#8a8fa0'; c.stroke(); c.beginPath(); c.ellipse(0, -r * 0.1, r * 0.7, r * 0.85, 0, 0, TAU); F('#ff4f8b'); c.beginPath(); c.moveTo(-r * 0.1, r * 0.72); c.lineTo(r * 0.1, r * 0.72); c.lineTo(0, r * 0.85); c.closePath(); F('#ff4f8b'); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-r * 0.28, -r * 0.4, r * 0.12, r * 0.22, -0.4, 0, TAU); c.fill(); }
+  else if (id === 'raton') { c.beginPath(); c.moveTo(r * 0.7, r * 0.3); c.quadraticCurveTo(r * 1.3, r * 0.2, r * 1.1, -r * 0.3); c.lineWidth = r * 0.08; c.strokeStyle = '#ff8fb3'; c.stroke(); c.beginPath(); c.ellipse(r * 0.1, r * 0.25, r * 0.7, r * 0.45, 0, Math.PI, TAU); c.closePath(); F('#a8a8b8'); c.beginPath(); c.arc(-r * 0.15, -r * 0.2, r * 0.2, 0, TAU); F('#ffb6c8'); c.fillStyle = '#2b2238'; c.beginPath(); c.arc(-r * 0.4, 0, r * 0.06, 0, TAU); c.fill(); c.beginPath(); c.arc(-r * 0.62, r * 0.18, r * 0.07, 0, TAU); c.fillStyle = '#ff8fb3'; c.fill(); }
+  else if (id === 'aro') { c.beginPath(); c.arc(0, 0, r, 0, TAU); c.arc(0, 0, r * 0.72, 0, TAU, true); F('#69db7c'); c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.arc(0, 0, r * 0.72, 0, TAU, true); c.clip('evenodd'); c.fillStyle = '#ff6b6b'; for (let k = 0; k < 8; k += 2) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * 1.1, k * TAU / 8, (k + 1) * TAU / 8); c.closePath(); c.fill(); } c.restore(); }
+  c.restore();
+}
+const PET_IMG = {};
+function petImg(kind, id) { const key = kind + ':' + id; if (PET_IMG[key]) return PET_IMG[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'); c.translate(60, kind === 'toy' && id === 'globo' ? 44 : 60); (kind === 'food' ? drawFood : drawToy)(c, id, kind === 'toy' && id === 'globo' ? 30 : 44); return (PET_IMG[key] = cv.toDataURL('image/png')); }
+// Tienda: pestaña «Mascotas» (la comida siempre está; los juguetes rotan cada hora como lo demás)
+function renderShopPets() {
+  const R = shopRot(), el = $('shopPets'), key = R.h + '|' + JSON.stringify(save.food || {}) + '|' + (save.toys || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const toys = (R.toy || []).map(id => TOY_BY[id]).filter(t => t && !ownsToy(t.id)), nt = TOYS.filter(t => ownsToy(t.id)).length;
+  el.innerHTML = `<div class="tsec"><div class="thead">Comida</div><div class="weargrid">${(R.food || []).map(id => FOOD_BY[id]).filter(Boolean).map(f => `<div class="arenac"><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b><span class="wslotn">${foodCount(f.id) ? `Tienes ${foodCount(f.id)}` : '&nbsp;'}</span><button class="btn" data-foodbuy="${f.id}" ${save.coins < f.cost ? 'disabled' : ''}><span class="ci"></span>${f.cost}</button></div>`).join('')}</div></div>` +
+    `<div class="tsec"><div class="thead">Juguetes · ${nt}/${TOYS.length}</div>${toys.length ? `<div class="weargrid">${toys.map(t => `<div class="arenac"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b><button class="btn" data-toybuy="${t.id}" ${save.coins < t.cost ? 'disabled' : ''}><span class="ci"></span>${t.cost}</button></div>`).join('')}</div>` : shopEmpty(nt === TOYS.length)}</div>`;
+  el.querySelectorAll('[data-foodbuy]').forEach(b => b.onclick = () => { const f = FOOD_BY[b.dataset.foodbuy]; if (!f || save.coins < f.cost) return; save.coins -= f.cost; SFX.coin(); save.food = { ...(save.food || {}), [f.id]: foodCount(f.id) + 1 }; persist(); renderHome(); renderShopPets(); fx.label = `+1 ${f.n}`; fx.labelT = 1.4; });
+  el.querySelectorAll('[data-toybuy]').forEach(b => b.onclick = async () => { const t = TOY_BY[b.dataset.toybuy]; if (!t || save.coins < t.cost || ownsToy(t.id)) return; if (!await ask(`¿Comprar «${t.n}» por ${t.cost} monedas? Lo sacas al rancho con «🎒 Inventario».`, { ok: 'Comprar' })) return; if (save.coins < t.cost || ownsToy(t.id)) return; save.coins -= t.cost; SFX.coin(); save.toys = [...(save.toys || []), t.id]; persist(); renderHome(); renderShopPets(); fx.label = `¡${t.n}!`; fx.labelT = 2; });
+}
+// «🎒 Inventario» (pedido del dueño): comida y juguetes en una fila que se desliza; la comida se arrastra hasta la boca del monstruo para dársela; un juguete se toca para dárselo (y otra vez para quitárselo)
+function invMenu(open) { const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('invOpen'); invDrop(); return; } P.classList.remove('fightOpen', 'dressOpen'); P.classList.add('invOpen'); invRender(); $('invRow').scrollLeft = 0; }
+function invRender() {
+  const rec = cur(), row = $('invRow'); if (!rec || rec.stage === 'egg' || !row) return;
+  const foods = FOODS.filter(f => foodCount(f.id) > 0), toys = TOYS.filter(t => ownsToy(t.id));
+  $('invHint').textContent = foods.length || toys.length ? (foods.length ? 'Arrastra la comida hasta su boca y los juguetes hacia arriba para sacarlos' : 'Arrastra un juguete hacia arriba para sacarlo al rancho (tócalo para guardarlo)') : '';
+  row.innerHTML = foods.map(f => `<div class="dcard food" data-f="${f.id}"><span class="cnt">×${foodCount(f.id)}</span><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b></div>`).join('') + (foods.length && toys.length ? '<i class="dsep"></i>' : '') +
+    toys.map(t => `<div class="dcard ${(save.ranchToys || []).some(q => q.id === t.id) ? 'on' : ''}" data-t="${t.id}"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
+    (foods.length || toys.length ? '' : `<div class="dempty">Todavía no tienes comida ni juguetes: se compran en la Tienda del pueblo (pestaña «Mascotas»).</div>`);
+}
+function giveToy(id, drop) { // drop: dónde soltaste el juguete en la pantalla (cae ahí; pedido del dueño) // el juguete va al rancho, junto a él, y se pone a perseguirlo y patearlo (pedido del dueño); queda en el rancho hasta que lo toques para guardarlo
+  const t = TOY_BY[id]; if (!t || !ownsToy(id)) return;
+  if (barnCtx) { $('invHint').textContent = 'Los juguetes son para el rancho: tráelo al rancho para jugar.'; return; }
+  const a = RANCH.actors && RANCH.actors[save.sel]; if (!a || a.kind !== 'mon') return;
+  save.ranchToys = save.ranchToys || []; let T = save.ranchToys.find(q => q.id === id);
+  if (id === 'frisbi') { // el frisbi aparece frente a ti, también si ya estaba afuera (antes quedaba donde estaba, a veces fuera de la vista)
+    if (T) { const car = TOY_CARRY.get(T); TOY_CARRY.delete(T); if (car && car.m) car.m.carrying = false; for (const q of RANCH.actors) if (q.fetch && q.fetch.toy === T) { q.fetch = null; q.idle = 0.6; if (q.m) q.m.carrying = false; } const r = Math.hypot(a.x, a.z) || 1; Object.assign(T, { x: a.x / r * 0.4, z: a.z / r * 0.4, h: 60, vh: 0, vx: 0, vz: 0, state: 'rest', owner: save.sel }); persist(); invMenu(false); toRanch(); return; } // el frisbi queda frente a ti, listo para lanzarlo (tócalo en el rancho); el monstruo elegido es el que lo va a buscar (pedido del dueño)
+    const f = a; T = { id, x: 0, z: 0, state: 'rest', owner: save.sel, h: 60 }; const r = Math.hypot(f.x, f.z) || 1; T.x = f.x / r * 0.4; T.z = f.z / r * 0.4; save.ranchToys.push(T);
+    persist(); SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } invMenu(false); toRanch(); return; }
+  if (!T) { const r = Math.hypot(a.x, a.z) || 1, ux = a.x / r, uz = a.z / r; T = { id, x: a.x - uz * 0.2 + ux * 0.04, z: a.z + ux * 0.2 + uz * 0.04 }; save.ranchToys.push(T); }
+  if (drop && show && homeView && RANCH.camK) { const lp = toLocal({ clientX: drop.x, clientY: drop.y }), lat = (lp.x - show.gx) * RANCH.camK, rx = Math.cos(RANCH.th), rz = -Math.sin(RANCH.th); // cae justo donde lo soltaste (a la altura del monstruo)
+    T.x = a.x + rx * lat; T.z = a.z + rz * lat; T.h = clamp(-lp.y, 0, 600); T.vh = 0; T.vx = T.vz = 0; }
+  toyClamp(T);
+  for (const q of RANCH.actors) { if (q.chase && q.chase.toy === T) q.chase = null; if (q.hold && q.hold.toy === T) { q.hold = null; TOY_CARRY.delete(T); if (q.m) q.m.carrying = false; } }
+  a.rest = null; a.m.sitting = false; a.chase = { toy: T, t: 0, wait: 1.1, dur: 10 + Math.random() * 6 }; T.nextT = 25 + Math.random() * 20;
+  persist(); SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } invMenu(false); toRanch();
+}
+const TOY_HIT = new WeakMap(), TOY_R = 23; // (dónde se tocó cada juguete del rancho, en pantalla)
+const toyMin = T => T.id === 'frisbi' ? 0.3 : RANCH_RMIN + 0.03; // (el frisbi puede quedar más cerca tuyo, delante de los monstruos)
+function toyClamp(T) { const r = Math.hypot(T.x, T.z) || 1e-3, rr = clamp(r, toyMin(T), RANCH_RMAX); T.x *= rr / r; T.z *= rr / r; }
+function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en la cerca, en el centro y en los árboles) y de repente alguno va a jugar con ellos
+  const L = save.ranchToys; if (!L || !L.length) return; const A = RANCH.actors || [];
+  for (const T of L) { const P = TOY_BY[T.id]; if (!P) continue;
+    const car = TOY_CARRY.get(T); if (car) { T.x = car.x; T.z = car.z; T.h = 0; T.vx = T.vz = T.vh = 0; continue; } // lo lleva un monstruo en la boca
+    if (T.state === 'fly') { T.x += T.vx * dt; T.z += T.vz * dt; frisbeeFly(T, dt); const r = Math.hypot(T.x, T.z) || 1e-3; if (r > RANCH_RMAX) { T.vx *= -0.15; T.vz *= -0.15; T.vh = Math.min(T.vh, -60); toyClamp(T); } continue; } // choca con la cerca y cae
+    T.vx = T.vx || 0; T.vz = T.vz || 0; if (T.h == null) T.h = P.float ? 110 : 0; T.vh = T.vh || 0; T.tt = (T.tt || 0) + dt;
+    if (P.float) { if (T.skyT > 0) T.skyT -= dt; const goal = (T.skyT > 0 ? 520 : 110) + Math.sin(T.tt * 1.3) * 10; T.vh += (goal - T.h) * (T.skyT > 0 || T.h > 220 ? 1.2 : 3) * dt; T.vh *= Math.exp(-dt * 2); T.h += T.vh * dt; T.vx *= Math.exp(-dt * 0.6); T.vz *= Math.exp(-dt * 0.6); }
+    else { T.vh -= 900 * P.g * dt; T.h += T.vh * dt; if (T.h <= 0) { T.h = 0; T.vh = T.vh < -80 ? -T.vh * P.b : 0; const f = Math.exp(-dt * (P.roll ? 0.9 : 3.2)); T.vx *= f; T.vz *= f; } }
+    T.x += T.vx * dt; T.z += T.vz * dt;
+    if (T.state === 'held') { if (FRIS && FRIS.T === T) continue; T.state = 'rest'; } // lo tienes en el dedo
+    const r = Math.hypot(T.x, T.z) || 1e-3, rmin = toyMin(T);
+    if (r > RANCH_RMAX || r < rmin) { const nx = T.x / r, nz = T.z / r, vn = T.vx * nx + T.vz * nz; if ((r > RANCH_RMAX && vn > 0) || (r < rmin && vn < 0)) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } toyClamp(T); }
+    for (const tr of RANCH.trees || []) { const dx = T.x - tr.x, dz = T.z - tr.z, d = Math.hypot(dx, dz); if (d < tr.cr && d > 1e-4 && T.h < 80) { const nx = dx / d, nz = dz / d, vn = T.vx * nx + T.vz * nz; T.x = tr.x + nx * tr.cr; T.z = tr.z + nz * tr.cr; if (vn < 0) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } } }
+    const spd = Math.hypot(T.vx, T.vz); T.rot = (T.rot || 0) + (P.roll ? 28 : 7) * spd * dt * (T.vx >= 0 ? 1 : -1);
+    if (T.id !== 'frisbi' && !TOY_CARRY.has(T) && !A.some(a => (a.chase && a.chase.toy === T) || (a.hold && a.hold.toy === T)) && (T.nextT = (T.nextT ?? 8 + Math.random() * 20) - dt) < 0) { // de repente uno va a jugar con él
+      const free = A.filter(a => a.kind === 'mon' && a.m && a !== focus && !a.m.sleep && !a.play && !a.come && !a.fly && !a.rest && !a.greet && !a.fam && !a.nap && !a.chase && !a.hold && !a.fetch && Math.hypot(a.x - T.x, a.z - T.z) < 2.4);
+      if (free.length) { const a = wpick(free, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))); a.walk = false; a.rest = null; a.m.sitting = false; if (!TOY_BY[T.id].float && Math.random() < 0.45) a.hold = { toy: T, phase: 'go', t: 0, dur: 8 + Math.random() * 14 }; else a.chase = { toy: T, t: 0, wait: 0, dur: 7 + Math.random() * 8 }; } // (a veces lo toma y se lo lleva un rato)
+      T.nextT = 15 + Math.random() * 30;
+    }
+  }
+}
+function ranchToyTap(x, y) { let best = null; for (const T of save.ranchToys || []) { const h = TOY_HIT.get(T); if (h && Math.hypot(x - h.x, y - h.y) < h.r && (!best || h.depth > TOY_HIT.get(best).depth)) best = T; } return best; }
+function putAwayToy(T) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); TOY_CARRY.delete(T); for (const a of RANCH.actors || []) { if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } if (a.fetch && a.fetch.toy === T) { a.fetch = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } if (a.hold && a.hold.toy === T) { a.hold = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } } persist(); SFX.back(); }
+// Frisbi (pedido del dueño): tócalo y lo lanzas lejos hacia donde miras; un monstruo corre a buscarlo, lo atrapa (saltando si va en el aire) y te lo trae de vuelta
+const TOY_CARRY = new WeakMap(), FINGER_HANDS = ['fist', 'claw', 'paw', 'finger', 'bean', 'gauntlet', 'glove', 'mitten']; // frisbi → el monstruo que lo lleva en la boca
+const lookDir = () => ({ x: -Math.sin(RANCH.th), z: -Math.cos(RANCH.th) }); // hacia dónde mira la cámara
+function frisbeeFetcher(T) { const A = RANCH.actors || [], ok = a => a && a.kind === 'mon' && a.m && !a.m.held && !a.fly && !a.fetch, own = A[T.owner];
+  if (ok(own) && !own.m.sleep) return own; const L = A.filter(a => ok(a) && !a.m.sleep); return L.length ? wpick(L, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))) : null; }
+function frisbeeChase(T) { // los que quieran jugar lo persiguen (el primero que lo atrapa te lo trae; pedido del dueño)
+  const A = (RANCH.actors || []).filter(a => a.kind === 'mon' && a.m && !a.m.sleep && !a.m.held && !a.fly && !a.come && !a.greet && !a.fam && !a.hold && (!a.fetch || a.fetch.phase === 'return')), own = (RANCH.actors || [])[T.owner];
+  let L = A.filter(a => a === own || (a.fan && RANCH.t - a.fan < 40) || (a.fetch && a.fetch.phase === 'return') || Math.random() < 0.6); // los que volvieron a esperar, juegan de nuevo if (!L.length && A.length) L = [frisbeeFetcher(T) || A[0]];
+  L.sort((p, q) => (q === own) - (p === own) || Math.random() - 0.5); L = L.slice(0, 2); // como mucho 2 van por el frisbi (pedido del dueño; el dueño del frisbi primero)
+  for (const a of L) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0.4 + Math.random() * 0.5 }; a.walk = false; a.rest = null; a.m.sitting = false; a.play = null; a.chase = null; a.m.setEmo('happy', 1, 2); } } // (se levantan si estaban sentados: pedido del dueño)
+function frisbeeTap(T) {
+  if (T.state === 'fly' || TOY_CARRY.has(T) || (RANCH.actors || []).some(a => a.fetch && a.fetch.toy === T)) return; // ya va volando o lo van a buscar
+  const near = Math.hypot(T.x, T.z) < RANCH_RMIN + 0.45, a = frisbeeFetcher(T);
+  if (near) return; // (cerca se toma y se lanza con el dedo: frisGrab/frisRelease)
+  if (a) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0 }; a.walk = false; a.rest = null; a.m.sitting = false; a.play = null; a.chase = null; if (a.m) a.m.setEmo('happy', 1, 2); } // lejos: un monstruo va a buscarlo y te lo trae
+}
+let FRIS = null; // el frisbi en tu dedo: { T, pid, x, y, pts }
+function frisGrab(e) { // tomar el frisbi con el dedo (si te lo traen, el monstruo lo suelta)
+  for (const T of save.ranchToys || []) { if (T.id !== 'frisbi') continue; const H = TOY_HIT.get(T); if (!H || Math.hypot(e.clientX - H.x, e.clientY - H.y) > H.r) continue;
+    const car = TOY_CARRY.get(T); if (T.state === 'fly') return false; // (se puede tomar donde esté en el rancho: pedido del dueño)
+    for (const q of RANCH.actors || []) if (q.fetch && q.fetch.toy === T && q !== car && q.fetch.phase !== 'return') { q.fetch.phase = 'return'; q.fetch.side = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.35); } // los que iban a buscarlo vuelven junto a ti
+    if (car) { TOY_CARRY.delete(T); car.m.carrying = false; car.fetch = null; car.idle = 1.2; car.awayT = -0.6; car.m.setEmo('happy', 2.2, 2); car.m.vz = 140; ranchHeart(car); ranchHeart(car); moodAdd(car.rec, 3); persist(); }
+    T.state = 'held'; FRIS = { T, pid: e.pointerId, x: e.clientX, y: e.clientY, pts: [[e.clientX, e.clientY, performance.now()]] }; SFX.tap(); return true; }
+  return false; }
+function frisMove(e) { const F = FRIS; F.x = e.clientX; F.y = e.clientY; const now = performance.now(); F.pts.push([F.x, F.y, now]); while (F.pts.length > 2 && now - F.pts[0][2] > 140) F.pts.shift(); }
+function frisRelease() { // lanzarlo con el dedo: hacia arriba y rápido = lo lanzas (la dirección y la fuerza salen del gesto); si no, lo dejas frente a ti
+  const F = FRIS; FRIS = null; const T = F.T, [x0, y0, t0] = F.pts[0], dt = Math.max(16, performance.now() - t0), vx = (F.x - x0) / dt, vy = (F.y - y0) / dt, L = lookDir(), R = { x: Math.cos(RANCH.th), z: -Math.sin(RANCH.th) };
+  T.x = L.x * 0.4; T.z = L.z * 0.4;
+  if (vy < -0.35) { const ang = clamp(Math.atan2(vx, -vy), -0.75, 0.75), sp = clamp(Math.hypot(vx, vy) * 1.05, 1.0, 2.3), dx = L.x * Math.cos(ang) + R.x * Math.sin(ang), dz = L.z * Math.cos(ang) + R.z * Math.sin(ang);
+    T.vx = dx * sp; T.vz = dz * sp; T.h = 70; T.vh = 90; T.state = 'fly'; SFX.boing(); frisbeeChase(T); }
+  else { const v = RANCH.view, off = v ? (F.x - (v.cx ?? W / 2)) / W : 0; T.x += R.x * off * 0.5; T.z += R.z * off * 0.5; T.state = 'rest'; T.h = 50; T.vh = 0; T.vx = T.vz = 0; toyClamp(T); }
+  persist(); }
+function drawHeldFrisbee(c) { const F = FRIS; if (!F) return; const C = ranchCam(AREA.ranch || { left: 0, top: 0, width: W, height: H, bottom: H }), k = C.kb / 0.42; c.save(); c.translate(F.x, F.y); c.scale(k, k); drawToy(c, 'frisbi', TOY_R, 0); c.restore(); }
+function frisbeeFly(T, dt) { // vuela planeando: baja de a poco y frena lento; al tocar el suelo se desliza un poco
+  const sp = Math.hypot(T.vx, T.vz); T.vh = Math.max(T.vh - 160 * dt, sp > 0.6 ? -25 : -140); T.h += T.vh * dt; const f = Math.exp(-dt * 0.9); T.vx *= f; T.vz *= f;
+  if (T.h <= 0) { T.h = 0; T.vh = 0; T.state = 'rest'; T.vx *= 0.35; T.vz *= 0.35; } T.rot = (T.rot || 0) + dt * 14; }
+function mouthScreen() { if (!show || !homeView) return null; const m = show.mouthPos(); return { x: homeView.cx + m.x * homeView.k, y: homeView.gy + m.y * homeView.k, r: Math.max(34, show.g.head.w * show.s * homeView.k * 0.45) }; }
+function feed(id) {
+  const rec = cur(), f = FOOD_BY[id]; if (!rec || !f || foodCount(id) <= 0 || !show) return;
+  save.food = { ...save.food, [id]: foodCount(id) - 1 }; if (save.food[id] <= 0) delete save.food[id];
+  moodAdd(rec, f.mood); if (f.heart && rec.lives < MAX_LIVES) rec.lives++; persist(); moralRefresh(rec); invRender(); renderShopPets();
+  const m = show, mp = m.mouthPos(); m.eatT = 1.4; m.eatChew = true; m.setEmo('happy', 2.4, 3); m.vz = 120; if (m.sleep) m.sleep = false;
+  burst(mp.x, mp.y, 10, '#ffe3a8', 140, [2, 3.5]); setTimeout(() => { if (show === m) { burst(mp.x, mp.y - 20, 6, '#ff6b9a', 120, [2, 4]); SFX.heart(); } }, 700);
+  SFX.tap(); if (f.heart) { fx.label = '+1 ❤️'; fx.labelT = 1.4; } // (sin mensaje de moral: pedido del dueño)
+}
+let INV = null; // arrastre de comida: { id, c, x0, y0, pid, drag, gh }
+function invDrop() { if (INV) { if (INV.gh) INV.gh.remove(); if (INV.c) INV.c.classList.remove('lift'); } INV = null; if (show && show.eatT > 0 && !show.eatChew) show.eatT = 0; }
 function renderShopArenas() {
   const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
-  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${shopTimerHtml()}<p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
+  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
     `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b><button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button></div>`; }).join('')}</div>` : shopEmpty(n === ARENAS.length)}</div>`;
   el.querySelectorAll('[data-arenabuy]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.arenabuy, A = ARENAS[i];
@@ -6130,8 +6438,8 @@ function renderShopUlts(hide) {
   const el = $('shopUlts'); el.hidden = hide; if (hide) return;
   if (!ultShopOpen()) { el.innerHTML = `<div class="tsec"><p class="tdesc ultlock">🔒 Las ultimates se desbloquean cuando tengas un monstruo adolescente.</p></div>`; return; }
   const list = shopRot().ult.filter(k => ULTS[k] && !ownsUlt(k)); // tanda de esta hora; lo que ya tienes no sale (pedido del dueño)
-  el.innerHTML = `<div class="tsec">${shopTimerHtml()}${list.length ? `<div class="ultlist">${list.map(k =>
-    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
+  el.innerHTML = `<div class="tsec">${list.length ? `<div class="ultlist">${list.map(k =>
+    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
   el.querySelectorAll('[data-ultbuy]').forEach(b => b.onclick = async () => {
     const k = b.dataset.ultbuy;
     if (save.coins < ULT_COST || !await ask(`¿Desbloquear ${ULTS[k].name} por ${ULT_COST} monedas? Quedará disponible para todos tus monstruos.`, { ok: 'Desbloquear' })) return;
@@ -6159,26 +6467,28 @@ $('btnFree').onclick = async () => {
 if (!BOSS_OPEN) document.querySelector('[data-mode="boss"]').textContent = '🔒 Jefe · pronto';
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => b.dataset.mode === 'ffa' ? openTeamPick() : goBattle(b.dataset.mode, [cur()]));
 // "Luchar" abre los modos de pelea (y la pelea local); ✕ los cierra. Se cierran solos al cambiar de monstruo o volver al rancho.
-const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); };
+const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); invMenu(false); };
 // «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; tocar una prenda se la pone y tocarla de nuevo se la quita (también en el granero).
 function dressMenu(open) {
   const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('dressOpen'); dressDrop(); return; }
-  P.classList.remove('fightOpen'); P.classList.add('dressOpen'); dressRender();
+  P.classList.remove('fightOpen', 'invOpen'); P.classList.add('dressOpen'); dressRender();
 }
 function dressRender() {
   const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
   const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
   $('dressHint').textContent = own.length ? 'Toca un gorro para ponérselo; tócalo de nuevo para quitárselo' : '';
-  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id, rec)}"><b>${w.n}</b></div>`).join('')
+  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b></div>`).join('')
     : `<div class="dempty">Todavía no tienes gorros: se compran en la Tienda del pueblo (pestaña «Gorros»).</div>`;
 }
 function dressPut(id, on) { // on = true: ponérsela; false: quitársela
   const rec = cur(), w = WEAR_BY[id]; if (!rec || !w || !ownsWear(id)) return;
   rec.outfit = { ...(rec.outfit || {}) }; if (on) rec.outfit[w.slot] = id; else if (rec.outfit[w.slot] === id) delete rec.outfit[w.slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit;
   persist(); dressRender(); if (homePage === 2) renderTrain();
-  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
+  let up = 0; if (on && Date.now() - (rec.hatMoodT || 0) > HAT_MOOD_MS) { rec.hatMoodT = Date.now(); moodAdd(rec, HAT_MOOD); up = HAT_MOOD; persist(); moralRefresh(rec); } // ponerle un gorro le sube la moral (pedido del dueño; como mucho una vez cada 20 min)
+  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; /* (sin mensaje de moral: pedido del dueño) */ SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
 }
 function dressDrop() { }
+const HAT_MOOD = 5, HAT_MOOD_MS = 20 * 60000, PLAY_MOOD = 4;
 $('btnDress').onclick = () => dressMenu(true);
 $('dressOk').onclick = () => dressMenu(false);
 $('dressRow').addEventListener('click', e => { // tocar una prenda se la pone; tocarla de nuevo se la quita (pedido del dueño; antes se arrastraba)
@@ -6186,6 +6496,21 @@ $('dressRow').addEventListener('click', e => { // tocar una prenda se la pone; t
   dressPut(w.id, (rec.outfit || {})[w.slot] !== w.id);
 });
 $('btnFight').onclick = () => fightMenu(true);
+$('btnInv').onclick = () => invMenu(true); $('invOk').onclick = () => invMenu(false);
+$('invRow').addEventListener('pointerdown', e => { const c = e.target.closest('.dcard[data-f], .dcard[data-t]'); if (!c) return; invDrop(); INV = { id: c.dataset.f || c.dataset.t, toy: !!c.dataset.t, c, x0: e.clientX, y0: e.clientY, pid: e.pointerId, drag: false, sl0: $('invRow').scrollLeft }; }); // comida y juguetes se arrastran con el dedo (pedido del dueño)
+const invOut = y => y < $('invBar').getBoundingClientRect().top - 12; // soltado arriba, sobre el rancho
+const invNear = (x, y, k) => { const M = mouthScreen(); return !!M && Math.hypot(x - M.x, y - M.y) < M.r * k; };
+addEventListener('pointermove', e => { // la comida se arrastra hacia arriba, hasta la boca (abre la boca cuando se acerca)
+  const D = INV; if (!D || e.pointerId !== D.pid) return; const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if (!D.drag) { if (dy < -10 && -dy > Math.abs(dx) * 0.5) { D.drag = true; D.c.classList.add('lift'); const g = D.gh = new Image(); g.className = 'dghost'; g.src = petImg(D.toy ? 'toy' : 'food', D.id); document.body.appendChild(g); SFX.tap(); } else if (D.scroll || Math.abs(dx) > 10) { D.scroll = true; $('invRow').scrollLeft = D.sl0 - dx; return; } else return; } // (las tarjetas no dejan que el navegador desplace la fila: la desplazamos nosotros, así arrastrar en diagonal no se corta)
+  const y = e.clientY - 30; D.gh.style.left = e.clientX + 'px'; D.gh.style.top = y + 'px'; if (D.toy) D.gh.classList.toggle('hot', invOut(y)); else { D.gh.classList.toggle('hot', invNear(e.clientX, y, 1)); if (show && !show.eatChew) show.eatT = invNear(e.clientX, y, 2.4) ? 0.3 : 0; } e.preventDefault();
+}, { passive: false });
+addEventListener('pointerup', e => { const D = INV; if (!D || e.pointerId !== D.pid) return;
+  if (D.drag) { if (D.toy) { const ok = invOut(e.clientY - 30); invDrop(); if (ok) giveToy(D.id, { x: e.clientX, y: e.clientY - 30 }); } else { const ok = invNear(e.clientX, e.clientY - 30, 1); invDrop(); if (ok) feed(D.id); } }
+  else if (D.scroll) invDrop();
+  else { invDrop(); const out = D.toy && (save.ranchToys || []).find(q => q.id === D.id); if (out) { putAwayToy(out); invRender(); return; } // tocar un juguete que está afuera lo guarda
+    D.c.classList.remove('nudge'); void D.c.offsetWidth; D.c.classList.add('nudge'); $('invHint').textContent = D.toy ? '¡Arrástralo hacia arriba para sacarlo al rancho!' : '¡Arrástrala hacia arriba, hasta su boca!'; } });
+addEventListener('pointercancel', e => { if (INV && e.pointerId === INV.pid) invDrop(); });
 
 // ---------- Ajustes: exportar / importar partida ----------
 // Copia local: cada 2 min (y al salir de la app) se guarda una copia de la partida (COPY_KEY); exportar la refresca y la da como código.
@@ -6200,6 +6525,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
+  { v: '1.93', d: '2026-11-29', items: ['La Tienda muestra ahora 9 ultimates y 9 arenas por hora, sin descripciones ni reloj (los Genes siguen igual).', 'Nueva pestaña «Mascotas» en la Tienda con comida, juguetes y gorros (3 de cada uno, cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral).', 'Los juguetes se sacan al rancho arrastrándolos con el dedo y caen donde los sueltas: tu monstruo los persigue y los patea, y de vez en cuando los demás también juegan con ellos. A veces uno toma un juguete y se pasea con él un rato. El globo y la pelota de playa a veces los lanzan bien alto al cielo. Toca un juguete en el rancho para guardarlo.', 'El frisbi se lanza con el dedo: vuela lejos, hasta dos monstruos corren a buscarlo y el primero te lo trae (con las manos si tiene dedos o con la boca) y espera frente a ti a que se lo tomes. Puedes tomarlo donde esté en el rancho.', 'Ponerle un gorro y jugar con sus juguetes le suben la moral.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Los gorros se ven en las peleas (también Online) y si tu monstruo queda K.O. se le cae el gorro.', 'Las peleas van más fluidas en el celular.'] },
   { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
@@ -6845,6 +7171,7 @@ cv.addEventListener('pointerdown', e => {
     if (BARN.focus == null) { const L = barnToLocal(e.clientX, e.clientY); BARN.drag.petIt = BARN.ms.find(it => it && it.m && it.hit && !it.arrive && !barnLeaving(it) && e.clientX > it.hit.x0 && e.clientX < it.hit.x1 && e.clientY > it.hit.y0 && e.clientY < it.hit.y1 - (it.hit.y1 - it.hit.y0) * 0.12) || null; } /* sin elegirlo: frotar despacio encima lo acaricia, como en el rancho (pedido del dueño) */
     if (BARN.focus != null) { const it = BARN.ms[BARN.focus], h = it && it.hit, w = barnToLocal(e.clientX, e.clientY); BARN.drag.onMon = !!(h && w.x > h.x0 && w.x < h.x1 && w.y > h.y0 && w.y < h.y1);
       if (BARN.drag.onMon && it.m) { const G = BARN.drag, l = barnMonLocal(it, e.clientX, e.clientY); G.last = l; G.hist = [[l.x, l.y, performance.now()]]; G.timer = setTimeout(() => { if (BARN.drag === G && !G.mode) barnGrab(it, G); }, GRAB_HOLD_MS); } } /* mantener presionado = tomarlo */ BARN.vx = 0; BARN.goto = null; try { cv.setPointerCapture(e.pointerId); } catch (err) { } return; } // granero: deslizar a los lados
+  if (scene === 'home' && homePage === 1 && ranchMode && !zoom && RANCH.view && !document.querySelector('.modal.on') && frisGrab(e)) { try { cv.setPointerCapture(e.pointerId); } catch (err) { } return; } // tomar el frisbi con el dedo
   if (scene === 'home' && homePage === 1 && ranchMode && !zoom && RANCH.view) { // rancho: arrastrar a los lados lo gira, tocar elige
     const act = ranchHit(e.clientX, e.clientY), G = RANCH.drag = { x0: e.clientX, y0: e.clientY, th0: RANCH.th, lx: e.clientX, ly: e.clientY, lt: performance.now(), t0: performance.now(), v: 0, mode: null, id: e.pointerId, act };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { }
@@ -6861,6 +7188,7 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (err) { }
 });
 cv.addEventListener('pointermove', e => {
+  if (FRIS && e.pointerId === FRIS.pid) { frisMove(e); return; }
   if (scene === 'town') { const G = TOWN.drag; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0; if (!G.mode && Math.hypot(dx, dy) > 10) G.mode = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
     if (G.mode === 'h') { const now = performance.now(), dt = Math.max(0.008, (now - G.lt) / 1000), RX = TOWN.view ? TOWN.view.RX : W; TOWN.th = G.th0 + dx / RX * RANCH_SWIPE_K; G.v = (e.clientX - G.lx) / RX * RANCH_SWIPE_K / dt * 0.6 + G.v * 0.4; G.lx = e.clientX; G.lt = now; } return; }
   if (scene === 'barn') { const G = BARN.drag; if (!G || e.pointerId !== G.id) return; const now = performance.now(), dx = e.clientX - G.lx, tx = e.clientX - G.x0, ty = e.clientY - G.y0;
@@ -6907,6 +7235,7 @@ cv.addEventListener('pointermove', e => {
   touch.last = p;
 });
 cv.addEventListener('pointerup', e => {
+  if (FRIS && e.pointerId === FRIS.pid) { frisMove(e); frisRelease(); return; }
   if (scene === 'town') { const G = TOWN.drag; TOWN.drag = null; if (!G || e.pointerId !== G.id) return; if (!G.mode) townTap(G.x0, G.y0); else if (G.mode === 'h') TOWN.vth = performance.now() - G.lt < 120 ? clamp(G.v * 0.6, -3, 3) : 0; return; } // (al rancho se vuelve sólo tocando la salida «RANCHO», pedido del dueño)
   if (scene === 'barn') { const G = BARN.drag; BARN.drag = null; if (!G || e.pointerId !== G.id) return; clearTimeout(G.timer);
     if (G.zoom) { // de cerca
@@ -6933,7 +7262,7 @@ cv.addEventListener('pointerup', e => {
   else if (!touch.pet && show) show.poke(touch.last.x, touch.last.y);
   touch = null;
 });
-cv.addEventListener('pointercancel', () => { RANCH.drag = null; TOWN.drag = null; if (touch) { clearTimeout(touch.timer); if (touch.grab) release(touch); } touch = null; });
+cv.addEventListener('pointercancel', () => { if (FRIS) frisRelease(); RANCH.drag = null; TOWN.drag = null; if (touch) { clearTimeout(touch.timer); if (touch.grab) release(touch); } touch = null; });
 const GRAB_HOLD_MS = 280;
 const grabbed = t => show; // lo que tiene el dedo: el monstruo
 function grab(t) {
@@ -6970,6 +7299,13 @@ function pet(a, b) {
 }
 
 // ---------- Rivales: misma etapa que tu monstruo, nivel parecido, puntos y personalidad al azar ----------
+function drawFallenHat(ctx, H) { // el gorro que se le cayó al quedar K.O.: salta, gira, rebota y queda en el piso
+  const now = performance.now(), dt = Math.min(0.05, (now - H.t) / 1000) * BATTLE_SPEED; H.t = now;
+  if (!H.done) { H.vh -= 1500 * dt; H.h += H.vh * dt; H.x += H.vx * dt; H.rot += H.vr * dt; H.x = clamp(H.x, 10, ARENA_W - 10);
+    if (H.h <= H.rest) { H.h = H.rest; if (H.vh < -140) { H.vh = -H.vh * 0.35; H.vx *= 0.5; H.vr *= 0.5; } else { H.vh = 0; H.vx = 0; H.vr = 0; H.done = true; H.rot = clamp(((H.rot % TAU) + TAU + Math.PI) % TAU - Math.PI, -0.45, 0.45); } } }
+  const gy = TOP + H.wy * DEPTH, m = H.m; ctx.save(); ctx.fillStyle = 'rgba(30,15,40,.2)'; ctx.beginPath(); ctx.ellipse(H.x, gy, H.hw * 0.7, H.hw * 0.2, 0, 0, TAU); ctx.fill();
+  ctx.translate(H.x, gy - H.h); ctx.rotate(H.rot); m._hatDraw = true; try { m.drawWearHead(ctx, H.hw, H.hh, m.cols, H.lw, false); } finally { m._hatDraw = false; } ctx.restore();
+}
 function makeFoe(ref) {
   const r = newRec(ref.stage); // los rivales siempre son de la versión más nueva
   r.level = clamp(ref.level + Math.floor(Math.random() * 3) - 1, 1, MAX_LEVEL);
@@ -7533,7 +7869,7 @@ function loopFrame(now) {
       const t = clamp(zoom.t, 0, 1), e = t * t * t * (t * (t * 6 - 15) + 10), pz = zoom.dir > 0 ? e : 1 - e; // curva más suave en los extremos (antes cúbica: arrancaba y frenaba más brusco)
       const A0 = AREA.ranch, A1 = AREA.close; if (!barnCtx && A0 && A1 && A0.W === W && A1.W === W && A0.H === H && A1.H === H) { const L = k => A0[k] + (A1[k] - A0[k]) * pz; r = { left: L('left'), top: L('top'), width: L('width'), height: L('height'), right: L('right'), bottom: L('bottom') }; } // durante el zoom el área pasa de a poco de una a otra (antes la cámara daba un salto de ~12% al empezar a acercarse o alejarse; pedido del dueño)
       drawCloseUp(ctx, r, true, pz);
-    } else if (onHome && ranchMode) drawRanch(ctx, r);
+    } else if (onHome && ranchMode) { drawRanch(ctx, r); drawHeldFrisbee(ctx); }
     else if (hasClose) drawCloseUp(ctx, r, onHome, onHome && !firstEgg() ? 1 : null);
   } else if (scene === 'town') {
     if (!TOWN.drag) { TOWN.th += TOWN.vth * dt; TOWN.vth *= Math.exp(-dt * 3); } drawTown(ctx, townArea());
