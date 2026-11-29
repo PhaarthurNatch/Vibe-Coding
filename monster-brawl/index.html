@@ -137,9 +137,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .fshead{display:flex;align-items:center;justify-content:center;gap:14px}.fshead .tcombat{position:static;transform:none;text-shadow:none}
 .tpanel.shop{flex:0 0 100%;width:100%;height:100%;gap:14px}
 .shoptabs{position:relative;display:flex;margin:6px 4px 0;touch-action:none}
-.shoptabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;padding:8px 0 9px;cursor:pointer;pointer-events:auto;transition:color .25s}
+.shoptabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:14px;padding:8px 0 9px;cursor:pointer;pointer-events:auto;transition:color .25s}
 .shoptabs button.on{color:var(--text)}
-.shoptabs i{position:absolute;left:0;bottom:0;width:20%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.shoptabs i{position:absolute;left:0;bottom:0;width:25%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .shopview{flex:1 1 auto;min-height:0;overflow:hidden;margin-top:6px;border-radius:18px}
 .shoptrack{display:flex;height:100%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .arenagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arenac{display:flex;flex-direction:column;gap:4px;background:var(--panel2);border-radius:12px;padding:6px;text-align:center;color:var(--text);font-size:13px}.arenac img{width:100%;aspect-ratio:16/10;border-radius:8px;display:block}.arenac .btn{padding:6px;font-size:13px}.arenac .own{color:#5ee08a;font-weight:800;font-size:12px;padding:6px 0} /* Tienda: arenas (pedido del dueño) */
@@ -356,13 +356,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="pager"><div class="track" id="track" style="transform:translateY(-33.3333%)">
   <div class="page pgShop">
     <div class="nav"><div class="name"><b>Tienda</b><span id="aSub"></span></div></div>
-    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><button data-stab="4">Mascotas</button><i></i></div>
+    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Mascotas</button><i></i></div>
     <div class="shopview"><div class="shoptrack" id="shopTrack">
       <div class="panel tpanel shop" id="shopUlts"></div>
       <div class="panel tpanel shop" id="shopGenes"></div>
       <div class="panel tpanel shop" id="shopArenas"></div>
-      <div class="panel tpanel shop" id="shopClothes"></div>
-      <div class="panel tpanel shop" id="shopPets"></div>
+      <div class="panel tpanel shop" id="shopClothes"><div id="shopPets"></div><div id="shopHats"></div></div>
     </div></div>
     <button class="edgeLbl down" id="shopBack">Pueblo ▼</button>
   </div>
@@ -4441,6 +4440,7 @@ function loadSave() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY)
           const has = { feet: g.legs.pairs > 0 && g.plan !== 'spider' && g.plan !== 'crab', hand: g.arms.pairs > 0, wing: g.wings.pairs > 0, tip: g.tail.count > 0, antenna: !!(g.antennae && g.antennae.count), mouth: true, anat: true }, slots = wearSlotsFor(r); // (sólo si de verdad tenía esa parte)
           for (const [k, v] of Object.entries(g.accFrom)) { const id = k === 'anat' ? 'parche' : (WEAR_FROM_PART[k] || {})[v]; if (!id || !WEAR_BY[id] || !has[k]) continue; if (!s.wardrobe.includes(id)) s.wardrobe.push(id); const sl = WEAR_BY[id].slot; if (!slots.includes(sl)) continue; r.outfit = r.outfit || {}; if (!r.outfit[sl]) r.outfit[sl] = id; } }
         s.wear1 = true; }
+      for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.toy) delete r.toy; // (los juguetes ahora viven en el rancho: save.ranchToys)
       if (!s.wear2) { s.wardrobe = (s.wardrobe || []).filter(id => WEAR_BY[id]); for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.outfit) { for (const k in r.outfit) if (!WEAR_BY[r.outfit[k]] || k !== 'head') delete r.outfit[k]; if (!Object.keys(r.outfit).length) delete r.outfit; } s.wear2 = true; } // sólo quedan los gorros (pedido del dueño)
       s.sel = clamp(s.sel | 0, 0, Math.max(0, s.monsters.length - 1)); return s; } } catch (e) { }
   try { if (raw && raw.length > 40) localStorage.setItem(LOST_KEY, raw); } catch (e) { } // no se pudo leer: se guarda aparte para no perderla (se ofrece recuperarla)
@@ -4716,6 +4716,7 @@ function ranchStep(dt) {
     RANCH.th += (want - RANCH.th) * (slide && slide.travel ? 1 : Math.min(1, dt * 6)); RANCH.vth = 0;
   } else if (!RANCH.drag) { RANCH.th += RANCH.vth * dt; RANCH.vth *= Math.exp(-dt * 3); }
   const A = RANCH.actors, V = RANCH.view, c = Math.cos(RANCH.th), sn = Math.sin(RANCH.th);
+  ranchToysStep(dt, focus); // juguetes del rancho (pedido del dueño)
   if (!RANCH.napInit) { RANCH.napInit = true; if (dayInfo().night) for (const a of A) if (a.kind === 'mon' && a.m && !resting(a.rec) && Math.random() < 0.35) { a.nap = { t: 60 + Math.random() * 240 }; a.m.sleep = true; a.walk = false; } } // de noche, al entrar algunos ya están durmiendo
   for (const a of A) if (a.nap && ((a.nap.t -= dt) < 0 || a === focus)) { a.nap = null; if (a.m) a.m.sleep = resting(a.rec); a.idle = 0.5 + Math.random(); } // despierta al terminar la siesta o si lo eliges
   if (++RANCH.frame % 60 === 0) for (const a of A) { a.tp = tpOf(a.rec); if (a.m) { a.m.sleep = resting(a.rec) || !!a.nap; a.m.baseEmo = baseEmoFor(a.rec); a.m.battered = isBattered(a.rec); } }
@@ -4809,6 +4810,14 @@ function ranchStep(dt) {
           a.m.setEmo(P.lead ? (P.t < 2 ? 'scared' : 'happy') : (P.t < 1 ? 'angry' : 'happy'), 0.3, 1); // jugando: el que huye se asusta (de juego) y el que persigue pone cara de "te voy a pillar", luego ríen
           if (a.m.z === 0 && Math.random() < dt * 0.8) a.m.vz = 170;
           if (P.t > 6) { a.play = null; a.walk = false; a.idle = 1 + Math.random() * 2; a.m.setEmo('happy', 1.2, 2); }
+        }
+      } else if (a.chase) { // juega con un juguete del rancho: lo persigue y lo patea (pedido del dueño)
+        const C = a.chase, T = C.toy; C.t += dt;
+        if (!(save.ranchToys || []).includes(T) || C.t > C.dur + C.wait) { if (C.kicks) { moodAdd(a.rec, 1); } a.chase = null; a.walk = false; a.idle = 0.8 + Math.random(); }
+        else if (C.t >= C.wait) { const P = TOY_BY[T.id], dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.5;
+          a.m.setEmo('happy', 0.3, 1);
+          if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; } }
+          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6; T.vx = Math.cos(ang) * k; T.vz = Math.sin(ang) * k; T.vh = P.float ? 60 : 160 + Math.random() * 220; a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; }
         }
       } else if (a.fly) { // vuelo de un lado al otro del rancho, pasando por encima de uno (pedido del dueño)
         const F = a.fly; F.t += dt / F.dur; const e = Math.min(1, F.t), nx = F.x0 + (F.x1 - F.x0) * e, nz = F.z0 + (F.z1 - F.z0) * e;
@@ -5016,6 +5025,7 @@ function drawRanch(c, r, opt) {
     for (const f of RANCH.flies) { const fx = f.x + Math.sin(TN * 0.25 * f.sp + f.ph) * 0.12, fz = f.z + Math.cos(TN * 0.2 * f.sp + f.ph * 1.3) * 0.12, p = P(fx, fz); if (p.vis) items.push({ y: p.Y, fly: f, p }); }
   }
   for (const a of TW ? [] : RANCH.actors) { const p = P(a.x, a.z); a.sc = p.sc; a.hit = null; if (!p.vis) continue; if (a.kind === 'free' && !(opt && (a === opt.focus || a === opt.focus2))) continue; /* espacio libre: no se ve en el rancho (sólo de cerca) */ items.push({ y: p.Y + 0.1, a, p }); }
+  if (!TW) for (const T of save.ranchToys || []) { const p = P(T.x, T.z); TOY_HIT.delete(T); if (p.vis) items.push({ y: p.Y + 0.05, toy: T, p }); } // juguetes del rancho
   items.sort((u, v) => u.y - v.y);
   const u = kb; // tamaño: el mismo para monstruos y decorado
   for (const it of items) {
@@ -5023,6 +5033,10 @@ function drawRanch(c, r, opt) {
     if (it.fly) { const f = it.fly, bl = Math.max(0, Math.sin(TN * 1.7 * f.sp + f.ph)) ** 2, y = p.Y - (f.h + Math.sin(TN * 0.9 + f.ph) * 8) * k, al = DI.fly * (0.25 + 0.75 * bl) * near(p);
       if (al > 0.02) { const R = Math.max(5, 16 * k); (RANCH.flyGlow = RANCH.flyGlow || []).push([p.X, y, R, al]); const gl = c.createRadialGradient(p.X, y, 0, p.X, y, R); gl.addColorStop(0, `rgba(230,255,120,${0.55 * al})`); gl.addColorStop(1, 'rgba(230,255,120,0)'); c.fillStyle = gl; c.fillRect(p.X - R, y - R, 2 * R, 2 * R); c.fillStyle = `rgba(250,255,190,${al})`; c.beginPath(); c.arc(p.X, y, Math.max(1.4, 2.6 * k), 0, TAU); c.fill(); }
       continue; }
+    if (it.toy) { const T = it.toy, Pt = TOY_BY[T.id], k = u * p.sc, R = TOY_R, al = nearM(p) * cut(p); if (!Pt || al <= 0.01) continue;
+      c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(p.X, p.Y, R * k * (1 - Math.min(0.6, T.h / 260)), R * k * 0.28, 0, 0, TAU); c.fill();
+      const yy = p.Y - ((T.h || 0) + (Pt.float ? R * 2.4 : R)) * k; c.translate(p.X, yy); c.scale(k, k); c.rotate(Pt.float ? Math.sin(TN * 1.3) * 0.1 : T.rot || 0); drawToy(c, T.id, R, TN); c.restore();
+      TOY_HIT.set(T, { x: p.X, y: yy, r: Math.max(24, R * k * 1.8), depth: p.Y }); continue; }
     if (it.a) {
       const a = it.a; a.scr = { X: p.X, Y: p.Y, k }; c.save(); c.globalAlpha = nearM(p) * (opt && opt.alphaOf ? opt.alphaOf(a) : opt && a === opt.hide ? opt.hideA : 1) * (opt && opt.focus && a !== opt.focus && a !== opt.focus2 ? ghost : 1); if (c.globalAlpha <= 0.01) { c.restore(); continue; } c.translate(p.X, p.Y); c.scale(k, k);
       if (a.fadeIn != null) { a.fadeIn = Math.min(1, a.fadeIn + 1 / 60 / 0.9); const f = a.fadeIn < 0.5 ? 2 * a.fadeIn ** 2 : 1 - (-2 * a.fadeIn + 2) ** 2 / 2; if (a.m) a.m.alpha = f; if (f >= 0.99) { a.fadeIn = null; if (a.m) a.m.alpha = 1; } } /* aparece poco a poco */
@@ -5177,6 +5191,7 @@ function ranchHit(x, y) { // el habitante más adelante bajo el dedo
 }
 function ranchTap(x, y, act) {
   const a = act !== undefined ? act : ranchHit(x, y), B = RANCH.barnHit;
+  { const T = ranchToyTap(x, y); if (T && (!a || a.hit.depth < TOY_HIT.get(T).depth + 30)) { putAwayToy(T); return; } } // tocar un juguete del rancho lo guarda (pedido del dueño)
   if (B && x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && (!a || a.hit.depth < B.depth)) { enterBarn(); return; } // el granero (si no hay un monstruo delante)
   const Tn = RANCH.townHit; if (Tn && x > Tn.x0 && x < Tn.x1 && y > Tn.y0 && y < Tn.y1 && (!a || a.hit.depth < Tn.depth)) { enterTown(); return; } // el pueblo: por ahora vacío (pedido del dueño)
   if (a) { SFX.click(); ranchZoomTo(a); }
@@ -5430,8 +5445,8 @@ function nudgeEgg() { if (egg) { egg.vt += (Math.random() < 0.5 ? -1 : 1) * 4; e
 const visPage = n => n; // mismo orden siempre: Tienda / Rancho o monstruo de cerca / Estadísticas (de cerca, arriba se vuelve al rancho)
 let shopTab = 0; // Tienda: 0 = Ultimates, 1 = Genes, 2 = Arenas (se desliza a los lados, pedido del dueño)
 function setShopTab(n) {
-  if (Math.max(0, Math.min(4, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
-  shopTab = Math.max(0, Math.min(4, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
+  if (Math.max(0, Math.min(3, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
+  shopTab = Math.max(0, Math.min(3, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
   $('shopTabs').querySelector('i').style.transform = `translateX(${100 * shopTab}%)`;
   $('shopTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.stab === shopTab));
 }
@@ -6115,14 +6130,14 @@ function wearThumb(id, rec) { // el gorro puesto en un monstruo (rec = el selecc
   m.draw(x); return (WEAR_IMG[ck] = cv.toDataURL('image/png'));
 }
 // La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
-const SHOP_ROT_N = { ult: 6, arena: 6, wear: 6, toy: 6 }, SHOP_ROT_MS = 3600000;
+const SHOP_ROT_N = { ult: 12, arena: 12, wear: 12, toy: 12 }, SHOP_ROT_MS = 3600000;
 const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
 const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
 function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
   const h = shopHour(); let R = save.shopRot;
-  if (!R || R.h !== h || !R.wear || R.n !== 6 || !R.toy) { // (n: tandas de 6 de cada cosa, pedido del dueño)
+  if (!R || R.h !== h || !R.wear || R.n !== 12 || !R.toy) { // (n: tandas de 12 de cada cosa, pedido del dueño; antes 6) // (n: tandas de 6 de cada cosa, pedido del dueño)
     const pick = (pool, n) => { const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-    R = save.shopRot = { h, n: 6, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) , toy: pick(TOYS.filter(t => !ownsToy(t.id)).map(t => t.id), SHOP_ROT_N.toy) };
+    R = save.shopRot = { h, n: 12, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) , toy: pick(TOYS.filter(t => !ownsToy(t.id)).map(t => t.id), SHOP_ROT_N.toy) };
     persist();
   }
   return R;
@@ -6132,10 +6147,10 @@ const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class=
 const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta tanda. ¡Vuelve pronto!'}</p>`;
 function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
   for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
-  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes', 'shopPets']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
+  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopHats', 'shopPets']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
 }
 function renderShopClothes() {
-  const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const R = shopRot(), el = $('shopHats'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
   const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
   el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>` +
     (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
@@ -6212,19 +6227,50 @@ function renderShopPets() {
   el.innerHTML = `<div class="tsec"><div class="thead">Comida</div><div class="weargrid">${FOODS.map(f => `<div class="arenac"><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b><span class="wslotn">${foodCount(f.id) ? `Tienes ${foodCount(f.id)}` : '&nbsp;'}</span><button class="btn" data-foodbuy="${f.id}" ${save.coins < f.cost ? 'disabled' : ''}><span class="ci"></span>${f.cost}</button></div>`).join('')}</div></div>` +
     `<div class="tsec"><div class="thead">Juguetes · ${nt}/${TOYS.length}</div>${toys.length ? `<div class="weargrid">${toys.map(t => `<div class="arenac"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b><button class="btn" data-toybuy="${t.id}" ${save.coins < t.cost ? 'disabled' : ''}><span class="ci"></span>${t.cost}</button></div>`).join('')}</div>` : shopEmpty(nt === TOYS.length)}</div>`;
   el.querySelectorAll('[data-foodbuy]').forEach(b => b.onclick = () => { const f = FOOD_BY[b.dataset.foodbuy]; if (!f || save.coins < f.cost) return; save.coins -= f.cost; SFX.coin(); save.food = { ...(save.food || {}), [f.id]: foodCount(f.id) + 1 }; persist(); renderHome(); renderShopPets(); fx.label = `+1 ${f.n}`; fx.labelT = 1.4; });
-  el.querySelectorAll('[data-toybuy]').forEach(b => b.onclick = async () => { const t = TOY_BY[b.dataset.toybuy]; if (!t || save.coins < t.cost || ownsToy(t.id)) return; if (!await ask(`¿Comprar «${t.n}» por ${t.cost} monedas? Se lo puedes dar a tus monstruos con «🎒 Inventario».`, { ok: 'Comprar' })) return; if (save.coins < t.cost || ownsToy(t.id)) return; save.coins -= t.cost; SFX.coin(); save.toys = [...(save.toys || []), t.id]; persist(); renderHome(); renderShopPets(); fx.label = `¡${t.n}!`; fx.labelT = 2; });
+  el.querySelectorAll('[data-toybuy]').forEach(b => b.onclick = async () => { const t = TOY_BY[b.dataset.toybuy]; if (!t || save.coins < t.cost || ownsToy(t.id)) return; if (!await ask(`¿Comprar «${t.n}» por ${t.cost} monedas? Lo sacas al rancho con «🎒 Inventario».`, { ok: 'Comprar' })) return; if (save.coins < t.cost || ownsToy(t.id)) return; save.coins -= t.cost; SFX.coin(); save.toys = [...(save.toys || []), t.id]; persist(); renderHome(); renderShopPets(); fx.label = `¡${t.n}!`; fx.labelT = 2; });
 }
 // «🎒 Inventario» (pedido del dueño): comida y juguetes en una fila que se desliza; la comida se arrastra hasta la boca del monstruo para dársela; un juguete se toca para dárselo (y otra vez para quitárselo)
 function invMenu(open) { const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('invOpen'); invDrop(); return; } P.classList.remove('fightOpen', 'dressOpen'); P.classList.add('invOpen'); invRender(); $('invRow').scrollLeft = 0; }
 function invRender() {
   const rec = cur(), row = $('invRow'); if (!rec || rec.stage === 'egg' || !row) return;
   const foods = FOODS.filter(f => foodCount(f.id) > 0), toys = TOYS.filter(t => ownsToy(t.id));
-  $('invHint').textContent = foods.length || toys.length ? (foods.length ? 'Arrastra la comida hasta su boca · toca un juguete para dárselo' : 'Toca un juguete para dárselo') : '';
+  $('invHint').textContent = foods.length || toys.length ? (foods.length ? 'Arrastra la comida hasta su boca · toca un juguete para jugar' : 'Toca un juguete para jugar con él en el rancho') : '';
   row.innerHTML = foods.map(f => `<div class="dcard food" data-f="${f.id}"><span class="cnt">×${foodCount(f.id)}</span><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b></div>`).join('') + (foods.length && toys.length ? '<i class="dsep"></i>' : '') +
-    toys.map(t => `<div class="dcard ${rec.toy === t.id ? 'on' : ''}" data-t="${t.id}"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
+    toys.map(t => `<div class="dcard ${(save.ranchToys || []).some(q => q.id === t.id) ? 'on' : ''}" data-t="${t.id}"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
     (foods.length || toys.length ? '' : `<div class="dempty">Todavía no tienes comida ni juguetes: se compran en la Tienda del pueblo (pestaña «Mascotas»).</div>`);
 }
-function giveToy(id) { const rec = cur(), t = TOY_BY[id]; if (!rec || !t || !ownsToy(id)) return; if (rec.toy === id) { delete rec.toy; SFX.tap(); } else { rec.toy = id; SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } fx.label = t.n; fx.labelT = 1.2; } persist(); invRender(); }
+function giveToy(id) { // el juguete va al rancho, junto a él, y se pone a perseguirlo y patearlo (pedido del dueño); queda en el rancho hasta que lo toques para guardarlo
+  const t = TOY_BY[id]; if (!t || !ownsToy(id)) return;
+  if (barnCtx) { $('invHint').textContent = 'Los juguetes son para el rancho: tráelo al rancho para jugar.'; return; }
+  const a = RANCH.actors && RANCH.actors[save.sel]; if (!a || a.kind !== 'mon') return;
+  save.ranchToys = save.ranchToys || []; let T = save.ranchToys.find(q => q.id === id);
+  if (!T) { const r = Math.hypot(a.x, a.z) || 1, ux = a.x / r, uz = a.z / r; T = { id, x: a.x - uz * 0.2 + ux * 0.04, z: a.z + ux * 0.2 + uz * 0.04 }; toyClamp(T); save.ranchToys.push(T); }
+  for (const q of RANCH.actors) if (q.chase && q.chase.toy === T) q.chase = null;
+  a.chase = { toy: T, t: 0, wait: 1.1, dur: 10 + Math.random() * 6 }; T.nextT = 25 + Math.random() * 20;
+  persist(); SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } invMenu(false); toRanch();
+}
+const TOY_HIT = new WeakMap(), TOY_R = 18; // (dónde se tocó cada juguete del rancho, en pantalla)
+function toyClamp(T) { const r = Math.hypot(T.x, T.z) || 1e-3, rr = clamp(r, RANCH_RMIN + 0.03, RANCH_RMAX); T.x *= rr / r; T.z *= rr / r; }
+function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en la cerca, en el centro y en los árboles) y de repente alguno va a jugar con ellos
+  const L = save.ranchToys; if (!L || !L.length) return; const A = RANCH.actors || [];
+  for (const T of L) { const P = TOY_BY[T.id]; if (!P) continue;
+    T.vx = T.vx || 0; T.vz = T.vz || 0; if (T.h == null) T.h = P.float ? 110 : 0; T.vh = T.vh || 0; T.tt = (T.tt || 0) + dt;
+    if (P.float) { const goal = 110 + Math.sin(T.tt * 1.3) * 10; T.vh += (goal - T.h) * 3 * dt; T.vh *= Math.exp(-dt * 2); T.h += T.vh * dt; T.vx *= Math.exp(-dt * 0.6); T.vz *= Math.exp(-dt * 0.6); }
+    else { T.vh -= 900 * P.g * dt; T.h += T.vh * dt; if (T.h <= 0) { T.h = 0; T.vh = T.vh < -80 ? -T.vh * P.b : 0; const f = Math.exp(-dt * (P.roll ? 0.9 : 3.2)); T.vx *= f; T.vz *= f; } }
+    T.x += T.vx * dt; T.z += T.vz * dt;
+    const r = Math.hypot(T.x, T.z) || 1e-3, rmin = RANCH_RMIN + 0.03;
+    if (r > RANCH_RMAX || r < rmin) { const nx = T.x / r, nz = T.z / r, vn = T.vx * nx + T.vz * nz; if ((r > RANCH_RMAX && vn > 0) || (r < rmin && vn < 0)) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } toyClamp(T); }
+    for (const tr of RANCH.trees || []) { const dx = T.x - tr.x, dz = T.z - tr.z, d = Math.hypot(dx, dz); if (d < tr.cr && d > 1e-4 && T.h < 80) { const nx = dx / d, nz = dz / d, vn = T.vx * nx + T.vz * nz; T.x = tr.x + nx * tr.cr; T.z = tr.z + nz * tr.cr; if (vn < 0) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } } }
+    const spd = Math.hypot(T.vx, T.vz); T.rot = (T.rot || 0) + (P.roll ? 28 : 7) * spd * dt * (T.vx >= 0 ? 1 : -1);
+    if (!A.some(a => a.chase && a.chase.toy === T) && (T.nextT = (T.nextT ?? 8 + Math.random() * 20) - dt) < 0) { // de repente uno va a jugar con él
+      const free = A.filter(a => a.kind === 'mon' && a.m && a !== focus && !a.m.sleep && !a.play && !a.come && !a.fly && !a.rest && !a.greet && !a.fam && !a.nap && !a.chase && Math.hypot(a.x - T.x, a.z - T.z) < 2.4);
+      if (free.length) { const a = wpick(free, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))); a.chase = { toy: T, t: 0, wait: 0, dur: 7 + Math.random() * 8 }; a.walk = false; }
+      T.nextT = 15 + Math.random() * 30;
+    }
+  }
+}
+function ranchToyTap(x, y) { let best = null; for (const T of save.ranchToys || []) { const h = TOY_HIT.get(T); if (h && Math.hypot(x - h.x, y - h.y) < h.r && (!best || h.depth > TOY_HIT.get(best).depth)) best = T; } return best; }
+function putAwayToy(T) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); for (const a of RANCH.actors || []) if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } persist(); SFX.back(); }
 function mouthScreen() { if (!show || !homeView) return null; const m = show.mouthPos(); return { x: homeView.cx + m.x * homeView.k, y: homeView.gy + m.y * homeView.k, r: Math.max(34, show.g.head.w * show.s * homeView.k * 0.45) }; }
 function feed(id) {
   const rec = cur(), f = FOOD_BY[id]; if (!rec || !f || foodCount(id) <= 0 || !show) return;
@@ -6236,38 +6282,6 @@ function feed(id) {
 }
 let INV = null; // arrastre de comida: { id, c, x0, y0, pid, drag, gh }
 function invDrop() { if (INV) { if (INV.gh) INV.gh.remove(); if (INV.c) INV.c.classList.remove('lift'); } INV = null; if (show && show.eatT > 0 && !show.eatChew) show.eatT = 0; }
-// el juguete de cerca (rancho y granero): rebota, rueda y el monstruo va a patearlo; tocarlo también lo patea
-let HT = null;
-function homeToySync() { const rec = show && !ranchMode ? cur() : null, id = rec && rec.toy && TOY_BY[rec.toy] ? rec.toy : null;
-  if (!id) { if (HT && HT.m) HT.m.playX = null; HT = null; return; }
-  if (HT && HT.rec === rec && HT.id === id && HT.m === show) return;
-  if (HT && HT.m) HT.m.playX = null;
-  const sz = show.estSize(), r = clamp(sz.h * 0.13, 10, 26), sd = Math.random() < 0.5 ? -1 : 1;
-  HT = { rec, id, m: show, r, x: sd * Math.min(homeBounds.halfW - r, sz.w * 0.6 + r * 2), z: TOY_BY[id].float ? 70 : 60, vx: 0, vz: 0, rot: 0, cd: 1 + Math.random(), moodT: 0, t: 0 };
-}
-function homeToyStep(dt) {
-  const T = HT, P = TOY_BY[T.id], m = T.m, hw = homeBounds.halfW; T.t += dt;
-  if (P.float) { const goal = 75 + Math.sin(T.t * 1.4) * 8; T.vz += (goal - T.z) * 3 * dt; T.vz *= Math.exp(-dt * 2); T.vx *= Math.exp(-dt * 0.8); }
-  else T.vz -= 900 * P.g * dt;
-  T.z += T.vz * dt; T.x += T.vx * dt;
-  if (!P.float && T.z <= 0) { T.z = 0; if (T.vz < -80) { T.vz = -T.vz * P.b; if (P.b > 0.4) SFX.tap(); } else T.vz = 0; T.vx *= Math.exp(-dt * (P.roll ? 1.1 : 4.5)); }
-  if (Math.abs(T.x) > hw - T.r) { T.x = Math.sign(T.x) * (hw - T.r); T.vx = -T.vx * 0.6; }
-  T.rot += (P.roll ? T.vx / T.r : T.id === 'trompo' && T.z === 0 ? 0 : T.vx / (T.r * 3)) * dt; if (T.id === 'trompo') T.spin = (T.spin || 0) + dt * (T.z === 0 ? 14 : 4);
-  T.cd -= dt; if (!m || m.held || m.sleep || m.flung || zoom || slide) { if (m) m.playX = null; return; }
-  const d = T.x - m.gx, reach = m.estSize().w * 0.42 + T.r, still = Math.abs(T.vx) < 140 && (P.float || T.z < 30);
-  if (T.cd > 0 || !still) { if (Math.abs(T.vx) < 40) m.playX = null; return; }
-  if (Math.abs(d) > reach) { m.playX = T.x - Math.sign(d) * reach * 0.75; return; }
-  if (m.z > 0) return;
-  const dir = Math.abs(T.x) > hw * 0.55 ? -Math.sign(T.x) : Math.sign(d) || 1; // patea hacia el centro si está cerca del borde
-  T.vx = dir * (200 + Math.random() * 260); T.vz = P.float ? 140 : 160 + Math.random() * 260; m.playX = null; m.vz = 130; m.setEmo('happy', 1.4, 2); T.cd = 1.4 + Math.random() * 2.8; SFX.boing();
-  if (T.t - T.moodT > 30) { T.moodT = T.t; moodAdd(T.rec, 1); moralRefresh(T.rec); } // jugar sube un poquito la moral
-}
-function drawHomeToy(c) {
-  const T = HT; if (!T || zoom || slide) return; const P = TOY_BY[T.id];
-  c.save(); c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(T.x, 0, T.r * (1 - Math.min(0.6, T.z / 260)), T.r * 0.28, 0, 0, TAU); c.fill();
-  c.translate(T.x, -T.z - (P.float ? T.r * 2.4 : T.r)); if (T.id === 'trompo') c.scale(Math.cos(T.spin || 0) * 0.15 + 0.85, 1); else c.rotate(P.float ? Math.sin(T.t * 1.3) * 0.1 : T.rot); drawToy(c, T.id, T.r, T.t); c.restore();
-}
-function homeToyTap(p) { const T = HT; if (!T || zoom || slide) return false; const P = TOY_BY[T.id], cy = -T.z - (P.float ? T.r * 2.4 : T.r); if (Math.hypot(p.x - T.x, p.y - cy) > T.r * 1.6) return false; T.vx = (T.x >= p.x ? 1 : -1) * (220 + Math.random() * 160); T.vz = P.float ? 120 : 280 + Math.random() * 120; T.cd = Math.max(T.cd, 0.8); SFX.boing(); return true; }
 function renderShopArenas() {
   const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
@@ -6400,7 +6414,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nueva pestaña «Mascotas» en la Tienda: comida (siempre a la venta) y juguetes (cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral; la carne y el pastel le dan un corazón) y le das juguetes para que juegue.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
+  { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Gorros en la Tienda del pueblo (pestaña «Mascotas»): 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas, Gorros y Juguetes salen 12 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nueva pestaña «Mascotas» en la Tienda con comida (siempre a la venta), juguetes y gorros (cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral; la carne y el pastel le dan un corazón). Los juguetes se sacan al rancho: tu monstruo empieza a perseguirlo y patearlo, y de vez en cuando los demás también juegan con él. Tócalo en el rancho para guardarlo.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -7054,7 +7068,6 @@ cv.addEventListener('pointerdown', e => {
   const p = toLocal(e);
   if (egg) { if (Math.abs(p.x) < egg.w * 0.9 && p.y < 20 && p.y > -egg.h * 1.3) tapEgg(); return; }
   if (!show) return;
-  if (homeToyTap(p)) return; // tocar el juguete lo patea
   const sz = show.estSize();
   if (!(Math.abs(p.x - show.gx) < sz.w * 0.6 && p.y + show.z < 20 && p.y + show.z > -sz.h * 1.1)) return;
   touch = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), last: p, pet: false, petOk: false, grab: false, id: e.pointerId, hist: [[p.x, p.y, performance.now()]] };
@@ -7676,14 +7689,14 @@ function drawCloseUp(ctx, r, onHome, pz) {
   if (fa < 1) { ctx.globalAlpha = fa; if (show) show.alpha = fa; }
   const occ = { E, show: E ? null : show, vacant, k, pal };
   const sl = slide, T = withBg ? travelFade() : null; // también en Estadísticas
-  if (withBg) { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawHomeToy(ctx); drawFxParts(ctx); ctx.restore(); } // el monstruo ya está en el rancho (en vivo): sólo los efectos encima
+  if (withBg) { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawFxParts(ctx); ctx.restore(); } // el monstruo ya está en el rancho (en vivo): sólo los efectos encima
   else if (sl) { // cambiar de monstruo: tarjetas que se deslizan (la anterior sale, la nueva entra)
     const t = sl.t, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, wid = r.width + 80;
     ctx.save(); ctx.beginPath(); ctx.rect(0, r.top + 2, W, r.height); ctx.clip(); // no tapa el nombre ni el panel
     ctx.save(); ctx.globalAlpha = 1 - e * 0.7; ctx.translate(homeView.cx - sl.d * e * wid, homeView.gy); ctx.scale(sl.prev.k, sl.prev.k); drawOcc(ctx, sl.prev); ctx.restore();
     ctx.save(); ctx.translate(homeView.cx + sl.d * (1 - e) * wid, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawFxParts(ctx); ctx.restore();
     ctx.restore();
-  } else { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawHomeToy(ctx); drawFxParts(ctx); ctx.restore(); }
+  } else { ctx.save(); ctx.translate(homeView.cx, homeView.gy); ctx.scale(k, k); drawOcc(ctx, occ); drawFxParts(ctx); ctx.restore(); }
   ctx.globalAlpha = 1; if (show) show.alpha = 1;
   if (fx.flash > 0) { ctx.fillStyle = `rgba(255,250,235,${fx.flash * 0.55})`; ctx.fillRect(0, 0, W, H); }
   if (fx.labelT > 0 && fx.label) {
@@ -7712,7 +7725,7 @@ function loopFrame(now) {
   if (scene === 'home' && (show || egg || homeEmpty != null || barnFree || ranchMode || zoom)) {
     if (slide && (slide.t += dt / (slide.dur || SLIDE_S)) >= 1) slide = null;
     if (zoom && (zoom.t += dt / (zoom.dur || ZOOM_S)) >= 1) { const d = zoom.dir; zoom = null; if (d < 0) { homeEmpty = null; if (barnCtx) barnExit(); else if (save.monsters.length) renderHome(); } }
-    homeToySync();acc += dt; let n = 0;
+    acc += dt; let n = 0;
     while (acc >= STEP && n++ < 5) {
       acc -= STEP; fxStep(STEP);
       if (egg && firstEgg()) { // el primer huevo se mueve solo, como si algo quisiera salir
@@ -7720,7 +7733,7 @@ function loopFrame(now) {
         if (egg.wig < 0) { egg.vt += (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 2.5); egg.sq = 0.07; egg.wig = Math.random() < 0.55 ? 0.16 + Math.random() * 0.08 : 1.1 + Math.random() * 1.6; }
       }
       if (egg && !ranchMode) { egg.update(STEP); const er = cur(); if (er && er.readyAt && Date.now() >= er.readyAt && Math.random() < STEP * 0.9) egg.vt += (Math.random() < 0.5 ? -1 : 1) * 3; } // huevo criado listo: se mueve solo
-      else if (show && !ranchMode) { show.homeStep(STEP, homeBounds.halfW, homeBounds.maxZ); if (HT) homeToyStep(STEP);
+      else if (show && !ranchMode) { show.homeStep(STEP, homeBounds.halfW, homeBounds.maxZ);
         if (show.flung && !zoom && homePage === 1 && (Math.abs(show.gx) > homeBounds.halfW + 60 || show.z > homeBounds.maxZ + 140)) { show.flung = false; if (barnCtx) barnFling(); else toRanch(); } } // lo lanzaste fuera de la pantalla: la cámara retrocede al rancho
       ranchStep(STEP); // el rancho sigue vivo también de fondo en la vista de cerca
       if (barnCtx) barnCtxStep(STEP); // de cerca en el granero: los demás del granero siguen vivos
