@@ -4784,7 +4784,9 @@ function ranchStep(dt) {
         const Fe = a.fetch, T = Fe.toy, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.9; Fe.t += dt; a.m.setEmo('happy', 0.3, 1);
         if (!(save.ranchToys || []).includes(T) || Fe.t > 70) { if (TOY_CARRY.get(T) === a) { TOY_CARRY.delete(T); T.state = 'rest'; } a.m.carrying = false; a.fetch = null; a.idle = 0.5; }
         else if (Fe.t < (Fe.wait || 0)) a.awayT = Math.max(a.awayT || 0, 0.2); // mira cómo sale volando
-        else if (T.state === 'held' || (Fe.phase === 'run' && TOY_CARRY.has(T) && TOY_CARRY.get(T) !== a)) { a.fetch = null; a.idle = 0.8; } // (lo tomaste tú, o otro lo atrapó primero)
+        else if (Fe.phase === 'run' && (T.state === 'held' || (TOY_CARRY.has(T) && TOY_CARRY.get(T) !== a))) { Fe.phase = 'return'; Fe.side = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.35); } // otro llegó primero (o lo tomaste tú): vuelve junto a ti para la próxima (pedido del dueño)
+        else if (Fe.phase === 'return') { const L = lookDir(), R0 = RANCH_RMIN + 0.1, c = Math.cos(Fe.side), sn = Math.sin(Fe.side), gx = (L.x * c - L.z * sn) * R0, gz = (L.x * sn + L.z * c) * R0, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz) || 1e-3;
+          Fe.rt = (Fe.rt || 0) + dt; if (d > 0.15 && Fe.rt < 5) { vx = dx / d * sp * 0.75; vz = dz / d * sp * 0.75; a.x += vx * dt; a.z += vz * dt; } else { a.fetch = null; a.fan = RANCH.t; a.idle = 6 + Math.random() * 4; a.awayT = -0.6; a.m.setEmo('happy', 1.2, 1); } }
         else if (Fe.phase === 'run') { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3;
           if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; }
           else if (T.h < 42) { TOY_CARRY.set(T, a); T.state = 'carry'; Fe.phase = 'back'; a.m.carrying = true; a.m.carryToy = T.id; a.m.vz = T.h > 12 ? 240 : 120; a.m.setEmo('happy', 1.5, 2); if (T.h > 12) ranchHeart(a); } } // ¡lo atrapó! (si iba en el aire, de un salto)
@@ -6281,7 +6283,7 @@ function giveToy(id, drop) { // drop: dónde soltaste el juguete en la pantalla 
     T.x = a.x + rx * lat; T.z = a.z + rz * lat; T.h = clamp(-lp.y, 0, 600); T.vh = 0; T.vx = T.vz = 0; }
   toyClamp(T);
   for (const q of RANCH.actors) if (q.chase && q.chase.toy === T) q.chase = null;
-  a.chase = { toy: T, t: 0, wait: 1.1, dur: 10 + Math.random() * 6 }; T.nextT = 25 + Math.random() * 20;
+  a.rest = null; a.m.sitting = false; a.chase = { toy: T, t: 0, wait: 1.1, dur: 10 + Math.random() * 6 }; T.nextT = 25 + Math.random() * 20;
   persist(); SFX.boing(); if (show) { show.vz = 200; show.setEmo('happy', 1.8, 3); } invMenu(false); toRanch();
 }
 const TOY_HIT = new WeakMap(), TOY_R = 23; // (dónde se tocó cada juguete del rancho, en pantalla)
@@ -6303,7 +6305,7 @@ function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en 
     const spd = Math.hypot(T.vx, T.vz); T.rot = (T.rot || 0) + (P.roll ? 28 : 7) * spd * dt * (T.vx >= 0 ? 1 : -1);
     if (T.id !== 'frisbi' && !A.some(a => a.chase && a.chase.toy === T) && (T.nextT = (T.nextT ?? 8 + Math.random() * 20) - dt) < 0) { // de repente uno va a jugar con él
       const free = A.filter(a => a.kind === 'mon' && a.m && a !== focus && !a.m.sleep && !a.play && !a.come && !a.fly && !a.rest && !a.greet && !a.fam && !a.nap && !a.chase && Math.hypot(a.x - T.x, a.z - T.z) < 2.4);
-      if (free.length) { const a = wpick(free, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))); a.chase = { toy: T, t: 0, wait: 0, dur: 7 + Math.random() * 8 }; a.walk = false; }
+      if (free.length) { const a = wpick(free, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))); a.chase = { toy: T, t: 0, wait: 0, dur: 7 + Math.random() * 8 }; a.walk = false; a.m.sitting = false; }
       T.nextT = 15 + Math.random() * 30;
     }
   }
@@ -6316,20 +6318,20 @@ const lookDir = () => ({ x: -Math.sin(RANCH.th), z: -Math.cos(RANCH.th) }); // h
 function frisbeeFetcher(T) { const A = RANCH.actors || [], ok = a => a && a.kind === 'mon' && a.m && !a.m.held && !a.fly && !a.fetch, own = A[T.owner];
   if (ok(own) && !own.m.sleep) return own; const L = A.filter(a => ok(a) && !a.m.sleep); return L.length ? wpick(L, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))) : null; }
 function frisbeeChase(T) { // los que quieran jugar lo persiguen (el primero que lo atrapa te lo trae; pedido del dueño)
-  const A = (RANCH.actors || []).filter(a => a.kind === 'mon' && a.m && !a.m.sleep && !a.m.held && !a.fly && !a.fetch && !a.come && !a.greet && !a.fam), own = (RANCH.actors || [])[T.owner];
-  let L = A.filter(a => a === own || Math.random() < 0.6); if (!L.length && A.length) L = [frisbeeFetcher(T) || A[0]];
-  for (const a of L) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0.4 + Math.random() * 0.5 }; a.walk = false; a.rest = null; a.play = null; a.chase = null; a.m.setEmo('happy', 1, 2); } }
+  const A = (RANCH.actors || []).filter(a => a.kind === 'mon' && a.m && !a.m.sleep && !a.m.held && !a.fly && !a.come && !a.greet && !a.fam && (!a.fetch || a.fetch.phase === 'return')), own = (RANCH.actors || [])[T.owner];
+  let L = A.filter(a => a === own || (a.fan && RANCH.t - a.fan < 40) || (a.fetch && a.fetch.phase === 'return') || Math.random() < 0.6); // los que volvieron a esperar, juegan de nuevo if (!L.length && A.length) L = [frisbeeFetcher(T) || A[0]];
+  for (const a of L) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0.4 + Math.random() * 0.5 }; a.walk = false; a.rest = null; a.m.sitting = false; a.play = null; a.chase = null; a.m.setEmo('happy', 1, 2); } } // (se levantan si estaban sentados: pedido del dueño)
 function frisbeeTap(T) {
   if (T.state === 'fly' || TOY_CARRY.has(T) || (RANCH.actors || []).some(a => a.fetch && a.fetch.toy === T)) return; // ya va volando o lo van a buscar
   const near = Math.hypot(T.x, T.z) < RANCH_RMIN + 0.45, a = frisbeeFetcher(T);
   if (near) return; // (cerca se toma y se lanza con el dedo: frisGrab/frisRelease)
-  if (a) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0 }; a.walk = false; a.rest = null; a.play = null; a.chase = null; if (a.m) a.m.setEmo('happy', 1, 2); } // lejos: un monstruo va a buscarlo y te lo trae
+  if (a) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0 }; a.walk = false; a.rest = null; a.m.sitting = false; a.play = null; a.chase = null; if (a.m) a.m.setEmo('happy', 1, 2); } // lejos: un monstruo va a buscarlo y te lo trae
 }
 let FRIS = null; // el frisbi en tu dedo: { T, pid, x, y, pts }
 function frisGrab(e) { // tomar el frisbi con el dedo (si te lo traen, el monstruo lo suelta)
   for (const T of save.ranchToys || []) { if (T.id !== 'frisbi') continue; const H = TOY_HIT.get(T); if (!H || Math.hypot(e.clientX - H.x, e.clientY - H.y) > H.r) continue;
     const car = TOY_CARRY.get(T); if (T.state === 'fly') return false; // (se puede tomar donde esté en el rancho: pedido del dueño)
-    for (const q of RANCH.actors || []) if (q.fetch && q.fetch.toy === T && q !== car) { q.fetch = null; q.idle = 0.6; } // los que iban a buscarlo, paran
+    for (const q of RANCH.actors || []) if (q.fetch && q.fetch.toy === T && q !== car && q.fetch.phase !== 'return') { q.fetch.phase = 'return'; q.fetch.side = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.35); } // los que iban a buscarlo vuelven junto a ti
     if (car) { TOY_CARRY.delete(T); car.m.carrying = false; car.fetch = null; car.idle = 1.2; car.awayT = -0.6; car.m.setEmo('happy', 2.2, 2); car.m.vz = 140; ranchHeart(car); ranchHeart(car); moodAdd(car.rec, 3); persist(); }
     T.state = 'held'; FRIS = { T, pid: e.pointerId, x: e.clientX, y: e.clientY, pts: [[e.clientX, e.clientY, performance.now()]] }; SFX.tap(); return true; }
   return false; }
