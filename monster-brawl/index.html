@@ -94,7 +94,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #home.vacant #lblBot{visibility:hidden} /* espacio libre: no tiene Estadísticas */
 .fightbtn{font-size:19px;padding:15px 10px;letter-spacing:.5px}
 #homePanel:not(.fightOpen) .fightrow{display:none} /* "Luchar" abre las opciones de pelea */
-#homePanel.fightOpen #btnFight{display:none}
+#homePanel.fightOpen #btnFight,#homePanel.fightOpen .actrow{display:none}
+#btnFight,#homePanel .fightrow{display:none!important} /* (se quitó «Luchar» de la vista de cerca: se pelea en el Coliseo del pueblo; pedido del dueño) */
 #homePanel.fightOpen .fightrow{animation:zoomIn .3s ease-out}
 /* espacio libre: sólo Comprar y Criar */ /* partida nueva: sólo el huevo, sin botones */
 @media (max-width:380px){.tabs{gap:0}.tabs button{font-size:11.5px;padding:7px 6px;letter-spacing:0}} /* celulares angostos: que quepan las 4 pestañas */
@@ -138,7 +139,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .shoptabs{position:relative;display:flex;margin:6px 4px 0;touch-action:none}
 .shoptabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:14px;padding:8px 0 9px;cursor:pointer;pointer-events:auto;transition:color .25s}
 .shoptabs button.on{color:var(--text)}
-.shoptabs i{position:absolute;left:0;bottom:0;width:33.333%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.shoptabs i{position:absolute;left:0;bottom:0;width:25%;height:3px;border-radius:2px;background:var(--acc);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .shopview{flex:1 1 auto;min-height:0;overflow:hidden;margin-top:6px;border-radius:18px}
 .shoptrack{display:flex;height:100%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .arenagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arenac{display:flex;flex-direction:column;gap:4px;background:var(--panel2);border-radius:12px;padding:6px;text-align:center;color:var(--text);font-size:13px}.arenac img{width:100%;aspect-ratio:16/10;border-radius:8px;display:block}.arenac .btn{padding:6px;font-size:13px}.arenac .own{color:#5ee08a;font-weight:800;font-size:12px;padding:6px 0} /* Tienda: arenas (pedido del dueño) */
@@ -316,6 +317,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .rwd b.nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rwd .rstk{color:#ffb36b;font-weight:800;font-size:13px;white-space:nowrap}
 .rwd .rx{color:#b9adff}.rwd .rc{color:#ffd36b} /* resumen del resultado: de dónde viene cada premio */
 
+#pvBox{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(12,9,30,.86);pointer-events:none}
+#pvBox.on{display:flex}
+#pvBox canvas{border-radius:24px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+#pvBox b{font-size:22px;color:#fff}
+#pvBox span{font-size:14px;color:#cdbfff}
+.tpc canvas,.lanp canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.weargrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.weargrid .arenac img{aspect-ratio:1;background:rgba(255,255,255,.05)}
+.wearslots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wslot{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;background:var(--panel2);border:0;border-radius:12px;padding:6px 8px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.wslot img,.wslot i{grid-row:1/3;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:var(--muted)}
+.wslot span{font-size:11px;color:var(--muted)}.wslot b{font-size:13px;line-height:1.15}
+.wslot.empty i{border:2px dashed rgba(255,255,255,.2)}
+.actrow .fightbtn{flex:1}.dressbtn{flex:1;font-size:19px;padding:15px 10px;white-space:nowrap}
+.dressbar{display:none}#homePanel.dressOpen>:not(.dressbar){display:none!important}#homePanel.dressOpen .dressbar{display:block;animation:zoomIn .25s ease-out}
+.dresshead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dresshead span{flex:1;font-size:13px;color:var(--muted)}.dresshead .btn{padding:8px 16px;font-size:15px}
+.dressrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dressrow::-webkit-scrollbar{display:none}
+.dcard{flex:0 0 76px;position:relative;background:var(--panel2);border-radius:12px;padding:4px 4px 6px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dcard img{width:68px;height:68px;border-radius:9px;display:block;margin:0 auto;pointer-events:none}
+.dcard b{display:block;font-size:10.5px;line-height:1.15;margin-top:3px;color:var(--text)}
+.dcard.on{box-shadow:0 0 0 2px var(--gold) inset}.dcard.on:after{content:'✓';position:absolute;top:2px;right:5px;color:var(--gold);font-weight:800;font-size:14px}
+.dcard.lift{opacity:.35}.dcard.nudge{animation:dnudge .35s}@keyframes dnudge{30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
+.dempty{font-size:13px;color:var(--muted);padding:10px 4px}
+.shoprot{font-size:12px;color:var(--gold);margin:2px 0 8px;font-weight:700}.shopnone{padding:14px 2px;text-align:center;font-size:13px}
 </style>
 </head>
 <body>
@@ -329,11 +353,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="pager"><div class="track" id="track" style="transform:translateY(-33.3333%)">
   <div class="page pgShop">
     <div class="nav"><div class="name"><b>Tienda</b><span id="aSub"></span></div></div>
-    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><i></i></div>
+    <div class="shoptabs" id="shopTabs"><button data-stab="0" class="on">Ultimates</button><button data-stab="1">Genes</button><button data-stab="2">Arenas</button><button data-stab="3">Gorros</button><i></i></div>
     <div class="shopview"><div class="shoptrack" id="shopTrack">
       <div class="panel tpanel shop" id="shopUlts"></div>
       <div class="panel tpanel shop" id="shopGenes"></div>
       <div class="panel tpanel shop" id="shopArenas"></div>
+      <div class="panel tpanel shop" id="shopClothes"></div>
     </div></div>
     <button class="edgeLbl down" id="shopBack">Pueblo ▼</button>
   </div>
@@ -347,7 +372,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="panel" id="homePanel">
     <div class="stats" id="stats"></div>
     <div class="rest" id="rest" hidden><span id="restTxt"></span></div>
-    <button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button>
+    <div class="row actrow"><button class="btn primary fightbtn" id="btnFight">⚔️ Luchar</button><button class="btn dressbtn" id="btnDress">🎩 Vestir</button></div>
+    <div class="dressbar" id="dressBar"><div class="dresshead"><span id="dressHint"></span><button class="btn" id="dressOk">Listo</button></div><div class="dressrow" id="dressRow"></div></div>
     <button class="btn" id="btnLan" hidden style="display:none">🌐 Online</button><!-- (se quitó del menú Luchar, pedido del dueño: a Online se entra con «Unirse» en ¡A pelear! o invitando a un amigo) -->
     <div class="row fightrow">
       <button class="btn primary" data-mode="boss">👑 Jefe</button>
@@ -535,6 +561,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <div class="row"><button class="btn" id="upNo">Cerrar</button></div>
   </div>
 </div>
+<div class="modal" id="wearPick">
+  <div class="card">
+    <h2 style="font-size:22px" id="wpTitle">Gorro</h2>
+    <p id="wpInfo"></p>
+    <div class="tplist" id="wpList"></div>
+    <div class="row"><button class="btn" id="wpOff" hidden>Quitar</button><button class="btn" id="wpNo">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal" id="genePick">
   <div class="card">
     <h2 style="font-size:22px" id="gpTitle">Gen</h2>
@@ -557,9 +591,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     </div>
   </div>
 </div>
+<div class="modal" id="colMenu">
+  <div class="card">
+    <h2 style="font-size:24px">🏟️ Coliseo</h2>
+    <p id="colInfo"></p>
+    <div style="display:flex;flex-direction:column;gap:9px"><button class="btn primary" id="colBoss">👑 Jefe</button><button class="btn primary" id="colFfa">⚔️ Pelea de a 4</button><button class="btn" id="colNo">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal" id="teamPick">
   <div class="card">
-    <h2 style="font-size:22px">¡A pelear!</h2>
+    <h2 style="font-size:22px" id="tpTitle">¡A pelear!</h2>
     <button class="btn" id="tpJoin">🌐 Unirse a una sala</button>
     <p id="tpInfo"></p>
     <div class="tplist" id="tpList"></div>
@@ -1091,14 +1132,16 @@ function recGenome(rec, stage) {
   const g = genGenome(rec.seed, stage, rec.legacy, (rec.gen || 0) >= 3, (rec.gen || 0) >= 4, (rec.gen || 0) >= 5, (rec.gen || 0) >= 6 ? rec.gen : 0);
   if (rec.statGenes) g.statGenes = rec.statGenes; /* stats heredados (semilla de origen por grupo) */
   if (!rec.genes) return g;
-  const cache = {}, ownHead = JSON.parse(JSON.stringify(g.head)); let planHead = null;
+  const cache = {}, ownHead = JSON.parse(JSON.stringify(g.head)); let planHead = null; const acc = { ...(g.accFrom || {}) };
   for (const [grp, keys] of Object.entries(GENE_GROUPS)) {
     const src = rec.genes[grp] || (grp === 'plan' ? planOrigin(rec.genes) : null); if (!src) continue;
     const id = `${src.seed}:${src.legacy ? 1 : 0}${src.v3 ? 1 : 0}${src.v4 ? 1 : 0}${src.v5 ? 1 : 0}${src.v6 || 0}`;
     const pg = cache[id] || (cache[id] = genGenome(src.seed, stage, src.legacy, src.v3, src.v4, src.v5, src.v6));
     for (const k of keys) g[k] = pg[k] == null ? pg[k] : JSON.parse(JSON.stringify(pg[k]));
     if (grp === 'plan') planHead = pg.head;
+    for (const lk in WEAR_GRP) if (WEAR_GRP[lk] === grp) { if (pg.accFrom && pg.accFrom[lk]) acc[lk] = pg.accFrom[lk]; else delete acc[lk]; } // (qué accesorio le correspondía, por la parte heredada)
   }
+  if (Object.keys(acc).length) g.accFrom = acc; else delete g.accFrom;
   if (g.blob && g.head.none) { const h = JSON.parse(JSON.stringify(planHead && !planHead.none ? planHead : ownHead)); h.none = false; g.head = h; } /* cuerpo de una pieza (slime) con la cabeza de un padre «sin cabeza»: su cuerpo ES la cabeza; antes quedaban sólo los ojos y la boca flotando */
   planFix(g); if (g.blob) g.neck.len = 0; // la cría no recibe partes que su cuerpo no permite (p. ej. cola en una serpiente)
   fitHeadless(g); // cabeza "sin cabeza" heredada: la cara va en el torso de este hijo
@@ -1146,12 +1189,29 @@ function pickParts(seed, stage) {
       const k0 = r.w(W), k = k0 === 'nada' ? null : k0; if (!k) continue; tot[k]++; if (Math.max(si, PART_FROM[k]) <= last) c[k]++; } }); // null = no sale nada
   return c;
 }
-const MOUTH_SPECIAL = ['beak', 'mandibles', 'none', 'trunk', 'tentacles']; // bocas que no son una línea: no cambian con la expresión ni se mueven (pedido del dueño)
+const MOUTH_SPECIAL = ['beak', 'mandibles', 'none', 'trunk', 'tentacles', 'blep', 'uwu', 'mask', 'smirk']; // bocas que no son una línea: no cambian con la expresión ni se mueven (pedido del dueño)
 const LOOKS = { head: ['round', 'wide', 'tall', 'square', 'tri', 'pear', 'heart', 'hex', 'mushroom', 'bean'], torso: ['oval', 'box'], hand: ['fist', 'claw', 'blade', 'paw', 'pincer', 'tentacle'],
   feet: ['round', 'claw', 'hoof', 'flat', 'talon', 'boot'], wing: ['bat', 'feather', 'bug', 'butterfly', 'flame', 'leaf'], tip: ['none', 'spike', 'ball', 'fin', 'flame', 'heart', 'fork', 'stinger', 'tuft'],
   horn: ['spike', 'antler', 'curl'], ear: ['cat', 'round', 'bunny', 'fin'], antenna: ['ball', 'glow', 'leaf'], mouth: ['smile', 'fangs', 'open', 'beak', 'teeth', 'tusks', 'tongue', 'mandibles', 'whiskers'],
   pupil: ['round', 'slit', 'bar', 'dot', 'ring', 'star', 'heart', 'diamond', 'spiral'] }; // todas las variantes de cada parte, igual de probables
 const LOOKS_NEW7 = { head: ['drop', 'cloud', 'oct'], torso: ['pear', 'egg'], hand: ['mace', 'finger'], feet: ['roots', 'sock'], wing: ['fin', 'petal'], tip: ['club', 'bow', 'feather'], horn: ['crescent', 'knob'], ear: ['bat', 'tuft'], antenna: ['heart', 'spiral'], mouth: ['snaggle', 'drool'], pupil: ['square', 'flower'] }; // gen 7 (pedido del dueño)
+// ---------- Gorros (pedido del dueño; antes había ropa y accesorios de todo tipo y pidió dejar sólo gorros): cosméticos de la Tienda (pestaña «Gorros»), se ponen con «🎩 Vestir» ----------
+// rec.outfit = { ranura: id } por monstruo; save.wardrobe = ids comprados (de la cuenta, sirven para todos). No cambian nada en la pelea.
+const WEAR_SLOTS = { head: 'Gorro' };
+const WEAR = [ // sólo gorros (pedido del dueño: se quitó todo lo demás)
+  ['copa', 'Sombrero de copa', 'head', 80], ['gorra', 'Gorra', 'head', 40], ['lana', 'Gorro de lana', 'head', 40], ['corona', 'Corona', 'head', 150], ['mago', 'Sombrero de mago', 'head', 90], ['fiesta', 'Gorro de fiesta', 'head', 40], ['vaquero', 'Sombrero vaquero', 'head', 70], ['chef', 'Gorro de chef', 'head', 60], ['vikingo', 'Casco vikingo', 'head', 90], ['flores', 'Corona de flores', 'head', 60], ['audifonos', 'Audífonos', 'head', 70], ['aureola', 'Aureola', 'head', 120], ['conejo', 'Cintillo de conejo', 'head', 50], ['helice', 'Gorra con hélice', 'head', 60], ['pirata', 'Sombrero pirata', 'head', 80], ['tiara', 'Tiara', 'head', 100], ['navidad', 'Gorro navideño', 'head', 50], ['mono', 'Moño', 'head', 30]
+].map(([id, n, slot, cost]) => ({ id, n, slot, cost }));
+const WEAR_BY = Object.fromEntries(WEAR.map(w => [w.id, w]));
+// partes que en realidad eran ropa o accesorios (pedido del dueño): ya no salen como partes del cuerpo; quien las tenía recibe el accesorio (migración save.wear1)
+const WEAR_FROM_PART = { feet: { boot: 'botas', sock: 'calcetines', bunny: 'pantuflas', jet: 'cohete' }, hand: { glove: 'box', gauntlet: 'guantelete', mitten: 'miton' }, wing: { jet: 'propulsor' }, tip: { ribbon: 'monocola', bow: 'monocola', bell: 'cascabelcola' }, antenna: { bow: 'mono', balloon: 'globo' }, mouth: { mask: 'mascara' } };
+const WEAR_NAT = { feet: ['round', 'claw', 'hoof', 'flat', 'talon', 'pawpad', 'webbed'], hand: ['fist', 'claw', 'paw', 'finger', 'hook'], wing: ['bat', 'feather', 'bug', 'butterfly'], tip: ['spike', 'ball', 'heart', 'star', 'leaf', 'fin'], antenna: ['ball', 'glow', 'leaf', 'heart'], mouth: ['smile', 'fangs', 'teeth', 'tongue'] }; // lo que reciben en su lugar
+const WEAR_GRP = { feet: 'legs', hand: 'arms', wing: 'wings', tip: 'tail', antenna: 'antennae', mouth: 'mouth', anat: 'eyes' }; // a qué grupo de genes pertenece cada parte (para las crías)
+const ownsWear = id => (save.wardrobe || []).includes(id);
+function wearSlotsFor(rec) { return ['head']; }
+const LOOKS_NEW22 = { head: ['helm', 'blade'], pupil: ['laser', 'cyber', 'flame'], horn: ['dragon', 'bolt'], antenna: ['spark', 'radar'], tip: ['scythe', 'plasma'], wing: ['jet', 'blade'], hand: ['gauntlet'], feet: ['jet'], ear: ['blade'], mouth: ['mask', 'smirk'] }; // gen 22 (pedido del dueño): un set «cool»
+const LOOKS_NEW21 = { pupil: ['bubble', 'kira', 'doe', 'shoujo', 'galaxy', 'teary'] }; // gen 21 (pedido del dueño): más ojos tiernos
+const LOOKS_NEW20 = { head: ['bun'], torso: ['mochi'], pupil: ['starry', 'lovely'], ear: ['mouse', 'star'], antenna: ['cherry', 'balloon'], tip: ['flower', 'swirl'], horn: ['candy'], hand: ['bean'], feet: ['bunny'], wing: ['heart'], mouth: ['uwu'] }; // gen 20 (pedido del dueño): más partes tiernas
+const LOOKS_NEW19 = { head: ['mochi', 'kitty'], pupil: ['sparkle', 'glossy'], ear: ['bear', 'heart'], antenna: ['bow', 'sprout'], tip: ['pompom', 'ribbon'], wing: ['fairy'], mouth: ['blep'] }; // gen 19 (pedido del dueño): un set de partes tiernas
 const LOOKS_NEW13 = { wing: ['mech', 'bone', 'cloud'], head: ['bell', 'shield', 'peanut'], torso: ['tri', 'shield'] }; // gen 13 (pedido del dueño): alas, cabezas y cuerpos que faltaban
 const LOOKS_NEW12 = { pupil: ['triangle', 'keyhole', 'twin'], horn: ['unicorn', 'saw', 'trident'], antenna: ['bolt', 'pompom', 'orb'], ear: ['leaf', 'spiky', 'fan'], mouth: ['grin', 'vampire', 'stitch', 'kiss', 'trunk', 'tentacles'],
   hand: ['glove', 'hammer', 'sucker'], feet: ['flipper', 'stilt', 'cloud'], tip: ['arrow', 'sun', 'bone'] }; // gen 12 (pedido del dueño)
@@ -1187,11 +1247,14 @@ function applyPlan(g, seed, gen) {
   } else if (P.plan === 'octopus') { g.legs.pairs = 0; g.arms.pairs = 0; g.shoulders.size = 0; g.neck.len = 0; g.tents = { n: 8, len: P.len * 1.1, thick: P.th * 1.3, oct: true }; } // pulpo: 8 tentáculos repartidos por el suelo
 }
 // Gen 10 (pedido del dueño): más anatomías, también para las demás partes del cuerpo (orejas, alas, antenas, ojos, pies, manos, hombros, boca, cola, panza)
+const ANATOMY22 = ['cicatriz', 'tribal', 'musculoso', 'ojosbrillantes', 'parche']; // gen 22 (pedido del dueño): anatomías «cool»
+const ANATOMY20 = ['bebote', 'pecas', 'pestanas', 'orejitas', 'colita']; // gen 20 (pedido del dueño): más anatomías tiernas
+const ANATOMY19 = ['chibi', 'mofletes', 'ojazos', 'regordete', 'patitas']; // gen 19 (pedido del dueño): anatomías tiernas
 const ANATOMY10 = ['orejon', 'alon', 'antenudo', 'ojon', 'ojitos', 'paton', 'forzudo', 'hombrudo', 'bocon', 'colagruesa', 'cabecita', 'panzon'];
 function applyAnatomy9(g, seed, gen = 9) {
-  const r = rng((seed ^ (gen >= 10 ? 0x5be0cd19 : 0x9b05688c)) >>> 0), list = [], A = pickParts(seed, 'adult'); // se elige mirando las partes que tendrá de adulto (así es la misma en todas las etapas)
-  const need = { zancudo: A.legs, brazilargo: A.arms, colilargo: A.tail, cornudo: A.horns, orejon: A.ears, alon: A.wings, antenudo: A.antennae, paton: A.legs, forzudo: A.arms, hombrudo: A.shoulders && A.arms, colagruesa: A.tail, panzon: A.torso };
-  const ok = a => !(a in need) || need[a] > 0, pool = (gen >= 10 ? [...ANATOMY9, ...ANATOMY10] : ANATOMY9).filter(ok); // gen 9 sigue sorteando igual que antes
+  const r = rng((seed ^ (gen >= 22 ? 0xe9b5dba5 : gen >= 20 ? 0x94d049bb : gen >= 19 ? 0x28aed2a6 : gen >= 10 ? 0x5be0cd19 : 0x9b05688c)) >>> 0), list = [], A = pickParts(seed, 'adult'); // (gen 19: otro flujo, con las tiernas en la lista) // se elige mirando las partes que tendrá de adulto (así es la misma en todas las etapas)
+  const need = { zancudo: A.legs, brazilargo: A.arms, colilargo: A.tail, cornudo: A.horns, orejon: A.ears, alon: A.wings, antenudo: A.antennae, paton: A.legs, forzudo: A.arms, hombrudo: A.shoulders && A.arms, colagruesa: A.tail, panzon: A.torso, patitas: A.legs, orejitas: A.ears, colita: A.tail, parche: A.eyes };
+  const ok = a => !(a in need) || need[a] > 0, pool = (gen >= 22 ? [...ANATOMY9, ...ANATOMY10, ...ANATOMY19, ...ANATOMY20, ...ANATOMY22] : gen >= 20 ? [...ANATOMY9, ...ANATOMY10, ...ANATOMY19, ...ANATOMY20] : gen >= 19 ? [...ANATOMY9, ...ANATOMY10, ...ANATOMY19] : gen >= 10 ? [...ANATOMY9, ...ANATOMY10] : ANATOMY9).filter(ok); // gen 9 sigue sorteando igual que antes
   const u0 = r.f(0, 1), a0 = r.pick(pool); if (gen >= 16 ? Math.floor(u0 * (pool.length + 1)) < pool.length : u0 < 0.7) list.push(gen >= 16 ? pool[Math.floor(u0 * (pool.length + 1))] : a0); // gen 16: cada anatomía (y «ninguna») igual de probable
   if (list.length && r.f(0, 1) < 0.25) { const b = r.pick(pool); if (!list.includes(b)) list.push(b); }
   const sc = (o, ks, k) => { if (o) for (const q of ks) if (typeof o[q] === 'number') o[q] *= k; };
@@ -1216,9 +1279,24 @@ function applyAnatomy9(g, seed, gen = 9) {
     else if (a === 'bocon') { g.mouth.w = Math.min(0.9, g.mouth.w * 1.45); } // boca de oreja a oreja
     else if (a === 'colagruesa') { sc(g.tail, ['thick'], 1.8); } // cola gruesa
     else if (a === 'cabecita') { sc(g.head, ['w', 'h'], 0.7); } // cabeza chiquita
+    else if (a === 'chibi') { sc(g.head, ['w', 'h'], 1.45); for (const t of ['upper', 'mid', 'lower']) sc(g.torso[t], ['w', 'h'], 0.78); sc(g.arms, ['upper', 'fore'], 0.65); sc(g.legs, ['upper', 'lower'], 0.6); sc(g.feet, ['size'], 0.85); g.neck.len *= 0.4; if (!g.eyes.big) g.eyes.size *= 1.3; } // cabezota, cuerpito y patitas cortas
+    else if (a === 'mofletes') { g.blush = true; } // cachetes rosados
+    else if (a === 'ojazos') { if (!g.eyes.big) g.eyes.size = Math.min(g.eyes.size * 1.6, g.head.w * (g.eyes.count <= 1 ? 0.34 : g.eyes.count === 2 ? 0.23 : 0.17)); g.eyes.shine = true; } // ojos grandes y brillantes
+    else if (a === 'regordete') { for (const t of ['upper', 'mid', 'lower']) { sc(g.torso[t], ['w'], 1.35); sc(g.torso[t], ['h'], 1.12); } sc(g.arms, ['upper', 'fore'], 0.8); sc(g.legs, ['upper', 'lower'], 0.7); sc(g.arms, ['thick'], 1.25); sc(g.legs, ['thick'], 1.3); } // redondito
+    else if (a === 'patitas') { sc(g.legs, ['upper', 'lower'], 0.5); sc(g.feet, ['size'], 0.8); } // patitas cortitas
+    else if (a === 'bebote') { sc(g.head, ['w', 'h'], 1.25); for (const t of ['upper', 'mid', 'lower']) sc(g.torso[t], ['w', 'h'], 0.9); sc(g.arms, ['upper', 'fore'], 0.75); sc(g.legs, ['upper', 'lower'], 0.75); if (!g.eyes.big) g.eyes.size *= 1.35; } // proporciones de bebé
+    else if (a === 'pecas') { g.freckles = true; } // pecas en los cachetes
+    else if (a === 'pestanas') { g.lashes = true; } // pestañas
+    else if (a === 'orejitas') { if (g.ears) g.ears.size *= 0.6; } // orejas chiquitas
+    else if (a === 'colita') { g.tail.segs = Math.max(2, Math.round(g.tail.segs * 0.5)); sc(g.tail, ['thick'], 1.2); } // colita corta
+    else if (a === 'cicatriz') { g.scar = true; } // cicatriz sobre un ojo
+    else if (a === 'tribal') { g.tribal = true; } // marcas en la cara que brillan
+    else if (a === 'musculoso') { sc(g.torso.upper, ['w'], 1.3); sc(g.torso.mid, ['w'], 0.88); sc(g.arms, ['thick'], 1.4); sc(g.shoulders, ['size'], 1.4); sc(g.legs, ['thick'], 1.2); } // espalda ancha y brazos gruesos
+    else if (a === 'ojosbrillantes') { g.eyes.glow = true; } // ojos que brillan
+    else if (a === 'parche') { (g.accFrom = g.accFrom || {}).anat = 'parche'; } // (el parche ahora es un accesorio de la Tienda; pedido del dueño)
     else if (a === 'panzon') { const t = g.torso.lower || g.torso.mid || g.torso.upper; sc(t, ['w'], 1.55); sc(t, ['h'], 1.3); } // panza grande (el trozo de más abajo)
   }
-  if (list.includes('cabecita') && !g.eyes.big) { const n = g.eyes.count, mR = n <= 1 ? 0.5 : n === 2 ? 0.34 : n === 3 ? 0.3 : 0.24; g.eyes.size = Math.max(3, Math.min(g.eyes.size, g.head.w / 2 * mR, g.head.h / 2 * 0.42)); } // que los ojos quepan en la cabeza chica
+  if ((list.includes('cabecita') || list.includes('chibi') || list.includes('bebote')) && !g.eyes.big) { const n = g.eyes.count, mR = n <= 1 ? 0.5 : n === 2 ? 0.34 : n === 3 ? 0.3 : 0.24; g.eyes.size = Math.max(3, Math.min(g.eyes.size, g.head.w / 2 * mR, g.head.h / 2 * 0.42)); } // que los ojos quepan en la cabeza chica
   g.anatomy = list;
 }
 const LOOKS_NEW = { hand: ['hook', 'mitten'], feet: ['webbed', 'pawpad'], wing: ['crystal'], tip: ['leaf', 'star'], horn: ['twist', 'stub'], ear: ['elf', 'droopy'], antenna: ['star', 'feather'], mouth: ['zigzag', 'buck'], pupil: ['cross', 'moon'] }; // gen 6 (pedido del dueño): sólo los monstruos nuevos; los de antes se ven igual
@@ -1326,6 +1404,11 @@ function genome5(seed, stage, v6 = false) {
   if (v6 >= 9) { const r9 = rng((seed ^ 0x1f83d9ab) >>> 0); for (const k in LOOKS_NEW9) { const nn = LOOKS_NEW9[k].length, tot = LOOKS[k].length + (LOOKS_NEW[k] || []).length + (LOOKS_NEW7[k] || []).length + nn, u = r9.f(0, 1), q = r9.pick(LOOKS_NEW9[k]); if (u < nn / tot) look[k] = q; } } // gen 9: formas nuevas, con la misma chance que cada una de las otras
   if (v6 >= 12) { const r12 = rng((seed ^ 0x6c62272e) >>> 0); for (const k in LOOKS_NEW12) { const nn = LOOKS_NEW12[k].length, tot = LOOKS[k].length + (LOOKS_NEW[k] || []).length + (LOOKS_NEW7[k] || []).length + (LOOKS_NEW9[k] || []).length + nn, u = r12.f(0, 1), q = r12.pick(LOOKS_NEW12[k]); if (u < nn / tot) look[k] = q; } } // gen 12: más partes, con la misma chance que cada una de las otras
   if (v6 >= 13) { const r13 = rng((seed ^ 0x3a8c1d27) >>> 0); for (const k in LOOKS_NEW13) { const nn = LOOKS_NEW13[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12].reduce((t, T) => t + (T[k] || []).length, 0) + nn, u = r13.f(0, 1), q = r13.pick(LOOKS_NEW13[k]); if (u < nn / tot) look[k] = q; } } // gen 13
+  if (v6 >= 19) { const r19 = rng((seed ^ 0x2b7e1516) >>> 0); for (const k in LOOKS_NEW19) { const nn = LOOKS_NEW19[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12, LOOKS_NEW13].reduce((t, T) => t + (T[k] || []).length, 0) - (k === 'mouth' ? 1 : 0) /* (sin el besito) */ + nn, u = r19.f(0, 1), q = r19.pick(LOOKS_NEW19[k]); if (u < nn / tot) look[k] = q; } } // gen 19: partes tiernas, con la misma chance que cada una de las otras
+  if (v6 >= 20) { const r20 = rng((seed ^ 0x9e3779b9) >>> 0); for (const k in LOOKS_NEW20) { const nn = LOOKS_NEW20[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12, LOOKS_NEW13, LOOKS_NEW19].reduce((t, T) => t + (T[k] || []).length, 0) - (k === 'mouth' ? 1 : 0) + nn, u = r20.f(0, 1), q = r20.pick(LOOKS_NEW20[k]); if (u < nn / tot) look[k] = q; } } // gen 20: más partes tiernas, con la misma chance que cada una de las otras
+  if (v6 >= 21) { const r21 = rng((seed ^ 0x7137449a) >>> 0); for (const k in LOOKS_NEW21) { const nn = LOOKS_NEW21[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12, LOOKS_NEW13, LOOKS_NEW19, LOOKS_NEW20].reduce((t, T) => t + (T[k] || []).length, 0) + nn, u = r21.f(0, 1), q = r21.pick(LOOKS_NEW21[k]); if (u < nn / tot) look[k] = q; } } // gen 21: más ojos tiernos, con la misma chance que cada uno de los otros
+  if (v6 >= 22) { const r22 = rng((seed ^ 0xb5c0fbcf) >>> 0); for (const k in LOOKS_NEW22) { const nn = LOOKS_NEW22[k].length, tot = LOOKS[k].length + [LOOKS_NEW, LOOKS_NEW7, LOOKS_NEW9, LOOKS_NEW12, LOOKS_NEW13, LOOKS_NEW19, LOOKS_NEW20, LOOKS_NEW21].reduce((t, T) => t + (T[k] || []).length, 0) - (k === 'mouth' ? 1 : 0) + nn, u = r22.f(0, 1), q = r22.pick(LOOKS_NEW22[k]); if (u < nn / tot) look[k] = q; } } // gen 22: set «cool», con la misma chance que cada una de las otras
+  for (const k in WEAR_FROM_PART) if (WEAR_FROM_PART[k][look[k]]) { (g.accFrom = g.accFrom || {})[k] = look[k]; look[k] = WEAR_NAT[k][(seed >>> (3 + k.length)) % WEAR_NAT[k].length]; } // partes que en realidad eran ropa (pedido del dueño): ahora son accesorios de la Tienda; recibe una parte natural en su lugar
   if (look.mouth === 'kiss') look.mouth = ['grin', 'vampire', 'stitch', 'trunk', 'tentacles'][(seed >>> 3) % 5]; // la boca de besito se quitó (pedido del dueño): los que la tenían reciben otra de las nuevas
   const dims = { mid: { w: r.f(30, 80), h: r.f(16, 32) }, lower: { w: r.f(28, 80), h: r.f(16, 32) }, neck: r.f(8, 30), shoulder: r.f(7, 15), ear: r.f(0.28, 0.5), antLen: r.f(0.5, 0.95), eyeY: r.f(-0.35, 0.02), eyeSp: r.f(0.36, 0.52) };
   g.head.shape = look.head; g.torso.shape = look.torso; g.arms.hand = look.hand; g.feet.type = look.feet; g.wings.type = look.wing; g.tail.tip = look.tip; g.horns.style = look.horn;
@@ -1766,6 +1849,17 @@ function shapePath(ctx, shape, x, y, w, h) {
   } else if (shape === 'shield') { // escudo: arriba plano y abajo en punta
     ctx.moveTo(x - w / 2, y - h * 0.42); ctx.quadraticCurveTo(x - w / 2, y - h / 2, x - w * 0.4, y - h / 2); ctx.lineTo(x + w * 0.4, y - h / 2); ctx.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h * 0.42);
     ctx.bezierCurveTo(x + w / 2, y + h * 0.1, x + w * 0.2, y + h * 0.35, x, y + h / 2); ctx.bezierCurveTo(x - w * 0.2, y + h * 0.35, x - w / 2, y + h * 0.1, x - w / 2, y - h * 0.42); ctx.closePath();
+  } else if (shape === 'helm') { // casco: cúpula y mentón en punta
+    ctx.moveTo(x - w * 0.5, y + h * 0.1); ctx.bezierCurveTo(x - w * 0.5, y - h * 0.65, x + w * 0.5, y - h * 0.65, x + w * 0.5, y + h * 0.1); ctx.lineTo(x + w * 0.4, y + h * 0.4); ctx.lineTo(x, y + h * 0.52); ctx.lineTo(x - w * 0.4, y + h * 0.4); ctx.closePath();
+  } else if (shape === 'blade') { // angulosa, de cristal
+    ctx.moveTo(x, y - h * 0.5); ctx.lineTo(x + w * 0.42, y - h * 0.32); ctx.lineTo(x + w * 0.5, y + h * 0.12); ctx.lineTo(x + w * 0.22, y + h * 0.5); ctx.lineTo(x - w * 0.22, y + h * 0.5); ctx.lineTo(x - w * 0.5, y + h * 0.12); ctx.lineTo(x - w * 0.42, y - h * 0.32); ctx.closePath();
+  } else if (shape === 'bun') { // redonda con dos moñitos arriba
+    ctx.ellipse(x, y + h * 0.06, w / 2, h * 0.44, 0, 0, TAU); for (const sx of [-1, 1]) { ctx.moveTo(x + sx * w * 0.3 + h * 0.17, y - h * 0.36); ctx.arc(x + sx * w * 0.3, y - h * 0.36, h * 0.17, 0, TAU); }
+  } else if (shape === 'mochi') { // mochi: redondita y aplastada abajo
+    ctx.moveTo(x - w / 2, y + h * 0.15); ctx.bezierCurveTo(x - w / 2, y - h * 0.64, x + w / 2, y - h * 0.64, x + w / 2, y + h * 0.15); ctx.bezierCurveTo(x + w / 2, y + h * 0.52, x - w / 2, y + h * 0.52, x - w / 2, y + h * 0.15); ctx.closePath();
+  } else if (shape === 'kitty') { // redonda con dos puntitas de gato arriba
+    ctx.moveTo(x - w * 0.5, y + h * 0.05); ctx.bezierCurveTo(x - w * 0.5, y + h * 0.54, x + w * 0.5, y + h * 0.54, x + w * 0.5, y + h * 0.05);
+    ctx.lineTo(x + w * 0.47, y - h * 0.2); ctx.lineTo(x + w * 0.4, y - h * 0.62); ctx.lineTo(x + w * 0.16, y - h * 0.42); ctx.quadraticCurveTo(x, y - h * 0.48, x - w * 0.16, y - h * 0.42); ctx.lineTo(x - w * 0.4, y - h * 0.62); ctx.lineTo(x - w * 0.47, y - h * 0.2); ctx.closePath();
   } else if (shape === 'peanut') { // maní: dos bultos
     ctx.ellipse(x, y - h * 0.22, w * 0.42, h * 0.3, 0, Math.PI * 0.85, Math.PI * 2.15); ctx.ellipse(x, y + h * 0.2, w / 2, h * 0.31, 0, -Math.PI * 0.15, Math.PI * 1.15); ctx.closePath();
   } else if (shape === 'tri') { // hombros anchos y cintura angosta
@@ -1812,7 +1906,7 @@ let MID = 0;
 class Monster {
   constructor(rec) {
     this.id = ++MID; this.rec = rec;
-    this.g = recGenome(rec, rec.stage || 'adult'); if (rec.noArms) { this.g.arms.pairs = 0; this.g.shoulders.size = 0; } if (rec.broad) { const T = this.g.torso; for (const t of [T.upper, T.mid, T.lower]) if (t) { t.w *= rec.broad; t.h *= 1.25; } const H = this.g.head; H.w *= 0.6; H.h *= 0.6; this.g.eyes.size *= 0.6; if (this.g.horns) { this.g.horns.len *= 0.6; this.g.horns.width *= 0.6; } } // jefe: espalda ancha y cabeza más chica // (el jefe del fondo no tiene brazos propios: sus manos pelean en la arena)
+    this.g = recGenome(rec, rec.stage || 'adult'); if (rec.demo) { this.g.horns.count = 0; this.g.ears = null; if (this.g.antennae) this.g.antennae.count = 0; } /* monstruo de muestra de la ropa: cabeza despejada */ if (rec.noArms) { this.g.arms.pairs = 0; this.g.shoulders.size = 0; } if (rec.broad) { const T = this.g.torso; for (const t of [T.upper, T.mid, T.lower]) if (t) { t.w *= rec.broad; t.h *= 1.25; } const H = this.g.head; H.w *= 0.6; H.h *= 0.6; this.g.eyes.size *= 0.6; if (this.g.horns) { this.g.horns.len *= 0.6; this.g.horns.width *= 0.6; } } // jefe: espalda ancha y cabeza más chica // (el jefe del fondo no tiene brazos propios: sus manos pelean en la arena)
     this.name = rec.name || this.g.name;
     this.level = rec.level || 1;
     this.st = calcStats(this.g, this.level, rec.pts);
@@ -2759,6 +2853,8 @@ class Monster {
       }
       case 'mitten': ctx.beginPath(); ctx.arc(ha.x - uy * (a.sd || 1) * th * 1.1 + ux * th * 0.2, ha.y + ux * (a.sd || 1) * th * 1.1 + uy * th * 0.2, th * 0.55, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw); ctx.beginPath(); ctx.ellipse(ha.x + ux * th * 0.5, ha.y + uy * th * 0.5, th * 1.5, th * 1.15, Math.atan2(uy, ux), 0, TAU); fillStroke(ctx, C.accent, C.ol, lw); break; // mitón con pulgar
       case 'paw': ctx.beginPath(); ctx.arc(ha.x, ha.y, th * 0.85, 0, TAU); fillStroke(ctx, C.belly, C.ol, lw); break;
+      case 'gauntlet': { const cx = ha.x + ux * th * 0.4, cy = ha.y + uy * th * 0.4; for (const o of [-0.55, 0, 0.55]) { const c2 = Math.cos(o), s2 = Math.sin(o), vx = ux * c2 - uy * s2, vy = ux * s2 + uy * c2; hornPath(ctx, cx + vx * th * 0.8, cy + vy * th * 0.8, cx + vx * th * 1.9, cy + vy * th * 1.9, th * 0.42, 0); fillStroke(ctx, '#d9e2ec', C.ol, lw * 0.7); } ctx.beginPath(); ctx.arc(cx, cy, th * 1.15, 0, TAU); fillStroke(ctx, '#5b6475', C.ol, lw); ctx.beginPath(); ctx.arc(cx - ux * th * 0.3, cy - uy * th * 0.3, th * 0.45, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill(); break; } // guantelete con púas
+      case 'bean': { const cx = ha.x + ux * th * 0.3, cy = ha.y + uy * th * 0.3; ctx.beginPath(); ctx.arc(cx, cy, th * 1.05, 0, TAU); fillStroke(ctx, col, C.ol, lw); ctx.fillStyle = '#ff9fb8'; ctx.beginPath(); ctx.ellipse(cx + ux * th * 0.15, cy + uy * th * 0.15, th * 0.42, th * 0.34, Math.atan2(uy, ux), 0, TAU); ctx.fill(); for (const o of [-0.7, 0, 0.7]) { const c2 = Math.cos(o), s2 = Math.sin(o), vx = ux * c2 - uy * s2, vy = ux * s2 + uy * c2; ctx.beginPath(); ctx.arc(cx + vx * th * 0.72, cy + vy * th * 0.72, th * 0.17, 0, TAU); ctx.fill(); } break; } // patita con almohadillas
       case 'glove': { const cx = ha.x + ux * th * 0.5, cy = ha.y + uy * th * 0.5; ctx.beginPath(); ctx.ellipse(cx, cy, th * 1.35, th * 1.15, Math.atan2(uy, ux), 0, TAU); fillStroke(ctx, 'hsl(355,80%,52%)', C.ol, lw); ctx.beginPath(); ctx.arc(cx - uy * (a.sd || 1) * th * 1.0, cy + ux * (a.sd || 1) * th * 1.0, th * 0.5, 0, TAU); fillStroke(ctx, 'hsl(355,80%,52%)', C.ol, lw * 0.8); ctx.beginPath(); rrect(ctx, ha.x - th * 0.75, ha.y - th * 0.45, th * 1.5, th * 0.9, th * 0.2); fillStroke(ctx, C.white, C.ol, lw * 0.8); break; } // guante de boxeo
       case 'hammer': { const tx = ha.x + ux * th * 2.2, ty = ha.y + uy * th * 2.2, nx = -uy, ny = ux; ctx.beginPath(); ctx.moveTo(ha.x, ha.y); ctx.lineTo(tx, ty); ctx.lineWidth = th * 0.55 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.55; ctx.strokeStyle = '#8a5f3a'; ctx.stroke(); ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.atan2(ny, nx)); ctx.beginPath(); rrect(ctx, -th * 1.5, -th * 0.75, th * 3, th * 1.5, th * 0.3); fillStroke(ctx, '#8d8d9c', C.ol, lw); ctx.restore(); ctx.beginPath(); ctx.arc(ha.x, ha.y, th * 0.65, 0, TAU); fillStroke(ctx, col, C.ol, lw); break; } // martillo
       case 'sucker': { for (const o of [-0.6, -0.2, 0.2, 0.6]) { const c = Math.cos(o), sn = Math.sin(o), vx = ux * c - uy * sn, vy = ux * sn + uy * c, w = Math.sin(this.t * 4 + o * 3) * 0.2; ctx.beginPath(); ctx.moveTo(ha.x, ha.y); ctx.quadraticCurveTo(ha.x + vx * th * 1.2 - vy * th * w, ha.y + vy * th * 1.2 + vx * th * w, ha.x + vx * th * 1.9, ha.y + vy * th * 1.9); ctx.lineCap = 'round'; ctx.lineWidth = th * 0.55 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.55; ctx.strokeStyle = col; ctx.stroke(); ctx.beginPath(); ctx.arc(ha.x + vx * th * 1.25, ha.y + vy * th * 1.25, th * 0.16, 0, TAU); ctx.fillStyle = C.belly; ctx.fill(); } ctx.beginPath(); ctx.arc(ha.x, ha.y, th * 0.7, 0, TAU); fillStroke(ctx, col, C.ol, lw); break; } // ventosas de pulpo
@@ -2811,6 +2907,8 @@ class Monster {
         ctx.save(); rrect(ctx, fx - fs * 0.8 + L.sd * fs * 0.12, fy - fs * 0.48, fs * 1.6, fs * 0.92, fs * 0.45); fillStroke(ctx, C.white, C.ol, lw); ctx.clip();
         ctx.fillStyle = C.accent; for (let q = -2; q <= 2; q++) ctx.fillRect(fx - fs, fy - fs * 0.48 + (q + 2) * fs * 0.36, fs * 2, fs * 0.17); ctx.restore(); ctx.beginPath(); break;
       }
+      case 'jet': { const fl = 0.75 + 0.25 * Math.sin(this.t * 22 + fx); ctx.beginPath(); ctx.moveTo(fx - fs * 0.35, fy + fs * 0.35); ctx.lineTo(fx, fy + fs * (0.35 + 0.9 * fl)); ctx.lineTo(fx + fs * 0.35, fy + fs * 0.35); ctx.closePath(); const gr = ctx.createLinearGradient(fx, fy + fs * 0.35, fx, fy + fs * 1.25); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.5, '#ff9a20'); gr.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = gr; ctx.fill(); ctx.beginPath(); rrect(ctx, fx - fs * 0.7 + L.sd * fs * 0.12, fy - fs * 0.55, fs * 1.4, fs * 0.95, fs * 0.25); fillStroke(ctx, '#59606e', C.ol, lw); ctx.beginPath(); rrect(ctx, fx - fs * 0.45, fy + fs * 0.25, fs * 0.9, fs * 0.22, fs * 0.08); fillStroke(ctx, '#3a3f4a', C.ol, lw * 0.8); ctx.beginPath(); break; } // botas cohete
+      case 'bunny': { rrect(ctx, fx - fs * 0.8 + L.sd * fs * 0.12, fy - fs * 0.5, fs * 1.6, fs * 0.95, fs * 0.47); fillStroke(ctx, '#fff2f6', C.ol, lw); for (const o of [-0.25, 0.25]) { ctx.beginPath(); ctx.ellipse(fx + L.sd * fs * 0.12 + o * fs, fy - fs * 0.78, fs * 0.16, fs * 0.38, o * 0.6, 0, TAU); fillStroke(ctx, '#fff2f6', C.ol, lw * 0.8); } ctx.beginPath(); ctx.arc(fx + L.sd * fs * 0.55, fy - fs * 0.12, fs * 0.08, 0, TAU); ctx.fillStyle = C.ol; ctx.fill(); ctx.beginPath(); break; } // pantufla de conejito
       case 'pawpad': // pata con almohadillas
         ctx.ellipse(fx, fy, fs * 0.95, fs * 0.55, 0, 0, TAU); fillStroke(ctx, col, C.ol, lw);
         ctx.fillStyle = 'hsla(350,70%,80%,.95)'; ctx.beginPath(); ctx.ellipse(fx, fy + fs * 0.08, fs * 0.38, fs * 0.24, 0, 0, TAU); ctx.fill(); for (const o of [-0.55, 0, 0.55]) { ctx.beginPath(); ctx.arc(fx + o * fs * 0.85, fy - fs * 0.22, fs * 0.15, 0, TAU); ctx.fill(); } break;
@@ -2896,6 +2994,21 @@ class Monster {
       ctx.save(); ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.lineTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.lineTo(P(0.05, 0.4).x, P(0.05, 0.4).y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
       const bone = (a, c) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.lineCap = 'round'; ctx.lineWidth = L * 0.07 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = L * 0.07; ctx.strokeStyle = '#efe7d2'; ctx.stroke(); };
       bone(b, j); bone(j, t); bone(j, f1); bone(j, f2); ctx.beginPath(); ctx.arc(j.x, j.y, L * 0.06, 0, TAU); fillStroke(ctx, '#efe7d2', C.ol, lw * 0.8);
+    } else if (g.wings.type === 'jet') { // propulsor con llama
+      const a0 = Math.atan2(uy, ux), fl = 0.8 + 0.2 * Math.sin(this.t * 20 + b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a0);
+      ctx.beginPath(); ctx.moveTo(L * 0.55, -L * 0.1); ctx.lineTo(L * (0.55 + 0.4 * fl), 0); ctx.lineTo(L * 0.55, L * 0.1); ctx.closePath(); const gr = ctx.createLinearGradient(L * 0.55, 0, L * 0.95, 0); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.5, '#ff9a20'); gr.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = gr; ctx.fill();
+      ctx.beginPath(); rrect(ctx, 0, -L * 0.13, L * 0.55, L * 0.26, L * 0.08); fillStroke(ctx, '#59606e', C.ol, lw); ctx.beginPath(); rrect(ctx, L * 0.45, -L * 0.16, L * 0.12, L * 0.32, L * 0.04); fillStroke(ctx, '#3a3f4a', C.ol, lw); ctx.restore();
+    } else if (g.wings.type === 'blade') { // de espadas en abanico
+      const a0 = Math.atan2(uy, ux), sg = (ux * py - uy * px) > 0 ? 1 : -1; ctx.save(); ctx.translate(b.x, b.y);
+      for (let k = 0; k < 4; k++) { ctx.save(); ctx.rotate(a0 + sg * (k - 1.5) * 0.28); hornPath(ctx, 0, 0, L * (0.95 - k * 0.08), 0, L * 0.11, 0); fillStroke(ctx, '#cfd8e3', C.ol, lw * 0.8); ctx.beginPath(); ctx.moveTo(L * 0.1, 0); ctx.lineTo(L * (0.8 - k * 0.08), 0); ctx.lineWidth = lw * 0.5; ctx.strokeStyle = 'rgba(80,90,110,.6)'; ctx.stroke(); ctx.restore(); }
+      ctx.restore();
+    } else if (g.wings.type === 'heart') { // de corazón (la punta hacia el cuerpo)
+      const a0 = Math.atan2(uy, ux); ctx.save(); ctx.translate(b.x + ux * L * 0.5, b.y + uy * L * 0.5); ctx.rotate(a0 + Math.PI / 2); heartPath(ctx, 0, 0, L * 0.42); fillStroke(ctx, fill, C.ol, lw); ctx.restore();
+    } else if (g.wings.type === 'fairy') { // de hada: dos lóbulos redondos y translúcidos, con brillitos
+      const a0 = Math.atan2(uy, ux); ctx.save(); ctx.translate(b.x, b.y);
+      for (const [ro, k2] of [[-0.35, 1], [0.45, 0.7]]) { ctx.save(); ctx.rotate(a0 + ro); ctx.globalAlpha *= 0.78; ctx.beginPath(); ctx.ellipse(L * 0.5 * k2, 0, L * 0.55 * k2, L * 0.32 * k2, 0, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.8); ctx.restore(); }
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; for (let k = 0; k < 3; k++) { const an = a0 + (k - 1) * 0.35, rr = L * (0.35 + 0.18 * k), tw = 0.5 + 0.5 * Math.sin(this.t * 4 + k * 2); ctx.beginPath(); ctx.arc(Math.cos(an) * rr, Math.sin(an) * rr, L * 0.035 * (0.5 + tw), 0, TAU); ctx.fill(); }
+      ctx.restore();
     } else if (g.wings.type === 'cloud') { // de nubes
       for (let k = 4; k >= 0; k--) { const f = 0.15 + k * 0.2, rr = L * (0.26 - k * 0.035), q = { x: b.x + dx * f + px * L * 0.08 * Math.sin(this.t * 2 + k), y: b.y + dy * f + py * L * 0.08 * Math.sin(this.t * 2 + k) }; ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, TAU); fillStroke(ctx, k % 2 ? '#eef3ff' : '#ffffff', C.ol, lw * 0.9); }
     } else if (g.wings.type === 'leaf') { // hoja con nervaduras
@@ -2923,6 +3036,12 @@ class Monster {
     switch (this.g.tail.tip) {
       case 'spike': hornPath(ctx, b.x, b.y, b.x + ux * th * 2.4, b.y + uy * th * 2.4, th * 1.2, 0); fillStroke(ctx, C.horn, C.ol, lw); break;
       case 'ball': ctx.beginPath(); ctx.arc(b.x, b.y, th * 1.1, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw); break;
+      case 'scythe': { const nx = -uy, ny = ux, cx = b.x + ux * th * 0.4, cy = b.y + uy * th * 0.4; hornPath(ctx, cx, cy, cx + nx * th * 3 + ux * th * 1.2, cy + ny * th * 3 + uy * th * 1.2, th * 1.3, 1.1); fillStroke(ctx, '#d9e2ec', C.ol, lw); ctx.beginPath(); ctx.arc(b.x, b.y, th * 0.7, 0, TAU); fillStroke(ctx, '#59606e', C.ol, lw); break; } // hoja de guadaña
+      case 'plasma': { const cx = b.x + ux * th * 1.1, cy = b.y + uy * th * 1.1, pl = 1 + 0.15 * Math.sin(this.t * 7), gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, th * 2.2 * pl); gr.addColorStop(0, 'rgba(220,250,255,1)'); gr.addColorStop(0.35, 'rgba(80,210,255,.9)'); gr.addColorStop(1, 'rgba(80,120,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, th * 2.2 * pl, 0, TAU); ctx.fill(); break; } // bola de plasma
+      case 'flower': { const cx = b.x + ux * th * 1.2, cy = b.y + uy * th * 1.2, R = th * 0.95, sp = this.t * 0.6; for (let k = 0; k < 5; k++) { const an = sp + k * TAU / 5; ctx.beginPath(); ctx.arc(cx + Math.cos(an) * R, cy + Math.sin(an) * R, R * 0.7, 0, TAU); fillStroke(ctx, '#ffb3cf', C.ol, lw * 0.6); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.6, 0, TAU); fillStroke(ctx, '#ffd84a', C.ol, lw * 0.6); break; } // florcita
+      case 'swirl': { const cx = b.x + ux * th * 1.3, cy = b.y + uy * th * 1.3, a0 = Math.atan2(uy, ux); ctx.beginPath(); for (let i = 0; i <= 28; i++) { const f = i / 28, an = a0 + Math.PI + f * TAU * 1.6, rr = th * 1.3 * (1 - f * 0.85); i ? ctx.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr) : ctx.moveTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); } ctx.lineCap = 'round'; ctx.strokeStyle = C.ol; ctx.lineWidth = th * 0.55 + lw * 2; ctx.stroke(); ctx.strokeStyle = this.g.tail.accent ? C.accent : C.body; ctx.lineWidth = th * 0.55; ctx.stroke(); break; } // rulito
+      case 'pompom': { const cx = b.x + ux * th * 0.9, cy = b.y + uy * th * 0.9, R = th * 1.35; for (let k = 0; k < 8; k++) { const an = k * TAU / 8 + this.t * 0.4; ctx.beginPath(); ctx.arc(cx + Math.cos(an) * R * 0.45, cy + Math.sin(an) * R * 0.45, R * 0.6, 0, TAU); fillStroke(ctx, '#fff7fb', C.ol, lw * 0.6); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.75, 0, TAU); ctx.fillStyle = '#fff7fb'; ctx.fill(); break; } // colita de algodón
+      case 'ribbon': { const cx = b.x - ux * th * 0.3, cy = b.y - uy * th * 0.3, nx = -uy, ny = ux, R = th * 1.3; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 + ux * R * 0.9, cy + ny * sd * R * 1.6 + uy * R * 0.9, cx + nx * sd * R * 1.5, cy + ny * sd * R * 1.5); ctx.quadraticCurveTo(cx + nx * sd * R * 1.6 - ux * R * 0.9, cy + ny * sd * R * 1.6 - uy * R * 0.9, cx, cy); fillStroke(ctx, C.accent, C.ol, lw * 0.8); } ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.8); break; } // moño en la cola
       case 'arrow': { const cx = b.x + ux * th * 0.6, cy = b.y + uy * th * 0.6, nx = -uy, ny = ux; ctx.beginPath(); ctx.moveTo(cx + ux * th * 2.4, cy + uy * th * 2.4); ctx.lineTo(cx + nx * th * 1.4, cy + ny * th * 1.4); ctx.lineTo(cx + ux * th * 0.6, cy + uy * th * 0.6); ctx.lineTo(cx - nx * th * 1.4, cy - ny * th * 1.4); ctx.closePath(); fillStroke(ctx, C.accent, C.ol, lw); break; } // flecha (de diablito)
       case 'sun': { const cx = b.x + ux * th * 1.4, cy = b.y + uy * th * 1.4, sp = this.t * 1.2; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = sp + k * Math.PI / 8, rr = k % 2 ? th * 1.05 : th * 1.75; k ? ctx.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr) : ctx.moveTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); } ctx.closePath(); fillStroke(ctx, 'hsl(42,100%,58%)', C.ol, lw); ctx.beginPath(); ctx.arc(cx, cy, th * 0.8, 0, TAU); fillStroke(ctx, 'hsl(52,100%,70%)', C.ol, lw * 0.6); break; } // sol que gira
       case 'bone': { const cx = b.x + ux * th * 1.5, cy = b.y + uy * th * 1.5, nx = -uy, ny = ux, L2 = th * 1.2; ctx.beginPath(); ctx.moveTo(cx - ux * L2, cy - uy * L2); ctx.lineTo(cx + ux * L2, cy + uy * L2); ctx.lineCap = 'round'; ctx.lineWidth = th * 0.9 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = th * 0.9; ctx.strokeStyle = '#f3ecd8'; ctx.stroke(); for (const e2 of [-1, 1]) for (const o of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + ux * L2 * e2 + nx * th * 0.45 * o, cy + uy * L2 * e2 + ny * th * 0.45 * o, th * 0.5, 0, TAU); fillStroke(ctx, '#f3ecd8', C.ol, lw * 0.7); } break; } // hueso
@@ -2976,6 +3095,11 @@ class Monster {
       else if (type === 'leaf') { const L = Math.hypot(tp.x - b.x, tp.y - b.y), ang = Math.atan2(tp.y - b.y, tp.x - b.x) + Math.sin(this.t * 2 + e.sd) * 0.06; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.5, -W0 * 0.9, L * 1.05, 0); ctx.quadraticCurveTo(L * 0.5, W0 * 0.9, 0, 0); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.moveTo(L * 0.1, 0); ctx.lineTo(L * 0.9, 0); ctx.lineWidth = lw * 0.6; ctx.stroke(); ctx.restore(); } // hoja
       else if (type === 'spiky') { const L = Math.hypot(tp.x - b.x, tp.y - b.y), ang = Math.atan2(tp.y - b.y, tp.x - b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, -W0 * 0.55); for (let q = 1; q <= 3; q++) { ctx.lineTo(L * (q / 3), -W0 * 0.55 * (1 - q / 3) - W0 * 0.35); ctx.lineTo(L * (q / 3) - L * 0.12, -W0 * 0.1 * (1 - q / 3)); } ctx.lineTo(L * 1.05, 0); ctx.lineTo(L * 0.3, W0 * 0.5); ctx.lineTo(0, W0 * 0.55); ctx.closePath(); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.restore(); } // en púas
       else if (type === 'fan') { const ang = Math.atan2(tp.y - b.y, tp.x - b.x), L = Math.hypot(tp.x - b.x, tp.y - b.y) * 1.1, fl = Math.sin(this.t * 3 + e.sd) * 0.08; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, L, ang - 0.55 + fl, ang + 0.55 + fl); ctx.closePath(); fillStroke(ctx, C.accent, C.ol, lw); ctx.beginPath(); for (const o of [-0.3, 0, 0.3]) { ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(ang + o + fl) * L * 0.92, b.y + Math.sin(ang + o + fl) * L * 0.92); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); } // abanico (de pez)
+      else if (type === 'blade') { const bx2 = tp.x + e.sd * W0 * 0.9, by2 = tp.y + W0 * 0.5; hornPath(ctx, b.x, b.y, bx2, by2, W0 * 0.85, -0.55 * e.sd); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.moveTo(lerp(b.x, bx2, 0.2), lerp(b.y, by2, 0.2)); ctx.lineTo(lerp(b.x, bx2, 0.8), lerp(b.y, by2, 0.8)); ctx.lineWidth = lw; ctx.strokeStyle = C.accent; ctx.stroke(); } // afiladas hacia atrás
+      else if (type === 'mouse') { ctx.beginPath(); ctx.arc(tp.x, tp.y, W0 * 0.78, 0, TAU); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.arc(tp.x, tp.y + W0 * 0.05, W0 * 0.52, 0, TAU); ctx.fillStyle = inner; ctx.fill(); } // de ratoncito
+      else if (type === 'star') { const q = { x: lerp(b.x, tp.x, 0.7), y: lerp(b.y, tp.y, 0.7) }, R = W0 * 0.7; ctx.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.48 : R; i ? ctx.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr) : ctx.moveTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); } ctx.closePath(); ctx.lineJoin = 'round'; fillStroke(ctx, C.body, C.ol, lw * 1.2); } // de estrella
+      else if (type === 'bear') { const q = { x: lerp(b.x, tp.x, 0.6), y: lerp(b.y, tp.y, 0.6) }; ctx.beginPath(); ctx.arc(q.x, q.y, W0 * 0.5, 0, TAU); fillStroke(ctx, C.body, C.ol, lw * 1.2); ctx.beginPath(); ctx.arc(q.x, q.y + W0 * 0.06, W0 * 0.27, 0, TAU); ctx.fillStyle = inner; ctx.fill(); } // de osito
+      else if (type === 'heart') { const q = { x: lerp(b.x, tp.x, 0.75), y: lerp(b.y, tp.y, 0.75) }; heartPath(ctx, q.x, q.y, W0 * 0.62); fillStroke(ctx, C.body, C.ol, lw * 1.2); heartPath(ctx, q.x, q.y + W0 * 0.05, W0 * 0.34); ctx.fillStyle = inner; ctx.fill(); } // de corazón
       else if (type === 'droopy') { const sw = Math.sin(this.t * 2 + e.sd) * 0.08, ang = Math.PI / 2 - e.sd * (0.35 + sw), Lr = W0 * 1.9; ctx.save(); ctx.translate(b.x + e.sd * W0 * 0.3, b.y); ctx.rotate(ang); ctx.beginPath(); ctx.ellipse(Lr / 2, 0, Lr / 2 + W0 * 0.1, W0 * 0.5, 0, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 1.2); ctx.restore(); } // caída, como de perro
       else { hornPath(ctx, b.x, b.y, tp.x, tp.y, W0 * 1.2, 0.5 * e.sd); fillStroke(ctx, C.accent, C.ol, lw); ctx.beginPath(); for (const q of [0.35, 0.65]) { ctx.moveTo(b.x, b.y); ctx.lineTo(lerp(b.x, tp.x, 0.9) + (tp.y - b.y) * (q - 0.5) * 0.5, lerp(b.y, tp.y, 0.9) - (tp.x - b.x) * (q - 0.5) * 0.5); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); }
     }
@@ -2995,6 +3119,12 @@ class Monster {
       else if (g.antennae.tip === 'orb') { const a2 = this.t * 2 + a.i; ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 1.1, 0, TAU); fillStroke(ctx, 'hsla(200,90%,80%,.85)', C.ol, lw * 0.7); ctx.beginPath(); ctx.ellipse(p2.x, p2.y, r * 2, r * 0.6, 0.4, 0, TAU); ctx.lineWidth = lw * 0.7; ctx.strokeStyle = C.accent; ctx.stroke(); ctx.beginPath(); ctx.arc(p2.x + Math.cos(a2) * r * 2, p2.y + Math.sin(a2) * r * 0.6 + Math.cos(a2) * r * 0.8, r * 0.35, 0, TAU); ctx.fillStyle = C.accent; ctx.fill(); } // esfera con anillo y lunita que gira
       else if (g.antennae.tip === 'bulb') { const on = Math.sin(this.t * 3 + a.i) > -0.3; if (on) { ctx.fillStyle = 'rgba(255,240,150,.35)'; ctx.beginPath(); ctx.arc(p2.x, p2.y - r * 0.4, r * 2.6, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(p2.x, p2.y - r * 0.4, r * 1.25, 0, TAU); fillStroke(ctx, on ? '#fff3a6' : '#c9c2a0', C.ol, lw * 0.7); ctx.beginPath(); rrect(ctx, p2.x - r * 0.6, p2.y + r * 0.6, r * 1.2, r * 0.7, r * 0.2); fillStroke(ctx, '#9a9aa8', C.ol, lw * 0.6); } // ampolleta que parpadea
       else if (g.antennae.tip === 'flower') { const sp = this.t * 0.8 + a.i; for (let k = 0; k < 5; k++) { const an = sp + k * TAU / 5; ctx.beginPath(); ctx.arc(p2.x + Math.cos(an) * r * 1.05, p2.y + Math.sin(an) * r * 1.05, r * 0.8, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.6); } ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 0.75, 0, TAU); fillStroke(ctx, 'hsl(48,95%,60%)', C.ol, lw * 0.6); } // flor
+      else if (g.antennae.tip === 'spark') { const pl = 0.6 + 0.4 * Math.sin(this.t * 12 + a.i); ctx.fillStyle = `rgba(90,220,255,${0.35 * pl})`; ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 2.2, 0, TAU); ctx.fill(); ctx.beginPath(); for (let k = 0; k < 3; k++) { const an = k * TAU / 3 + Math.floor(this.t * 10) * 1.3; let px = p2.x, py = p2.y; ctx.moveTo(px, py); for (let q = 1; q <= 3; q++) { px = p2.x + Math.cos(an + (q % 2 ? 0.5 : -0.5)) * r * q * 0.8; py = p2.y + Math.sin(an + (q % 2 ? 0.5 : -0.5)) * r * q * 0.8; ctx.lineTo(px, py); } } ctx.strokeStyle = '#bff4ff'; ctx.lineWidth = lw * 0.7; ctx.stroke(); ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 0.8, 0, TAU); fillStroke(ctx, '#e8fbff', C.ol, lw * 0.6); } // chispas eléctricas
+      else if (g.antennae.tip === 'radar') { const sw = Math.sin(this.t * 1.2 + a.i) * 0.6; ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(sw - Math.PI / 2); ctx.beginPath(); ctx.arc(0, 0, r * 1.8, -Math.PI / 2, Math.PI / 2); ctx.closePath(); fillStroke(ctx, '#c9d2de', C.ol, lw * 0.7); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 1.4, 0); ctx.lineWidth = lw * 0.7; ctx.stroke(); ctx.beginPath(); ctx.arc(r * 1.4, 0, r * 0.35, 0, TAU); ctx.fillStyle = '#ff4d4d'; ctx.fill(); ctx.restore(); } // antena de radar que gira
+      else if (g.antennae.tip === 'cherry') { const sw = Math.sin(this.t * 2 + a.i) * r * 0.4; ctx.beginPath(); for (const sd of [-1, 1]) { ctx.moveTo(p2.x, p2.y); ctx.quadraticCurveTo(p2.x + sd * r * 0.6, p2.y + r * 0.6, p2.x + sd * r * 1.2 + sw, p2.y + r * 1.8); } ctx.lineWidth = lw * 0.8; ctx.strokeStyle = 'hsl(110,45%,35%)'; ctx.stroke(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(p2.x + sd * r * 1.2 + sw, p2.y + r * 2.4, r * 0.9, 0, TAU); fillStroke(ctx, '#ff3b5c', C.ol, lw * 0.7); } } // cerezas
+      else if (g.antennae.tip === 'balloon') { const sw = Math.sin(this.t * 1.6 + a.i) * r * 0.8, top = { x: p2.x + sw, y: p2.y - r * 3.6 }; ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.quadraticCurveTo(p2.x - sw * 0.5, p2.y - r * 1.8, top.x, top.y); ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); heartPath(ctx, top.x, top.y - r * 1.2, r * 1.5); fillStroke(ctx, C.accent, C.ol, lw * 0.7); } // globito de corazón
+      else if (g.antennae.tip === 'bow') { const R = r * 1.5, sw = Math.sin(this.t * 2 + a.i) * 0.08; ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(sw); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sd * R * 1.4, -R * 0.9, sd * R * 1.3, 0); ctx.quadraticCurveTo(sd * R * 1.4, R * 0.9, 0, 0); fillStroke(ctx, C.accent, C.ol, lw * 0.7); } ctx.beginPath(); ctx.arc(0, 0, R * 0.38, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.7); ctx.restore(); } // moño
+      else if (g.antennae.tip === 'sprout') { const sw = Math.sin(this.t * 2.2 + a.i) * 0.15; ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(sw); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sd * r * 1.2, -r * 1.9, sd * r * 2.6, -r * 0.9); ctx.quadraticCurveTo(sd * r * 1.3, -r * 0.2, 0, 0); fillStroke(ctx, 'hsl(110,55%,52%)', C.ol, lw * 0.7); } ctx.restore(); } // brotecito
       else if (g.antennae.tip === 'feather') { const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x); ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(ang); ctx.beginPath(); ctx.ellipse(r * 1.6, 0, r * 2.2, r * 0.9, 0, 0, TAU); fillStroke(ctx, C.wingL, C.ol, lw * 0.6); ctx.beginPath(); ctx.moveTo(-r * 0.4, 0); ctx.lineTo(r * 3.6, 0); for (let q = 0; q < 4; q++) { ctx.moveTo(r * (0.4 + q * 0.8), 0); ctx.lineTo(r * (0.9 + q * 0.8), -r * 0.7); ctx.moveTo(r * (0.4 + q * 0.8), 0); ctx.lineTo(r * (0.9 + q * 0.8), r * 0.7); } ctx.lineWidth = lw * 0.5; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.restore(); }
       else { ctx.beginPath(); ctx.arc(p2.x, p2.y, r, 0, TAU); fillStroke(ctx, C.accent, C.ol, lw * 0.7); }
     }
@@ -3012,6 +3142,9 @@ class Monster {
         ctx.lineJoin = 'round'; fillStroke(ctx, C.horn, C.ol, lw);
         continue;
       }
+      if (style === 'dragon') { const ex2 = tip.x + sd * g.horns.len * 0.4 * s, ey2 = tip.y + g.horns.len * 0.18 * s; hornPath(ctx, bx, by, ex2, ey2, g.horns.width * s * 1.3, 0.9 * sd); fillStroke(ctx, C.horn, C.ol, lw); ctx.beginPath(); for (const f of [0.3, 0.5, 0.7]) { const px = lerp(bx, ex2, f), py = lerp(by, ey2, f); ctx.moveTo(px - g.horns.width * s * 0.35, py); ctx.lineTo(px + g.horns.width * s * 0.35, py - g.horns.width * s * 0.25); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = C.ol; ctx.stroke(); continue; } // de dragón, hacia atrás con anillos
+      if (style === 'bolt') { const dx = tip.x - bx, dy = tip.y - by, W = g.horns.width * s * 0.9; ctx.beginPath(); ctx.moveTo(bx - W * 0.5, by); ctx.lineTo(bx + dx * 0.45 + W * 0.6, by + dy * 0.45); ctx.lineTo(bx + dx * 0.5 - W * 0.2, by + dy * 0.5); ctx.lineTo(tip.x, tip.y); ctx.lineTo(bx + dx * 0.55 - W * 0.75, by + dy * 0.6); ctx.lineTo(bx + dx * 0.5 + W * 0.15, by + dy * 0.55); ctx.lineTo(bx + W * 0.5, by); ctx.closePath(); ctx.lineJoin = 'round'; fillStroke(ctx, '#ffe14a', C.ol, lw); continue; } // de rayo
+      if (style === 'candy') { const W = g.horns.width * s * 0.9; hornPath(ctx, bx, by, tip.x, tip.y, W, 0.4 * sd); fillStroke(ctx, '#fff4f4', C.ol, lw); ctx.save(); ctx.clip(); ctx.strokeStyle = '#ff5a7a'; ctx.lineWidth = W * 0.35; const dx = tip.x - bx, dy = tip.y - by, LL = Math.hypot(dx, dy) || 1, nx = -dy / LL, ny = dx / LL; for (let q = 0; q < 6; q++) { const f = q / 5, px = bx + dx * f, py = by + dy * f; ctx.beginPath(); ctx.moveTo(px - nx * W - dx / LL * W * 0.6, py - ny * W - dy / LL * W * 0.6); ctx.lineTo(px + nx * W + dx / LL * W * 0.6, py + ny * W + dy / LL * W * 0.6); ctx.stroke(); } ctx.restore(); ctx.beginPath(); continue; } // de bastón de caramelo
       if (style === 'knob') { const kx = lerp(bx, tip.x, 0.8), ky = lerp(by, tip.y, 0.8); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(kx, ky); ctx.lineCap = 'round'; ctx.strokeStyle = C.ol; ctx.lineWidth = g.horns.width * s * 0.5 + lw * 2; ctx.stroke(); ctx.strokeStyle = C.horn; ctx.lineWidth = g.horns.width * s * 0.5; ctx.stroke(); ctx.beginPath(); ctx.arc(kx, ky, g.horns.width * s * 0.85, 0, TAU); fillStroke(ctx, C.horn, C.ol, lw); continue; } // palito con bolita
       if (style === 'crescent') { hornPath(ctx, bx, by, tip.x - sd * g.horns.len * 0.25 * s, tip.y, g.horns.width * s * 1.7, 1.5 * sd); fillStroke(ctx, C.horn, C.ol, lw); continue; } // media luna, ancho y muy curvo
       if (style === 'stub') { const sx = lerp(bx, tip.x, 0.38), sy = lerp(by, tip.y, 0.38); ctx.beginPath(); ctx.ellipse((bx + sx) / 2, (by + sy) / 2, g.horns.width * s * 0.75, Math.hypot(sx - bx, sy - by) * 0.6 + g.horns.width * s * 0.3, Math.atan2(sy - by, sx - bx) - Math.PI / 2, 0, TAU); fillStroke(ctx, C.horn, C.ol, lw); continue; } // muñón corto y redondo
@@ -3034,7 +3167,7 @@ class Monster {
       ctx.save(); shapePath(ctx, g.head.shape, 0, 0, W, H); ctx.clip();
       ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.beginPath(); ctx.ellipse(0, hh * 0.55, hw * 1.1, hh * 0.6, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.ellipse(-hw * 0.25, -hh * 0.45, hw * 0.35, hh * 0.18, -0.3, 0, TAU); ctx.fill();
-      ctx.restore(); ctx.restore(); return;
+      ctx.restore(); this.drawWearHead(ctx, hw, hh, C, lw, true); ctx.restore(); return;
     }
 
     // ---------- Expresión ----------
@@ -3049,6 +3182,7 @@ class Monster {
 
     for (const e of g.eyes.pos) {
       const ex = e[0] * hw, ey = e[1] * hh, side = ex < -0.01 ? -1 : ex > 0.01 ? 1 : 0;
+      if (g.eyes.glow && E !== 'ko' && E !== 'sleep') { const gl = ctx.createRadialGradient(ex, ey, er * 0.6, ex, ey, er * 2); gl.addColorStop(0, hsl(g.pal.accent, 15, 0.55)); gl.addColorStop(1, hsl(g.pal.accent, 15, 0)); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(ex, ey, er * 2, 0, TAU); ctx.fill(); } // «ojos brillantes»
       if (e === bruiseEye) { ctx.beginPath(); ctx.ellipse(ex + er * 0.08, ey + er * 0.12, er * 1.5, er * 1.35, 0, 0, TAU); ctx.fillStyle = 'rgba(110,55,150,.5)'; ctx.fill(); }
       ctx.lineWidth = lw * 1.3; ctx.strokeStyle = C.ol; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (E === 'ko') { // ojos en X
@@ -3074,7 +3208,8 @@ class Monster {
         if (g.eyes.pupils === 1) this.drawPupil(ctx, ex + lx, ey + ly, pr, C);
         else if (g.eyes.pupils === 2) { this.drawPupil(ctx, ex + lx - pr * 0.55, ey + ly, pr * 0.65, C); this.drawPupil(ctx, ex + lx + pr * 0.55, ey + ly, pr * 0.65, C); }
         ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(ex - er * 0.35, ey - er * 0.38, er * 0.22, 0, TAU); ctx.fill();
-        if (E === 'energetic') { ctx.beginPath(); ctx.arc(ex + er * 0.3, ey + er * 0.28, er * 0.12, 0, TAU); ctx.fill(); } // ojos con brillo extra
+        if (E === 'energetic' || g.eyes.shine) { ctx.beginPath(); ctx.arc(ex + er * 0.3, ey + er * 0.28, er * 0.12, 0, TAU); ctx.fill(); } // ojos con brillo extra
+        if (g.eyes.shine) { ctx.beginPath(); ctx.arc(ex - er * 0.12, ey - er * 0.55, er * 0.09, 0, TAU); ctx.fill(); } // «ojazos»: un brillito más
       }
       const lid = lidDef ? [lidDef[0], lidDef[1] * -side] : (g.eyes.lid && E === 'neutral' ? [-0.45, g.eyes.lidAng * (ex < 0 ? 1 : -1)] : null);
       if (lid) {
@@ -3083,6 +3218,7 @@ class Monster {
         ctx.beginPath(); ctx.moveTo(-er * 1.5, lid[0] * er); ctx.lineTo(er * 1.5, lid[0] * er); ctx.lineWidth = lw * 1.2; ctx.strokeStyle = C.ol; ctx.stroke();
       }
       ctx.restore();
+      if (g.lashes) { ctx.beginPath(); const sd2 = ex >= 0 ? 1 : -1; for (const a2 of [-1.25, -0.9, -0.55]) { const an = sd2 > 0 ? a2 : Math.PI - a2; ctx.moveTo(ex + Math.cos(an) * er, ey + Math.sin(an) * er); ctx.lineTo(ex + Math.cos(an) * er * 1.45, ey + Math.sin(an) * er * 1.45); } ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); } // «pestañas»
       // cejas
       if (E === 'angry' || E === 'scared' || E === 'sad' || E === 'surprised') {
         const ang = E === 'angry' ? -side * 0.5 : E === 'surprised' ? 0 : side * 0.45;
@@ -3095,6 +3231,10 @@ class Monster {
 
     // ---------- Boca ----------
     const my = g.mouth.y * hh, mw = g.mouth.w * hw;
+    if (g.blush) { ctx.fillStyle = 'rgba(255,120,150,.45)'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * hw * 0.56, my - hh * 0.14, hw * 0.17, hh * 0.09, 0, 0, TAU); ctx.fill(); } } // «mofletes»: cachetes rosados
+    if (g.scar) { ctx.save(); ctx.beginPath(); ctx.moveTo(hw * 0.12, -hh * 0.5); ctx.lineTo(hw * 0.52, -hh * 0.02); ctx.lineWidth = lw * 1.4; ctx.strokeStyle = 'rgba(140,50,55,.85)'; ctx.stroke(); ctx.beginPath(); for (const f of [0.25, 0.5, 0.75]) { const px = lerp(hw * 0.12, hw * 0.52, f), py = lerp(-hh * 0.5, -hh * 0.02, f); ctx.moveTo(px - hw * 0.05, py + hh * 0.04); ctx.lineTo(px + hw * 0.05, py - hh * 0.04); } ctx.lineWidth = lw * 0.8; ctx.stroke(); ctx.restore(); } // «cicatriz»
+    if (g.tribal) { const pl = 0.65 + 0.35 * Math.sin(this.t * 2.5); ctx.save(); ctx.strokeStyle = hsl(g.pal.accent, 15, 0.9 * pl); ctx.lineWidth = lw * 1.3; ctx.lineCap = 'round'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * hw * 0.36, my - hh * 0.26); ctx.lineTo(sx * hw * 0.5, my - hh * 0.16); ctx.lineTo(sx * hw * 0.36, my - hh * 0.06); ctx.moveTo(sx * hw * 0.58, my - hh * 0.26); ctx.lineTo(sx * hw * 0.72, my - hh * 0.16); ctx.stroke(); } ctx.restore(); } // «tribal»: marcas que brillan
+    if (g.freckles) { ctx.fillStyle = 'rgba(150,80,60,.55)'; for (const sx of [-1, 1]) for (const [ox, oy] of [[0.5, -0.17], [0.6, -0.11], [0.68, -0.18]]) { ctx.beginPath(); ctx.arc(sx * hw * ox, my + hh * oy, Math.max(0.8, hw * 0.028), 0, TAU); ctx.fill(); } } // «pecas»
     const calm = typeof scene === 'undefined' || scene !== 'battle', lineM = !MOUTH_SPECIAL.includes(g.mouth.type);
     const keepM = !lineM; // las bocas de línea cambian con la expresión (fuera y dentro de la pelea); las especiales (pico y mandíbulas) no cambian ni se mueven nunca (pedido del dueño)
     const Em = keepM ? 'neutral' : E;
@@ -3200,6 +3340,19 @@ class Monster {
           ctx.beginPath(); ctx.moveTo(-mw * 0.85, my); ctx.quadraticCurveTo(0, my + mw * (0.2 + o * 0.5), mw * 0.85, my); ctx.stroke();
           ctx.beginPath(); for (let q = -2; q <= 2; q++) { const x = q * mw * 0.32, y = my + mw * 0.1 * (1 - (q / 2.5) ** 2); ctx.moveTo(x - mw * 0.06, y - mw * 0.16); ctx.lineTo(x + mw * 0.06, y + mw * 0.16); } ctx.lineWidth = lw * 0.8; ctx.stroke(); break;
         }
+        case 'mask': { // máscara que tapa la boca (no cambia con la expresión)
+          rrect(ctx, -mw * 1.3, my - mw * 0.45, mw * 2.6, mw * 0.95, mw * 0.32); fillStroke(ctx, '#2b2f3a', C.ol, lw); ctx.beginPath(); for (const q of [-0.5, 0, 0.5]) { ctx.moveTo(q * mw, my - mw * 0.15); ctx.lineTo(q * mw, my + mw * 0.25); } ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = lw * 0.8; ctx.stroke(); ctx.strokeStyle = C.ol; ctx.lineWidth = lw * 1.2; break;
+        }
+        case 'smirk': { // sonrisa de lado con un colmillo (no cambia con la expresión)
+          ctx.beginPath(); ctx.moveTo(-mw * 0.5, my + mw * 0.02); ctx.quadraticCurveTo(mw * 0.1, my + mw * 0.18, mw * 0.55, my - mw * 0.18); ctx.stroke(); ctx.beginPath(); ctx.moveTo(mw * 0.22, my + mw * 0.06); ctx.lineTo(mw * 0.3, my + mw * 0.32); ctx.lineTo(mw * 0.38, my + mw * 0.02); ctx.closePath(); fillStroke(ctx, C.white, C.ol, lw * 0.7); break;
+        }
+        case 'uwu': { // boquita en «w» (no cambia con la expresión)
+          ctx.beginPath(); ctx.moveTo(-mw * 0.42, my - mw * 0.06); ctx.quadraticCurveTo(-mw * 0.21, my + mw * 0.28, 0, my); ctx.quadraticCurveTo(mw * 0.21, my + mw * 0.28, mw * 0.42, my - mw * 0.06); ctx.stroke(); break;
+        }
+        case 'blep': { // boquita de gato con la lengua afuera (no cambia con la expresión)
+          const tg = Math.sin(this.t * 2) * mw * 0.02; ctx.beginPath(); ctx.ellipse(0, my + mw * 0.14, mw * 0.15, mw * 0.2 + tg, 0, 0, Math.PI); ctx.fillStyle = '#ff8fab'; ctx.fill(); ctx.lineWidth = lw * 0.8; ctx.stroke(); ctx.lineWidth = lw * 1.2;
+          ctx.beginPath(); ctx.arc(-mw * 0.2, my, mw * 0.2, 0, Math.PI); ctx.moveTo(mw * 0.4, my); ctx.arc(mw * 0.2, my, mw * 0.2, 0, Math.PI); ctx.stroke(); break;
+        }
         case 'trunk': { // trompa (no cambia con la expresión)
           const L2 = mw * 1.6, sw = Math.sin(this.t * 1.8) * mw * 0.18; ctx.beginPath(); ctx.moveTo(-mw * 0.28, my - mw * 0.3); ctx.quadraticCurveTo(-mw * 0.32 + sw * 0.5, my + L2 * 0.6, mw * 0.25 + sw, my + L2); ctx.lineTo(mw * 0.55 + sw, my + L2 * 0.9); ctx.quadraticCurveTo(mw * 0.1 + sw * 0.5, my + L2 * 0.55, mw * 0.28, my - mw * 0.3); ctx.closePath(); fillStroke(ctx, C.body, C.ol, lw);
           ctx.beginPath(); for (const f of [0.35, 0.55, 0.75]) { ctx.moveTo(-mw * 0.25 + f * mw * 0.2 + sw * f, my + L2 * f * 0.9); ctx.lineTo(mw * 0.22 + f * mw * 0.15 + sw * f, my + L2 * f * 0.85); } ctx.lineWidth = lw * 0.5; ctx.stroke(); break; // se mece levemente (pedido del dueño)
@@ -3276,9 +3429,41 @@ class Monster {
       ctx.font = `900 ${Math.max(10, hh * 0.9).toFixed(0)}px system-ui`; ctx.textAlign = 'center';
       ctx.lineWidth = lw * 1.5; ctx.strokeStyle = C.ol; ctx.strokeText('!', hw * 0.85, -hh * 0.95); ctx.fillStyle = '#ffe066'; ctx.fillText('!', hw * 0.85, -hh * 0.95);
     }
+    this.drawWearHead(ctx, hw, hh, C, lw, false);
     ctx.restore();
   }
 
+  // ---------- Ropa y accesorios (pedido del dueño) ----------
+  wearStar(ctx, x, y, R, n = 5) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const an = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? R * 0.45 : R; i ? ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr) : ctx.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); }
+  drawWearHead(ctx, hw, hh, C, lw, back) { // sombreros (también de espaldas) y lo de la cara (en el marco de la cabeza: centro 0,0)
+    const W = this.rec && this.rec.outfit; if (!W) return;
+    const F = c => fillStroke(ctx, c, C.ol, lw), R = hw, y0 = -hh * 0.82, t = this.t, g = this.g, s = this.s;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const id = WEAR_BY[W.head] ? W.head : null; // (sólo gorros: pedido del dueño)
+    if (id) {
+      if (id === 'copa') { ctx.beginPath(); ctx.ellipse(0, y0, R * 0.85, R * 0.13, 0, 0, TAU); F('#25212e'); ctx.beginPath(); rrect(ctx, -R * 0.5, y0 - R * 0.85, R, R * 0.85, R * 0.08); F('#25212e'); ctx.fillStyle = '#d2324a'; ctx.fillRect(-R * 0.5 + lw, y0 - R * 0.26, R - lw * 2, R * 0.14); }
+      else if (id === 'gorra' || id === 'helice') { ctx.beginPath(); ctx.ellipse(R * 0.5, y0 + R * 0.1, R * 0.55, R * 0.12, 0, 0, TAU); F(id === 'gorra' ? '#2f6fd6' : '#e8495f'); ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.12, R * 0.78, R * 0.62, 0, Math.PI, TAU); ctx.closePath(); F(id === 'gorra' ? '#3d86f2' : '#ffd84a');
+        if (id === 'helice') { ctx.save(); ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.12, R * 0.78, R * 0.62, 0, Math.PI, TAU); ctx.clip(); ctx.fillStyle = '#e8495f'; ctx.fillRect(-R * 0.15, y0 - R * 0.6, R * 0.3, R * 0.75); ctx.fillStyle = '#3d86f2'; ctx.fillRect(-R * 0.6, y0 - R * 0.6, R * 0.22, R * 0.75); ctx.fillRect(R * 0.38, y0 - R * 0.6, R * 0.22, R * 0.75); ctx.restore();
+          ctx.beginPath(); ctx.moveTo(0, y0 - R * 0.5); ctx.lineTo(0, y0 - R * 0.72); ctx.lineWidth = lw * 1.4; ctx.strokeStyle = C.ol; ctx.stroke(); const a = t * 14; for (const sd of [-1, 1]) { const w = R * 0.42 * Math.abs(Math.cos(a)) + R * 0.04; ctx.beginPath(); ctx.ellipse(sd * w * 0.55 * Math.sign(Math.cos(a) || 1), y0 - R * 0.74, w * 0.55, R * 0.07, 0, 0, TAU); F(sd > 0 ? '#3d86f2' : '#e8495f'); } }
+        else { ctx.beginPath(); ctx.arc(0, y0 - R * 0.5, R * 0.08, 0, TAU); F('#2f6fd6'); } }
+      else if (id === 'lana') { ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.8, R * 0.7, 0, Math.PI, TAU); ctx.closePath(); F('#e94f6f'); ctx.beginPath(); rrect(ctx, -R * 0.84, y0 + R * 0.02, R * 1.68, R * 0.26, R * 0.12); F('#f6d7df'); ctx.beginPath(); ctx.arc(0, y0 - R * 0.6, R * 0.2, 0, TAU); F('#fff'); }
+      else if (id === 'corona') { ctx.beginPath(); ctx.moveTo(-R * 0.6, y0 + R * 0.12); ctx.lineTo(-R * 0.6, y0 - R * 0.35); ctx.lineTo(-R * 0.3, y0 - R * 0.08); ctx.lineTo(0, y0 - R * 0.5); ctx.lineTo(R * 0.3, y0 - R * 0.08); ctx.lineTo(R * 0.6, y0 - R * 0.35); ctx.lineTo(R * 0.6, y0 + R * 0.12); ctx.closePath(); F('#ffcf3a'); for (const [x, c] of [[0, '#e8364f'], [-R * 0.36, '#3db4ff'], [R * 0.36, '#3db4ff']]) { ctx.beginPath(); ctx.arc(x, y0 + R * 0.0, R * 0.08, 0, TAU); ctx.fillStyle = c; ctx.fill(); } }
+      else if (id === 'mago') { ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.05, R * 0.9, R * 0.16, 0, 0, TAU); F('#5a3fb0'); ctx.beginPath(); ctx.moveTo(-R * 0.55, y0); ctx.quadraticCurveTo(-R * 0.1, y0 - R * 0.7, R * 0.35, y0 - R * 1.35); ctx.quadraticCurveTo(R * 0.1, y0 - R * 0.55, R * 0.55, y0); ctx.closePath(); F('#6d4fd1'); this.wearStar(ctx, 0, y0 - R * 0.38, R * 0.14); ctx.fillStyle = '#ffe14a'; ctx.fill(); this.wearStar(ctx, -R * 0.2, y0 - R * 0.12, R * 0.08); ctx.fill(); }
+      else if (id === 'fiesta') { ctx.save(); ctx.translate(R * 0.15, y0); ctx.rotate(0.25); ctx.beginPath(); ctx.moveTo(-R * 0.38, R * 0.05); ctx.lineTo(0, -R * 1.0); ctx.lineTo(R * 0.38, R * 0.05); ctx.closePath(); F('#35c4c9'); ctx.save(); ctx.clip(); ctx.fillStyle = '#ffd84a'; for (let q = 0; q < 4; q++) ctx.fillRect(-R, -R * 0.2 - q * R * 0.25, R * 2, R * 0.09); ctx.restore(); ctx.beginPath(); ctx.moveTo(-R * 0.38, R * 0.05); ctx.lineTo(0, -R * 1.0); ctx.lineTo(R * 0.38, R * 0.05); ctx.closePath(); ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.beginPath(); ctx.arc(0, -R * 1.02, R * 0.12, 0, TAU); F('#ff5fa2'); ctx.restore(); }
+      else if (id === 'vaquero') { ctx.beginPath(); ctx.moveTo(-R * 1.05, y0 - R * 0.05); ctx.quadraticCurveTo(0, y0 + R * 0.24, R * 1.05, y0 - R * 0.05); ctx.quadraticCurveTo(0, y0 + R * 0.04, -R * 1.05, y0 - R * 0.05); F('#9a6234'); ctx.beginPath(); ctx.moveTo(-R * 0.5, y0 + R * 0.02); ctx.quadraticCurveTo(-R * 0.56, y0 - R * 0.7, -R * 0.1, y0 - R * 0.62); ctx.lineTo(0, y0 - R * 0.5); ctx.lineTo(R * 0.1, y0 - R * 0.62); ctx.quadraticCurveTo(R * 0.56, y0 - R * 0.7, R * 0.5, y0 + R * 0.02); ctx.closePath(); F('#b07440'); ctx.fillStyle = '#5a3418'; ctx.fillRect(-R * 0.5 + lw, y0 - R * 0.14, R - lw * 2, R * 0.12); }
+      else if (id === 'chef') { for (const [x, y, r] of [[-R * 0.32, y0 - R * 0.5, R * 0.3], [R * 0.32, y0 - R * 0.5, R * 0.3], [0, y0 - R * 0.68, R * 0.34]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); F('#fff'); } ctx.beginPath(); rrect(ctx, -R * 0.48, y0 - R * 0.38, R * 0.96, R * 0.46, R * 0.1); F('#fff'); }
+      else if (id === 'vikingo') { for (const sd of [-1, 1]) { hornPath(ctx, sd * R * 0.6, y0 + R * 0.02, sd * R * 1.08, y0 - R * 0.62, R * 0.2, -0.6 * sd); F('#f3ead2'); } ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.15, R * 0.8, R * 0.62, 0, Math.PI, TAU); ctx.closePath(); F('#9aa3b2'); ctx.beginPath(); rrect(ctx, -R * 0.84, y0 + R * 0.02, R * 1.68, R * 0.2, R * 0.06); F('#7c8494'); ctx.fillStyle = '#dfe4ea'; for (const x of [-0.55, -0.2, 0.2, 0.55]) { ctx.beginPath(); ctx.arc(x * R, y0 + R * 0.12, R * 0.04, 0, TAU); ctx.fill(); } }
+      else if (id === 'flores') { for (let k = 0; k < 7; k++) { const a = Math.PI + k / 6 * Math.PI, x = Math.cos(a) * R * 0.82, y = y0 + R * 0.22 + Math.sin(a) * R * 0.3; ctx.beginPath(); ctx.arc(x, y, R * 0.17, 0, TAU); F(['#ff8fb3', '#ffd36b', '#b9a6ff', '#7fe0ff'][k % 4]); ctx.beginPath(); ctx.arc(x, y, R * 0.06, 0, TAU); ctx.fillStyle = '#fff6b0'; ctx.fill(); } }
+      else if (id === 'audifonos') { ctx.beginPath(); ctx.ellipse(0, -hh * 0.05, R * 0.98, hh * 0.98, 0, Math.PI * 1.06, Math.PI * 1.94); ctx.lineWidth = R * 0.14 + lw * 2; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.lineWidth = R * 0.14; ctx.strokeStyle = '#3b3f4f'; ctx.stroke(); for (const sd of [-1, 1]) { ctx.beginPath(); rrect(ctx, sd * R * 0.98 - R * 0.17, -hh * 0.38, R * 0.34, hh * 0.6, R * 0.14); F('#e8495f'); } }
+      else if (id === 'aureola') { const b = Math.sin(t * 2) * R * 0.05; ctx.beginPath(); ctx.ellipse(0, y0 - R * 0.45 + b, R * 0.6, R * 0.15, 0, 0, TAU); ctx.lineWidth = R * 0.24; ctx.strokeStyle = 'rgba(255,230,120,.3)'; ctx.stroke(); ctx.lineWidth = R * 0.1; ctx.strokeStyle = '#ffe680'; ctx.stroke(); }
+      else if (id === 'conejo') { for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * R * 0.35, y0); ctx.rotate(sd * (0.2 + Math.sin(t * 2 + sd) * 0.05)); ctx.beginPath(); ctx.ellipse(0, -R * 0.5, R * 0.16, R * 0.52, 0, 0, TAU); F('#fff'); ctx.beginPath(); ctx.ellipse(0, -R * 0.5, R * 0.08, R * 0.38, 0, 0, TAU); ctx.fillStyle = '#ffb6c8'; ctx.fill(); ctx.restore(); } ctx.beginPath(); ctx.ellipse(0, y0 + R * 0.25, R * 0.85, R * 0.4, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = R * 0.09; ctx.strokeStyle = '#ff8fb3'; ctx.stroke(); }
+      else if (id === 'pirata') { ctx.beginPath(); ctx.moveTo(-R * 0.95, y0 + R * 0.1); ctx.quadraticCurveTo(-R * 0.6, y0 - R * 0.75, 0, y0 - R * 0.55); ctx.quadraticCurveTo(R * 0.6, y0 - R * 0.75, R * 0.95, y0 + R * 0.1); ctx.quadraticCurveTo(0, y0 - R * 0.08, -R * 0.95, y0 + R * 0.1); F('#1f1b26'); ctx.beginPath(); ctx.arc(0, y0 - R * 0.3, R * 0.11, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-R * 0.18, y0 - R * 0.12); ctx.lineTo(R * 0.18, y0 - R * 0.0); ctx.moveTo(R * 0.18, y0 - R * 0.12); ctx.lineTo(-R * 0.18, y0 - R * 0.0); ctx.lineWidth = R * 0.05; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+      else if (id === 'tiara') { ctx.beginPath(); ctx.moveTo(-R * 0.5, y0 + R * 0.12); ctx.lineTo(-R * 0.32, y0 - R * 0.1); ctx.lineTo(-R * 0.15, y0 + R * 0.02); ctx.lineTo(0, y0 - R * 0.28); ctx.lineTo(R * 0.15, y0 + R * 0.02); ctx.lineTo(R * 0.32, y0 - R * 0.1); ctx.lineTo(R * 0.5, y0 + R * 0.12); ctx.closePath(); F('#e6ecf5'); ctx.beginPath(); ctx.arc(0, y0 - R * 0.08, R * 0.07, 0, TAU); ctx.fillStyle = '#ff5fa2'; ctx.fill(); }
+      else if (id === 'navidad') { ctx.beginPath(); ctx.moveTo(-R * 0.75, y0 + R * 0.1); ctx.quadraticCurveTo(-R * 0.2, y0 - R * 0.9, R * 0.62, y0 - R * 0.72); ctx.quadraticCurveTo(R * 0.75, y0 - R * 0.3, R * 0.75, y0 + R * 0.1); ctx.closePath(); F('#d8283e'); ctx.beginPath(); rrect(ctx, -R * 0.82, y0 - R * 0.02, R * 1.64, R * 0.24, R * 0.12); F('#fff'); ctx.beginPath(); ctx.arc(R * 0.64, y0 - R * 0.74, R * 0.15, 0, TAU); F('#fff'); }
+      else if (id === 'mono') { const cx = R * 0.42, cy = y0 + R * 0.08, Q = R * 0.36; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy - Q * 0.9, cx + sd * Q * 1.3, cy); ctx.quadraticCurveTo(cx + sd * Q * 1.4, cy + Q * 0.9, cx, cy); F('#ff5f9e'); } ctx.beginPath(); ctx.arc(cx, cy, Q * 0.35, 0, TAU); F('#ff5f9e'); }
+    }
+    ctx.restore();
+  }
   drawPupil(ctx, x, y, r, C) {
     ctx.fillStyle = C.pupil; ctx.beginPath();
     switch (this.g.eyes.pupilShape) {
@@ -3297,6 +3482,19 @@ class Monster {
       case 'triangle': ctx.moveTo(x, y - r * 1.05); ctx.lineTo(x + r * 0.95, y + r * 0.7); ctx.lineTo(x - r * 0.95, y + r * 0.7); ctx.closePath(); break; // triangular
       case 'keyhole': ctx.arc(x, y - r * 0.3, r * 0.55, 0, TAU); ctx.moveTo(x - r * 0.22, y); ctx.lineTo(x - r * 0.42, y + r * 0.95); ctx.lineTo(x + r * 0.42, y + r * 0.95); ctx.lineTo(x + r * 0.22, y); ctx.closePath(); break; // cerradura
       case 'twin': ctx.arc(x - r * 0.42, y, r * 0.48, 0, TAU); ctx.moveTo(x + r * 0.9, y); ctx.arc(x + r * 0.42, y, r * 0.48, 0, TAU); break; // dos pupilas en un ojo
+      case 'laser': ctx.fillStyle = 'rgba(255,50,50,.35)'; ctx.ellipse(x, y, r * 0.75, r * 1.25, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.32, r * 1.12, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.08, r * 0.7, 0, 0, TAU); ctx.fill(); return; // láser rojo
+      case 'cyber': { const c2 = 'hsl(185,95%,55%)'; ctx.fillStyle = 'rgba(40,230,255,.25)'; ctx.arc(x, y, r * 1.1, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, TAU); ctx.lineWidth = r * 0.2; ctx.strokeStyle = c2; ctx.stroke(); ctx.beginPath(); for (let q = 0; q < 4; q++) { const an = q * Math.PI / 2 + this.t * 0.8; ctx.moveTo(x + Math.cos(an) * r * 0.45, y + Math.sin(an) * r * 0.45); ctx.lineTo(x + Math.cos(an) * r * 1.05, y + Math.sin(an) * r * 1.05); } ctx.lineWidth = r * 0.14; ctx.stroke(); ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x, y, r * 0.26, 0, TAU); ctx.fill(); return; } // mira cibernética que gira
+      case 'flame': { const fl = Math.sin(this.t * 9) * r * 0.08, gr = ctx.createLinearGradient(x, y + r, x, y - r * 1.2); gr.addColorStop(0, '#ff4a1c'); gr.addColorStop(0.6, '#ffb020'); gr.addColorStop(1, '#fff3a0'); ctx.fillStyle = gr; ctx.moveTo(x, y + r * 0.95); ctx.bezierCurveTo(x - r * 1.05, y + r * 0.6, x - r * 0.55, y - r * 0.3, x + fl, y - r * 1.2); ctx.bezierCurveTo(x + r * 0.55, y - r * 0.3, x + r * 1.05, y + r * 0.6, x, y + r * 0.95); ctx.fill(); return; } // pupila de fuego
+      case 'bubble': ctx.arc(x, y, r * 1.12, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(x + r * 0.38, y - r * 0.4, r * 0.3, 0, TAU); ctx.arc(x - r * 0.45, y + r * 0.32, r * 0.15, 0, TAU); ctx.moveTo(x + r * 0.14, y + r * 0.5); ctx.arc(x + r * 0.05, y + r * 0.5, r * 0.09, 0, TAU); ctx.fill(); return; // burbujitas de brillo
+      case 'kira': { ctx.arc(x, y, r * 1.1, 0, TAU); ctx.fill(); const cx = x + r * 0.3, cy = y - r * 0.32, R = r * (0.55 + 0.08 * Math.sin(this.t * 3)); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.quadraticCurveTo(cx, cy, cx + R * 0.7, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + R); ctx.quadraticCurveTo(cx, cy, cx - R * 0.7, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - R); ctx.fill(); ctx.beginPath(); ctx.arc(x - r * 0.4, y + r * 0.4, r * 0.12, 0, TAU); ctx.fill(); return; } // destello que titila
+      case 'doe': { const gr = ctx.createRadialGradient(x, y + r * 0.3, r * 0.1, x, y, r * 1.15); gr.addColorStop(0, C.accent); gr.addColorStop(1, C.pupil); ctx.fillStyle = gr; ctx.arc(x, y, r * 1.15, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.42, r * 0.42, r * 0.32, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r * 0.8, Math.PI * 0.25, Math.PI * 0.75); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = r * 0.16; ctx.stroke(); return; } // de cervatillo, grande y brillante
+      case 'shoujo': ctx.fillStyle = C.accent; ctx.arc(x, y, r * 1.15, 0, TAU); ctx.fill(); ctx.fillStyle = C.pupil; ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 0.62, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(x - r * 0.25, y - r * 0.45, r * 0.4, r * 0.26, -0.3, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x + r * 0.45, y + r * 0.4, r * 0.14, 0, TAU); ctx.arc(x + r * 0.15, y + r * 0.62, r * 0.08, 0, TAU); ctx.fill(); return; // de anime: iris de color y brillos
+      case 'galaxy': { const gr = ctx.createLinearGradient(x, y - r, x, y + r); gr.addColorStop(0, C.pupil); gr.addColorStop(1, 'hsl(265,70%,45%)'); ctx.fillStyle = gr; ctx.arc(x, y, r * 1.12, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; for (const [dx, dy, rr, ph] of [[0.35, -0.4, 0.2, 0], [-0.4, -0.1, 0.09, 1], [0.1, 0.35, 0.08, 2], [-0.15, 0.6, 0.06, 3], [0.55, 0.15, 0.07, 4]]) { ctx.globalAlpha *= 0.55 + 0.45 * Math.abs(Math.sin(this.t * 2 + ph)); ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, rr * r, 0, TAU); ctx.fill(); ctx.globalAlpha /= 0.55 + 0.45 * Math.abs(Math.sin(this.t * 2 + ph)); } return; } // galaxia con estrellitas
+      case 'teary': ctx.arc(x, y, r * 1.1, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(x + r * 0.32, y - r * 0.38, r * 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.6, r * 0.72, r * 0.22, 0, 0, TAU); ctx.fill(); return; // ojitos acuosos
+      case 'starry': { ctx.arc(x, y, r * 1.08, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); const R = r * 0.5, cx = x + r * 0.3, cy = y - r * 0.32; for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, rr = i % 2 ? R * 0.32 : R; i ? ctx.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr) : ctx.moveTo(cx + rr, cy); } ctx.closePath(); ctx.fill(); return; } // con una estrellita de brillo
+      case 'lovely': ctx.arc(x, y, r * 1.08, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; heartPath(ctx, x + r * 0.32, y - r * 0.38, r * 0.34); ctx.fill(); return; // con un corazoncito de brillo
+      case 'sparkle': ctx.arc(x, y, r * 1.1, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(x + r * 0.35, y - r * 0.42, r * 0.34, 0, TAU); ctx.arc(x - r * 0.42, y + r * 0.38, r * 0.16, 0, TAU); ctx.fill(); return; // brillante, con dos brillos
+      case 'glossy': { const gr = ctx.createLinearGradient(x, y - r, x, y + r); gr.addColorStop(0, C.pupil); gr.addColorStop(1, C.accent); ctx.fillStyle = gr; ctx.arc(x, y, r * 1.08, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(x - r * 0.15, y - r * 0.5, r * 0.5, r * 0.26, -0.3, 0, TAU); ctx.fill(); return; } // degradada y brillante
       default: ctx.arc(x, y, r, 0, TAU);
     }
     ctx.fill();
@@ -4130,7 +4328,7 @@ const MAX_LEVEL = 30; // nivel máximo (= Awakened)
 const stageForLevel = l => l >= STAGE_LV.awakened ? 'awakened' : l >= STAGE_LV.adult ? 'adult' : l >= STAGE_LV.teen ? 'teen' : l >= STAGE_LV.child ? 'child' : 'baby';
 function newRec(stage = 'egg') {
   const seed = (Math.random() * 4294967296) >>> 0;
-  const rec = { seed, name: rollGenome(seed).name, level: 1, xp: 0, wins: 0, losses: 0, stage, lives: MAX_LIVES, gen: 18, pts: {}, temper: randomTemper(seed), ultMode: 'save' };
+  const rec = { seed, name: rollGenome(seed).name, level: 1, xp: 0, wins: 0, losses: 0, stage, lives: MAX_LIVES, gen: 22, pts: {}, temper: randomTemper(seed), ultMode: 'save' };
   if (stage === 'egg') { rec.taps = 0; rec.need = 5 + Math.floor(Math.random() * 4); }
   return rec;
 }
@@ -4162,6 +4360,13 @@ function loadSave() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY)
       s.monsters.forEach(m => { if (m.parents && !m.parentSeeds) { const ps = m.parents.map(n => (s.monsters.find(o => o !== m && o.name === n) || {}).seed).filter(x => x != null); if (ps.length) m.parentSeeds = ps; } }); // padres por semilla (antes sólo por nombre), para que se reconozcan en el rancho
       s.barn = s.barn || []; if (s.monsters.length > MAX_MONSTERS) s.barn.push(...s.monsters.splice(MAX_MONSTERS)); /* (save aún no está listo: el ánimo de estos sigue al ritmo nuevo desde su última hora) */
       if (s.monsters.some(m => m.stage !== 'egg')) for (const m of s.monsters.filter(m => m.stage === 'egg')) { if (s.barn.length >= BARN_MAX) break; s.monsters.splice(s.monsters.indexOf(m), 1); s.barn.push(m); delete m.bed; } // en el rancho ya no hay huevos: van al granero (pedido del dueño) // el rancho tiene 8 espacios: los que sobran van al granero
+      if (!s.wear1) { // partes que eran ropa (botas, calcetines, guantes, moños, cascabel, propulsor, globo, máscara, parche…) pasan a ser accesorios: quien las tenía los recibe puestos (pedido del dueño)
+        s.wardrobe = s.wardrobe || [];
+        for (const r of [...(s.monsters || []), ...(s.barn || [])]) { if (!r || r.stage === 'egg') continue; let g = null; try { g = recGenome(r, r.stage); } catch (e) { } if (!g || !g.accFrom) continue;
+          const has = { feet: g.legs.pairs > 0 && g.plan !== 'spider' && g.plan !== 'crab', hand: g.arms.pairs > 0, wing: g.wings.pairs > 0, tip: g.tail.count > 0, antenna: !!(g.antennae && g.antennae.count), mouth: true, anat: true }, slots = wearSlotsFor(r); // (sólo si de verdad tenía esa parte)
+          for (const [k, v] of Object.entries(g.accFrom)) { const id = k === 'anat' ? 'parche' : (WEAR_FROM_PART[k] || {})[v]; if (!id || !WEAR_BY[id] || !has[k]) continue; if (!s.wardrobe.includes(id)) s.wardrobe.push(id); const sl = WEAR_BY[id].slot; if (!slots.includes(sl)) continue; r.outfit = r.outfit || {}; if (!r.outfit[sl]) r.outfit[sl] = id; } }
+        s.wear1 = true; }
+      if (!s.wear2) { s.wardrobe = (s.wardrobe || []).filter(id => WEAR_BY[id]); for (const r of [...(s.monsters || []), ...(s.barn || [])]) if (r && r.outfit) { for (const k in r.outfit) if (!WEAR_BY[r.outfit[k]] || k !== 'head') delete r.outfit[k]; if (!Object.keys(r.outfit).length) delete r.outfit; } s.wear2 = true; } // sólo quedan los gorros (pedido del dueño)
       s.sel = clamp(s.sel | 0, 0, Math.max(0, s.monsters.length - 1)); return s; } } catch (e) { }
   try { if (raw && raw.length > 40) localStorage.setItem(LOST_KEY, raw); } catch (e) { } // no se pudo leer: se guarda aparte para no perderla (se ofrece recuperarla)
   return { monsters: [newRec()], sel: 0, coins: 0, ults: [], slots: SLOTS_START, barn: [] }; } // partida nueva: empieza en Adoptar abriendo su primer huevo
@@ -4350,18 +4555,21 @@ function ranchDeco() {
 }
 // ---------- Pueblo (pedido del dueño): la misma vista del rancho (parado en el centro, deslizar a los lados para girar), con la Tienda y el Criadero ----------
 const TOWN = { th: 0, vth: 0, drag: null, deco: null, hits: [], shop: false };
+const TOWN_COL_TH = -1.15;
+const TOWN_K = 2.1, TOWN_BK = 1.75; // el pueblo más amplio (pedido del dueño): todo ×2,1 más lejos y los edificios ×1,75 más grandes para que se sigan viendo bien // (hacia dónde mira la cámara para tener el Coliseo al centro)
 function townDeco() {
   if (TOWN.deco) return TOWN.deco;
   const r = rng(51723), d = [], at = (a, rr, o) => Object.assign({ x: Math.sin(a) * rr, z: -Math.cos(a) * rr }, o); // ángulo 0 = de frente al entrar; positivo = a la derecha
   d.push(at(0, 0.62, { k: 'shop' }), at(-1.15, 0.62, { k: 'nursery' }), at(Math.PI, 0.66, { k: 'gate' }));
-  [1.15, 2.2, -2.2].forEach((a, i) => d.push(at(a, 0.64, { k: 'house', v: i + 1 })));
+  d.push(at(1.15, 0.66, { k: 'coliseum' })); // el Coliseo (pedido del dueño): ahí se elige la pelea
+  [[2.2, 2], [-2.2, 3]].forEach(([a, v]) => d.push(at(a, 0.64, { k: 'house', v })));
   for (const a of [0.58, -0.58, 1.68, -1.68, 2.7, -2.7]) d.push(at(a + r.f(-0.06, 0.06), r.f(0.68, 0.8), { k: 'tree', s: r.f(0.8, 1.05), h: r.i(95, 150) }));
   for (const a of [0.575, -0.575, 1.675, -1.675, 2.67, -2.67]) d.push(at(a, 0.42, { k: 'lamp' })); // faroles entre los edificios (no delante de las puertas)
   for (let i = 0; i < 6; i++) { const a = r.f(0, TAU); d.push(at(a, r.f(0.5, 0.58), { k: 'bush', s: r.f(0.6, 0.9), h: r.i(95, 135) })); }
   const pathPts = Array.from({ length: 81 }, (_, i) => { const t = i / 80; return { x: -0.05 * Math.sin(TAU * t), z: 0.66 * t }; }); // camino a la salida (al rancho)
   for (let i = d.length - 1; i >= 0; i--) { const o = d[i]; if ((o.k === 'bush' || o.k === 'tree') && Math.min(...pathPts.map(q => Math.hypot(o.x - q.x, o.z - q.z))) < 0.12) d.splice(i, 1); }
-  for (const o of d) { o.x *= RANCH_RF; o.z *= RANCH_RF; }
-  return TOWN.deco = { d, flowers: [], path: pathPts.map(q => ({ x: q.x * RANCH_RF, z: q.z * RANCH_RF })), path2: [], pathW: 0.05 * RANCH_RF };
+  for (const o of d) { o.x *= RANCH_RF * TOWN_K; o.z *= RANCH_RF * TOWN_K; if (o.s) o.s *= TOWN_BK; }
+  return TOWN.deco = { d, flowers: [], path: pathPts.map(q => ({ x: q.x * RANCH_RF * TOWN_K, z: q.z * RANCH_RF * TOWN_K })), path2: [], pathW: 0.05 * RANCH_RF };
 }
 function townArea() { const A = AREA.ranch; return A && A.W === W && A.H === H ? A : { left: 16, top: 66, width: W - 32, height: H * 0.7, right: W - 16, bottom: 66 + H * 0.7 }; }
 function drawTown(c, r) { const th0 = RANCH.th, v0 = RANCH.view; RANCH.th = TOWN.th; TOWN.hits = []; drawRanch(c, r, { town: true, noNames: true }); TOWN.view = RANCH.view; RANCH.th = th0; RANCH.view = v0; }
@@ -4372,13 +4580,22 @@ function closeTownView() { RANCH.th = Math.PI; RANCH.vth = 0; /* al volver, el p
 function townTap(x, y) {
   let b = null; for (const h of TOWN.hits) if (x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1 && (!b || h.depth > b.depth)) b = h;
   if (!b) return; SFX.click();
-  if (b.k === 'shop') openTownShop(); else if (b.k === 'nursery') openTownNursery(); else if (b.k === 'gate') leaveTown();
+  if (b.k === 'shop') openTownShop(); else if (b.k === 'nursery') openTownNursery(); else if (b.k === 'coliseum') openColiseum(); else if (b.k === 'gate') leaveTown();
 }
 function pageJump(n) { const t = $('track'), tr = t.style.transition; t.style.transition = 'none'; homePage = n; t.style.transform = `translateY(${-100 / 3 * visPage(n)}%)`; void t.offsetWidth; t.style.transition = tr; } // cambia de página sin deslizar
 function openTownShop() { // la Tienda del pueblo: la misma de antes (Ultimates, Genes y Arenas)
   TOWN.shop = true; SFX.thud(); scene = 'home'; $('townUI').classList.remove('on'); $('home').classList.add('on'); pageJump(0); renderAdopt(); $('shopBack').textContent = 'Pueblo ▼';
 }
 function closeTownShop() { TOWN.shop = false; SFX.thud(); pageJump(1); scene = 'town'; $('home').classList.remove('on'); $('townUI').classList.add('on'); }
+function openColiseum() { // el Coliseo del pueblo (pedido del dueño): aquí se abre el menú de luchar (ya no está en la vista de cerca)
+  const born = save.monsters.filter(r => r.stage !== 'egg');
+  $('colInfo').textContent = born.length ? '' : 'No tienes monstruos en el rancho: sólo pelean los del rancho.';
+  $('colBoss').disabled = !BOSS_OPEN || !born.length; $('colBoss').textContent = BOSS_OPEN ? '👑 Jefe' : '🔒 Jefe · pronto'; $('colFfa').disabled = !born.length;
+  $('colBoss').onclick = () => { $('colMenu').classList.remove('on'); TOWN.col = true; openTeamPick('boss'); };
+  $('colFfa').onclick = () => { $('colMenu').classList.remove('on'); TOWN.col = true; openTeamPick(); };
+  $('colNo').onclick = () => $('colMenu').classList.remove('on');
+  $('colMenu').classList.add('on');
+}
 function openTownNursery() { // el Criadero del pueblo: huevos de los adultos con los que ya peleaste (van a una cama libre del granero)
   barnBuild(); const bed = BARN.ms.findIndex(q => !q);
   if (bed < 0) { ask('El granero está lleno: libera una cama para comprar un huevo del criadero.', { ok: 'Entendido', cancel: null }); return; }
@@ -4694,7 +4911,7 @@ function drawRanch(c, r, opt) {
   // pradera hasta el horizonte y, encima, el suelo del rancho (el círculo, desde el borde lejano hasta los pies)
   const gm = c.createLinearGradient(0, Yh, 0, r.bottom); gm.addColorStop(0, DI.g1); gm.addColorStop(1, DI.g2);
   c.fillStyle = gm; c.fillRect(0, Yh, W, r.bottom - Yh);
-  const RG = TW ? RANCH_RF * 0.62 : RANCH_RF, a0 = Math.acos(clamp((CAM_D - NEAR) / RG, -1, 1)); // (en el pueblo, una plaza más chica con los edificios alrededor)
+  const RG = TW ? RANCH_RF * 0.62 * TOWN_K : RANCH_RF, a0 = Math.acos(clamp((CAM_D - NEAR) / RG, -1, 1)); // (en el pueblo, una plaza más chica con los edificios alrededor)
   c.beginPath(); c.moveTo(-W, r.bottom + 400);
   for (let k = 0; k <= 80; k++) { const a = a0 + (TAU - 2 * a0) * k / 80, dd = CAM_D - RG * Math.cos(a); c.lineTo(cx + RG * Math.sin(a) * F / dd, Yh + camH / dd); }
   c.lineTo(2 * W, r.bottom + 400); c.closePath();
@@ -4771,12 +4988,12 @@ function drawRanch(c, r, opt) {
     } else if (d.k === 'rail') {
       c.restore(); c.save(); const q = P(d.x2, d.z2); c.globalAlpha = Math.min(near(p), near(q)); c.strokeStyle = '#a77a52'; c.lineCap = 'round';
       for (const hh of [18, 36]) { c.lineWidth = 4 * u * (p.sc + q.sc) / 2; c.beginPath(); c.moveTo(p.X, p.Y - hh * u * p.sc); c.lineTo(q.X, q.Y - hh * u * q.sc); c.stroke(); }
-    } else if (d.k === 'shop' || d.k === 'nursery' || d.k === 'house' || d.k === 'gate' || d.k === 'lamp') { // edificios del pueblo (pedido del dueño)
-      const BK = d.k === 'lamp' ? 1 : 1.8, kk = k * BK; c.scale(BK, BK);
+    } else if (d.k === 'shop' || d.k === 'nursery' || d.k === 'house' || d.k === 'gate' || d.k === 'lamp' || d.k === 'coliseum') { // edificios del pueblo (pedido del dueño)
+      const BK = (d.k === 'lamp' ? 1 : 1.8) * TOWN_BK, kk = k * BK; c.scale(BK, BK);
       const nl = clamp(DI.dark / 0.3, 0, 1), win = nl > 0.05 ? `rgba(255,205,110,${0.5 + 0.5 * nl})` : '#bfe3ff', glow = (x, y, rr, a) => { if (nl > 0.05) (RANCH.barnGlow = RANCH.barnGlow || []).push([p.X + x * kk, p.Y + y * kk, rr * kk, nl * a]); };
       const hit = (w, h) => { if (TW && near(p) > 0.5) TOWN.hits.push({ k: d.k, x0: p.X - w * kk, x1: p.X + w * kk, y0: p.Y - h * kk, y1: p.Y + 10 * k, depth: p.Y }); };
       const sign = (txt, y, col) => { c.fillStyle = '#5b3a22'; c.fillRect(-62, y, 124, 30); c.fillStyle = col; c.font = '900 19px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, y + 16); c.textBaseline = 'alphabetic'; };
-      if (d.k !== 'lamp') { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, d.k === 'gate' ? 70 : 115, 20, 0, 0, TAU); c.fill(); }
+      if (d.k !== 'lamp') { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, d.k === 'gate' ? 70 : d.k === 'coliseum' ? 150 : 115, d.k === 'coliseum' ? 24 : 20, 0, 0, TAU); c.fill(); }
       if (d.k === 'shop') { // la Tienda: toldo a rayas, vitrina con monedas y letrero
         hit(110, 200);
         c.fillStyle = '#f4e3c3'; c.fillRect(-90, -125, 180, 125); c.fillStyle = '#c0453b'; c.beginPath(); c.moveTo(-104, -123); c.lineTo(0, -178); c.lineTo(104, -123); c.closePath(); c.fill();
@@ -4784,6 +5001,19 @@ function drawRanch(c, r, opt) {
         c.fillStyle = win; c.fillRect(-74, -64, 62, 46); c.fillStyle = '#ffcf4a'; for (const [x, y] of [[-58, -28], [-44, -32], [-30, -26], [-50, -40]]) { c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); } // monedas en la vitrina
         c.fillStyle = '#7a5230'; c.fillRect(14, -74, 44, 74); c.fillStyle = '#ffd36b'; c.beginPath(); c.arc(50, -36, 3, 0, TAU); c.fill();
         sign('TIENDA', -160, '#ffd36b'); glow(-43, -41, 70, 0.8); glow(36, -40, 50, 0.5);
+      } else if (d.k === 'coliseum') { // el Coliseo romano (pedido del dueño): fachada curva de piedra con tres pisos de arcos, el de arriba medio roto, banderas y letrero
+        hit(140, 215);
+        const arch = (x, yb, w, h) => { c.beginPath(); c.moveTo(x - w / 2, yb); c.lineTo(x - w / 2, yb - h + w / 2); c.arc(x, yb - h + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, yb); c.closePath(); c.fill(); };
+        const top = x => -118 - 14 * (1 - (x / 132) ** 2); // la curva de arriba (se ve redondo)
+        c.fillStyle = '#cdb88f'; c.beginPath(); c.moveTo(-132, 0); for (let x = -132; x <= 132; x += 12) c.lineTo(x, top(x)); c.lineTo(132, 0); c.closePath(); c.fill(); // los dos primeros pisos
+        c.fillStyle = '#d8c59c'; c.beginPath(); c.moveTo(-132, top(-132)); for (let x = -132; x <= 52; x += 12) c.lineTo(x, top(x) - 34); c.lineTo(58, top(58) - 22); c.lineTo(48, top(48) - 12); c.lineTo(62, top(62)); c.lineTo(-132, top(-132)); c.closePath(); c.fill(); // tercer piso, roto a la derecha
+        c.strokeStyle = '#a8916a'; c.lineWidth = 4; for (const dy of [0, -52]) { c.beginPath(); for (let x = -132; x <= 132; x += 12) { const y = dy === 0 ? top(x) : -56 - 7 * (1 - (x / 132) ** 2); x === -132 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } // cornisas
+        const dark = nl > 0.05 ? `rgba(255,190,100,${0.35 + 0.4 * nl})` : '#5d4b3a';
+        for (let i = -4; i <= 4; i++) { const x = i * 27; c.fillStyle = i === 0 ? '#3e3128' : dark; arch(x, -4, i === 0 ? 24 : 17, i === 0 ? 46 : 40); c.fillStyle = '#5d4b3a'; arch(x, -64 - 6 * (1 - (x / 132) ** 2), 15, 32); } // arcos de abajo (la entrada al medio) y del segundo piso
+        c.fillStyle = '#6a5845'; for (let x = -118; x <= 40; x += 26) c.fillRect(x - 5, top(x) - 26, 10, 14); // ventanitas del tercer piso
+        for (const sd of [-1, 1]) { const x = sd * 118, y = top(x) - (sd < 0 ? 34 : 0); c.fillStyle = '#6b5a44'; c.fillRect(x - 2, y - 46, 4, 46); c.fillStyle = sd < 0 ? '#c0453b' : '#3f6fb5'; c.beginPath(); c.moveTo(x + 2, y - 46); c.lineTo(x + 2 + 26 * Math.cos(TN * 3 + sd), y - 38); c.lineTo(x + 2, y - 30); c.closePath(); c.fill(); } // banderas
+        c.fillStyle = '#b9a47c'; c.fillRect(-132, -6, 264, 6); // escalón
+        sign('COLISEO', -196, '#ffd36b'); glow(0, -24, 80, 0.9); glow(-54, -24, 40, 0.5); glow(54, -24, 40, 0.5);
       } else if (d.k === 'nursery') { // el Criadero: nido con huevos y letrero
         hit(110, 200);
         c.fillStyle = '#e7f0dc'; c.fillRect(-90, -120, 180, 120); c.fillStyle = '#3f7d6a'; c.beginPath(); c.moveTo(-104, -118); c.lineTo(0, -172); c.lineTo(104, -118); c.closePath(); c.fill();
@@ -5025,7 +5255,8 @@ function renderHome() {
     edgeLabels(ptsTotal(rec.level) - ptsUsed(rec.pts));
     $('rest').hidden = true;
     $('hint').hidden = true; $('mName').textContent = rec.name; updateSub(); $('stats').innerHTML = '';
-    $('homePanel').style.visibility = 'hidden'; // sin botones de pelea en el granero
+    $('homePanel').style.visibility = ''; // sin botones de pelea en el granero: sólo «Vestir» (pedido del dueño)
+    if ($('homePanel').classList.contains('dressOpen')) dressRender();
     return;
   }
   $('home').classList.remove('barnctx'); $('homePanel').style.visibility = '';
@@ -5124,8 +5355,8 @@ function nudgeEgg() { if (egg) { egg.vt += (Math.random() < 0.5 ? -1 : 1) * 4; e
 const visPage = n => n; // mismo orden siempre: Tienda / Rancho o monstruo de cerca / Estadísticas (de cerca, arriba se vuelve al rancho)
 let shopTab = 0; // Tienda: 0 = Ultimates, 1 = Genes, 2 = Arenas (se desliza a los lados, pedido del dueño)
 function setShopTab(n) {
-  if (Math.max(0, Math.min(2, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
-  shopTab = Math.max(0, Math.min(2, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
+  if (Math.max(0, Math.min(3, n)) !== shopTab) SFX.thud(); // cambiar de pestaña (también deslizando): el golpe de madera del granero (pedido del dueño)
+  shopTab = Math.max(0, Math.min(3, n)); $('shopTrack').style.transform = `translateX(${-100 * shopTab}%)`;
   $('shopTabs').querySelector('i').style.transform = `translateX(${100 * shopTab}%)`;
   $('shopTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.stab === shopTab));
 }
@@ -5161,7 +5392,7 @@ document.querySelectorAll('.edgeLbl[data-go]').forEach(b => b.onclick = () => se
 let swipe = null, swipedAt = 0;
 function swipeStart(x, y, target) {
   if (scene !== 'home' || document.querySelector('.modal.on')) return;
-  if (target && target.closest && target.closest('.axslide')) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
+  if (target && target.closest && (target.closest('.axslide') || target.closest('.dressbar'))) { swipe = null; return; } // arrastrar un medidor de táctica no cambia de página ni de monstruo
   const sc = target && target.closest ? target.closest('.tpanel') : null;
   swipe = { x, y, t: performance.now(), touch: touch || (RANCH.drag && RANCH.drag.act ? RANCH.drag : null), top: !sc || sc.scrollTop <= 1, bot: !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 };
 }
@@ -5240,6 +5471,7 @@ function renderTrain() {
     h += `<button class="ultslot ${eq ? '' : 'empty'}" id="ultSlot" aria-label="${eq ? ULTS[eq].name : 'Elegir ultimate'}">${eq ? ultIcon(eq, 'big') : '+'}</button>`;
     h += `</div>`;
   }
+  { const of = rec.outfit || {}; h += `<div class="tsec"><div class="thead">Gorro</div><div class="wearslots">${wearSlotsFor(rec).map(sl => { const w = of[sl] && WEAR_BY[of[sl]]; return `<button class="wslot ${w ? '' : 'empty'}" data-wslot="${sl}">${w ? `<img alt="" src="${wearThumb(w.id, rec)}">` : '<i>+</i>'}<span>${WEAR_SLOTS[sl]}</span><b>${w ? w.n : '—'}</b></button>`; }).join('')}</div></div>`; } // ropa y accesorios (pedido del dueño)
   h += `<div class="tsec"><div class="thead">Tácticas de combate</div>`; // (el ánimo no se muestra, pedido del dueño)
   const NUMS = [2, 1, 0, 1, 2];
   h += TEMPER.map(t => { const v = snapT(rec.temper[t.k]); return `<div class="tact"><div class="tname">${t.tn}</div><div class="axis"><span>${v < -0.25 ? `<b>${t.tl}</b>` : t.tl}</span><div class="axslide" data-ax="${t.k}"><div class="axtrack">${NUMS.map((n, i) => `<u style="left:${i * 25}%"></u>`).join('')}<i style="left:${(v + 1) * 50}%"></i></div><div class="axnums">${NUMS.map((n, i) => `<span style="left:${i * 25}%" class="${Math.abs((v + 1) * 2 - i) < 0.01 ? 'on' : ''}">${n}</span>`).join('')}</div></div><span>${v > 0.25 ? `<b>${t.tr}</b>` : t.tr}</span></div></div>`; }).join('');
@@ -5250,6 +5482,7 @@ function renderTrain() {
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => addPoint(b.dataset.pt));
   document.querySelectorAll('.axslide').forEach(el => temperSlider(el, rec));
   if ($('ultSlot')) $('ultSlot').onclick = () => openUltPick(rec);
+  document.querySelectorAll('[data-wslot]').forEach(b => b.onclick = () => openWearPick(rec, b.dataset.wslot));
   $('respec').onclick = async () => {
     if (!await ask(`¿Reiniciar los puntos de ${rec.name}? Cuesta ${RESPEC_COST} monedas y podrás repartirlos de nuevo.`, { ok: 'Reiniciar' })) return;
     if (save.coins < RESPEC_COST) return;
@@ -5333,7 +5566,7 @@ function nameNewborn(rec) {
 $('nameBox').onclick = async () => {
   if (homeEmpty != null || cur().stage === 'egg') return; const n = await ask('Nombre del monstruo', { input: cur().name, ok: 'Guardar' }); if (n && n.trim()) { cur().name = n.trim().slice(0, 16); persist(); renderHome(); } };
 // Tienda: sólo ultimates (los huevos se compran en un espacio libre del Home)
-function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); } // las monedas ya se ven arriba
+function renderAdopt() { $('aSub').textContent = ''; renderShopUlts(false); renderShopGenes(); renderShopArenas(); renderShopClothes(); } // las monedas ya se ven arriba
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 // ---------- Criadero: cruzar dos Awakened ----------
 const BREED_COST = 200, BREED_NAP_MS = 15 * 60 * 1000, INCUBATE_MS = 60 * 60 * 1000, BREED_MUTATION = 0.1; // (pedido del dueño: antes 30 min de siesta y 3 h de incubación)
@@ -5400,12 +5633,20 @@ const GENE_NAMES = { pal: 'Colores', head: 'Cabeza', eyes: 'Ojos', mouth: 'Boca'
 const FOE_HIST = 10, FOE_EGG_COST = 100;
 const isAdultFoe = f => f.stage === 'adult' || f.stage === 'awakened';
 const adultFoes = () => (save.foes || []).map((f, i) => [f, i]).filter(([f]) => isAdultFoe(f));
+function foeEntry(r, won) { const o = { seed: r.seed, gen: r.gen, name: r.name, stage: r.stage, level: r.level, pts: r.pts, won, t: Date.now() }; if (r.genes) o.genes = JSON.parse(JSON.stringify(r.genes)); if (r.statGenes) o.statGenes = JSON.parse(JSON.stringify(r.statGenes)); if (r.temper) o.temper = { ...r.temper }; return o; } // (con sus genes: las crías se ven igual que en la pelea)
+function recordFoesLan(B, me, place) { // los rivales de Online también llegan al Criadero, como en una pelea normal (pedido del dueño)
+  const rank = B.ranking || [B.winTeam]; save.foes = save.foes || [];
+  for (const f of B.ms) { if (f === me || f.team === me.team || f.cloneOf || !f.rec || !isAdultFoe(f.rec)) continue;
+    const r = f.rec; save.foes = save.foes.filter(o => o.bought || !(o.seed === r.seed && o.name === r.name)); // (la revancha no lo repite)
+    save.foes.unshift(foeEntry(r, !B.isDraw && rank.indexOf(me.team) >= 0 && rank.indexOf(me.team) < rank.indexOf(f.team))); }
+  save.foes = save.foes.filter(isAdultFoe).slice(0, FOE_HIST); persist();
+}
 function recordFoes(b) {
   const rank = b.ranking || [], me = rank.indexOf(0);
   const foes = b.ms.filter(m => !m.isPlayer && !m.cloneOf && !m.isHand && m.team !== 0 && m.rec && isAdultFoe(m.rec)); // sólo rivales adultos (o Awakened)
   save.foes = save.foes || [];
   for (const f of foes) { const r = f.rec, them = rank.indexOf(f.team);
-    save.foes.unshift({ seed: r.seed, gen: r.gen, name: r.name, stage: r.stage, level: r.level, pts: r.pts, won: me >= 0 && them >= 0 ? me < them : b.winTeam === 0, t: Date.now() }); }
+    save.foes.unshift(foeEntry(r, me >= 0 && them >= 0 ? me < them : b.winTeam === 0)); }
   save.foes = save.foes.filter(isAdultFoe).slice(0, FOE_HIST);
 }
 // Criadero (pedido del dueño): desde un espacio libre, los últimos rivales se ven de adultos y se puede comprar el huevo de uno (misma semilla: nace igual a él)
@@ -5734,7 +5975,7 @@ function openFoePick() {
   L.forEach(([f, i]) => {
     const b = document.createElement('button'); b.className = 'tpc'; b.dataset.i = i; b.disabled = !!f.bought;
     b.innerHTML = `<canvas width="144" height="144"></canvas><b>${esc(f.name)}</b><span>${f.bought ? 'ya comprado' : ''}</span>`;
-    drawThumb(b.querySelector('canvas'), { seed: f.seed, gen: f.gen, stage: f.stage, level: f.level || 8, name: f.name, pts: f.pts || {}, lives: MAX_LIVES });
+    drawThumb(b.querySelector('canvas'), { seed: f.seed, gen: f.gen, stage: f.stage, level: f.level || 8, name: f.name, pts: f.pts || {}, lives: MAX_LIVES, genes: f.genes, statGenes: f.statGenes });
     b.onclick = () => { sel = i; refresh(); };
     list.appendChild(b);
   });
@@ -5750,7 +5991,7 @@ function openFoePick() {
 function buyFoeEgg(i) {
   const f = (save.foes || [])[i];
   const bed = BARN.bedTarget; if (!f || f.bought || bed == null || BARN.ms[bed] || save.coins < FOE_EGG_COST) return;
-  const rec = newRec('egg'); rec.seed = f.seed; rec.gen = f.gen || rec.gen; rec.name = rollGenome(f.seed).name; rec.temper = randomTemper(f.seed); rec.foeOf = f.name; // (su semilla ya trae la misma chance de stat perfecto que un huevo comprado, 1% por stat: si además se sorteaba otro 1%, quedaba en 2%)
+  const rec = newRec('egg'); rec.seed = f.seed; rec.gen = f.gen || rec.gen; rec.name = rollGenome(f.seed).name; rec.temper = randomTemper(f.seed); if (f.genes) rec.genes = JSON.parse(JSON.stringify(f.genes)); if (f.statGenes) rec.statGenes = JSON.parse(JSON.stringify(f.statGenes)); rec.foeOf = f.name; /* (con sus genes: nace igual al que viste, también si era una cría) */ // (su semilla ya trae la misma chance de stat perfecto que un huevo comprado, 1% por stat: si además se sorteaba otro 1%, quedaba en 2%)
   save.coins -= FOE_EGG_COST; SFX.coin(); f.bought = true; $('foePick').classList.remove('on'); putInBed(rec, bed); // en esa cama del granero
 }
 // Arenas: el Coliseo viene con el juego; las demás se compran aquí y recién ahí pueden salir al azar en las peleas (pedido del dueño)
@@ -5766,11 +6007,85 @@ function arenaThumb(i) {
   ARENA_W = w0; ARENA_D = d0;
   return (ARENA_IMG[i] = cv.toDataURL('image/jpeg', 0.8));
 }
+// Tienda: ropa y accesorios (pedido del dueño). Se compran una vez (para todos tus monstruos) y se ponen en Estadísticas, en «Ropa».
+const WEAR_IMG = {}; let WEAR_DEMO = null;
+function wearDemo() { return WEAR_DEMO || (WEAR_DEMO = { demo: true, seed: +(window.WEAR_SEED || 60032), gen: 22, stage: 'adult', level: 16, name: 'Muestra', pts: {}, lives: MAX_LIVES }); } // (monstruo de muestra para las miniaturas: brazos, piernas, cola y dos ojos)
+function hatImg(id) { // la Tienda muestra sólo el gorro, sin monstruo (pedido del dueño)
+  const key = 'hat:' + id; if (WEAR_IMG[key]) return WEAR_IMG[key];
+  const m = new Monster({ ...wearDemo(), outfit: { head: id } }), big = document.createElement('canvas'); big.width = big.height = 300;
+  const b = big.getContext('2d'); b.translate(150, 200); m.drawWearHead(b, 70, 70, m.cols, 4, false);
+  const d = b.getImageData(0, 0, 300, 300).data; let x0 = 300, y0 = 300, x1 = 0, y1 = 0;
+  for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) if (d[(y * 300 + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const cv = document.createElement('canvas'); cv.width = cv.height = 150; const c = cv.getContext('2d');
+  if (x1 >= x0) { const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(118 / w, 118 / h, 1.6); c.drawImage(big, x0, y0, w, h, 75 - w * k / 2, 75 - h * k / 2, w * k, h * k); }
+  return (WEAR_IMG[key] = cv.toDataURL('image/png'));
+}
+function wearThumb(id, rec) { // el gorro puesto en un monstruo (rec = el seleccionado; si no, el de muestra)
+  const ck = rec ? `${id}|${rec.seed}|${rec.gen || 0}|${rec.stage}|${JSON.stringify(rec.genes || 0).length}|${JSON.stringify(rec.pts || 0)}` : id;
+  if (WEAR_IMG[ck]) return WEAR_IMG[ck];
+  const w = WEAR_BY[id], r = { ...(rec || wearDemo()), outfit: { [w.slot]: id } }, m = new Monster(r), cv = wearThumb.cv || (wearThumb.cv = document.createElement('canvas')); cv.width = cv.height = 150;
+  m.resetRig(); for (let i = 0; i < 20; i++) { m.animate(1 / 60); m.rigStep(1 / 120); m.rigStep(1 / 120); } m.blink = 0;
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 150, 150);
+  const N = m.nodes, I = m.ix, H = m.g.head.w * m.s, P = i => N[i], arm = I.arms.find(a => a.p === 0 && a.sd > 0) || I.arms[0], legs = I.legs.filter(L => L.p === 0), tl = I.tails[0];
+  let pts, pad, up = 0; // se acerca a la parte donde va la prenda
+  if (w.slot === 'head') { pts = [P(I.head)]; pad = H * (rec ? 1.0 : 1.3); up = H * (rec ? 0.35 : 0.45); }
+  else if (w.slot === 'face') { pts = [P(I.head)]; pad = H * 1.05; }
+  else if (w.slot === 'neck') { pts = [P(I.head), P(I.upper)]; pad = H * 0.75; }
+  else if (w.slot === 'hand' && arm) { pts = [P(arm.ha)]; pad = H * 1.1; }
+  else if (w.slot === 'feet' && legs.length) { pts = legs.flatMap(L => [P(L.knee), P(L.foot)]); pad = H * 0.45; }
+  else if (w.slot === 'tail' && tl) { pts = tl.chain.slice(-2).map(P); pad = H * 0.95; }
+  else { pts = [P(I.head), ...legs.map(L => P(L.foot))]; pad = H * 0.5; }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+  const half = Math.max(x1 - x0, y1 - y0) / 2 + pad, k = 75 / half; x.translate(75, 75); x.scale(k, k); x.translate(-(x0 + x1) / 2, -(y0 + y1) / 2 + up);
+  m.draw(x); return (WEAR_IMG[ck] = cv.toDataURL('image/png'));
+}
+// La Tienda cambia cada hora (pedido del dueño): en Ultimates, Arenas y Ropa sale una tanda al azar de lo que todavía no tienes (lo comprado nunca aparece). Los Genes no cambian.
+const SHOP_ROT_N = { ult: 6, arena: 6, wear: 6 }, SHOP_ROT_MS = 3600000;
+const shopNow = () => Date.now() - new Date().getTimezoneOffset() * 60000; // (hora local: cambia justo a la hora en punto)
+const shopHour = () => Math.floor(shopNow() / SHOP_ROT_MS);
+function shopRot() { // save.shopRot = { h, ult, arena, wear }: la tanda de esta hora (se sortea una vez por hora entre lo que te falta)
+  const h = shopHour(); let R = save.shopRot;
+  if (!R || R.h !== h || !R.wear || R.n !== 6) { // (n: tandas de 6 de cada cosa, pedido del dueño)
+    const pick = (pool, n) => { const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+    R = save.shopRot = { h, n: 6, ult: pick(ULT_KEYS.filter(k => !ownsUlt(k)), SHOP_ROT_N.ult), arena: pick([...ARENAS.keys()].filter(i => !ownsArena(i)), SHOP_ROT_N.arena), wear: pick(WEAR.filter(w => !ownsWear(w.id)).map(w => w.id), SHOP_ROT_N.wear) };
+    persist();
+  }
+  return R;
+}
+const shopLeft = () => { const m = Math.max(1, Math.ceil((SHOP_ROT_MS - shopNow() % SHOP_ROT_MS) / 60000)); return m >= 60 ? '1 h' : `${m} min`; };
+const shopTimerHtml = () => `<div class="shoprot">🔄 Cosas nuevas en <b class="srt">${shopLeft()}</b></div>`;
+const shopEmpty = (all) => `<p class="tdesc shopnone">${all ? '¡Ya tienes todo lo de aquí!' : 'Compraste todo lo de esta hora. Vuelve pronto: la tienda cambia cada hora.'}</p>`;
+function shopTick() { // (en el bucle, cada segundo) cuenta regresiva y, al cambiar la hora, la tanda nueva
+  for (const b of document.querySelectorAll('.shoprot .srt')) b.textContent = shopLeft();
+  if (save.shopRot && save.shopRot.h !== shopHour()) { shopRot(); for (const id of ['shopArenas', 'shopClothes']) if ($(id)) $(id).dataset.k = ''; renderAdopt(); }
+}
+function renderShopClothes() {
+  const R = shopRot(), el = $('shopClothes'), key = R.h + '|' + (save.wardrobe || []).join(',') + '|' + save.coins; if (!el || el.dataset.k === key) return; el.dataset.k = key;
+  const n = WEAR.filter(w => ownsWear(w.id)).length, list = R.wear.map(id => WEAR_BY[id]).filter(w => w && !ownsWear(w.id)); // (lo que ya compraste no vuelve a salir)
+  el.innerHTML = `<div class="tsec"><div class="thead">Gorros · ${n}/${WEAR.length}</div>${shopTimerHtml()}<p class="tdesc">Se compran una vez y se los pones a tus monstruos con «🎩 Vestir».</p>` +
+    (list.length ? `<div class="weargrid">${list.map(w => `<div class="arenac"><img alt="" src="${hatImg(w.id)}"><b>${w.n}</b><button class="btn" data-wearbuy="${w.id}" ${save.coins < w.cost ? 'disabled' : ''}><span class="ci"></span>${w.cost}</button></div>`).join('')}</div>` : shopEmpty(n === WEAR.length)) + `</div>`;
+  el.querySelectorAll('[data-wearbuy]').forEach(b => b.onclick = async () => {
+    const w = WEAR_BY[b.dataset.wearbuy]; if (!w || save.coins < w.cost || ownsWear(w.id)) return;
+    if (!await ask(`¿Comprar «${w.n}» por ${w.cost} monedas? Se lo puedes poner a cualquiera de tus monstruos con «🎩 Vestir».`, { ok: 'Comprar' })) return;
+    if (save.coins < w.cost || ownsWear(w.id)) return;
+    save.coins -= w.cost; SFX.coin(); save.wardrobe = [...(save.wardrobe || []), w.id]; persist(); renderHome(); renderShopClothes(); fx.label = `¡${w.n}!`; fx.labelT = 2;
+  });
+}
+function openWearPick(rec, slot) {
+  const L = $('wpList'), own = WEAR.filter(w => w.slot === slot && ownsWear(w.id)), cur0 = (rec.outfit || {})[slot];
+  $('wpTitle').textContent = WEAR_SLOTS[slot]; $('wpInfo').textContent = own.length ? '' : 'Todavía no tienes gorros: se compran en la Tienda del pueblo.';
+  L.innerHTML = own.map(w => `<button class="tpc ${w.id === cur0 ? 'on' : ''}" data-wp="${w.id}"><img alt="" src="${wearThumb(w.id, rec)}" style="width:100%;aspect-ratio:1;border-radius:10px"><b>${w.n}</b><span>${w.id === cur0 ? 'Puesto' : ''}</span></button>`).join('');
+  const put = id => { $('wearPick').classList.remove('on'); rec.outfit = { ...(rec.outfit || {}) }; if (id) rec.outfit[slot] = id; else delete rec.outfit[slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit; persist(); renderHome(); renderTrain(); if (id && show) trainFx(WEAR_BY[id].n); };
+  L.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => put(b.dataset.wp));
+  $('wpOff').hidden = !cur0; $('wpOff').onclick = () => put(null);
+  $('wpNo').onclick = () => $('wearPick').classList.remove('on');
+  $('wearPick').classList.add('on');
+}
 function renderShopArenas() {
-  const el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST);
+  const R = shopRot(), el = $('shopArenas'), n = ARENAS.filter((_, i) => ownsArena(i)).length, key = R.h + '|' + (save.arenas || []).join(',') + '|' + (save.coins >= ARENA_COST), list = R.arena.filter(i => ARENAS[i] && !ownsArena(i));
   if (el.dataset.k === key) return; el.dataset.k = key; // sólo se rearma si cambió algo (renderHome la llama muy seguido)
-  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div><p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p><div class="arenagrid">${[...ARENAS.keys()].filter(i => !ownsArena(i)).concat([...ARENAS.keys()].filter(ownsArena)).map(i => { const A = ARENAS[i]; return /* las que faltan primero y las tuyas después (pedido del dueño) */ ''+
-    `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b>${ownsArena(i) ? '<span class="own">✓ Tuya</span>' : `<button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button>`}</div>`; }).join('')}</div></div>`;
+  el.innerHTML = `<div class="tsec"><div class="thead">Arenas · ${n}/${ARENAS.length}</div>${shopTimerHtml()}<p class="tdesc">Las arenas que tengas salen al azar en tus peleas.</p>${list.length ? `<div class="arenagrid">${list.map(i => { const A = ARENAS[i]; return '' +
+    `<div class="arenac"><img alt="" src="${arenaThumb(i)}"><b>${A.n}</b><button class="btn" data-arenabuy="${i}" ${save.coins < ARENA_COST ? 'disabled' : ''}><span class="ci"></span>${ARENA_COST}</button></div>`; }).join('')}</div>` : shopEmpty(n === ARENAS.length)}</div>`;
   el.querySelectorAll('[data-arenabuy]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.arenabuy, A = ARENAS[i];
     if (save.coins < ARENA_COST || !await ask(`¿Comprar la arena ${A.n} por ${ARENA_COST} monedas? Desde ahora puede salir en tus peleas.`, { ok: 'Comprar' })) return;
@@ -5814,10 +6129,9 @@ function openGenePick(grp) {
 function renderShopUlts(hide) {
   const el = $('shopUlts'); el.hidden = hide; if (hide) return;
   if (!ultShopOpen()) { el.innerHTML = `<div class="tsec"><p class="tdesc ultlock">🔒 Las ultimates se desbloquean cuando tengas un monstruo adolescente.</p></div>`; return; }
-  const list = [...ULT_KEYS.filter(k => !ownsUlt(k)), ...ULT_KEYS.filter(ownsUlt)]; // las compradas siguen en la lista, después de las que faltan (pedido del dueño)
-  el.innerHTML = `<div class="tsec"><div class="ultlist">${list.map(k => ownsUlt(k)
-    ? `<div class="ultc own">${ultIcon(k)}<b>${ULTS[k].name}</b><span class="own">✓ Tuya</span><div class="tdesc">${ULTS[k].desc}</div></div>`
-    : `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div></div>`;
+  const list = shopRot().ult.filter(k => ULTS[k] && !ownsUlt(k)); // tanda de esta hora; lo que ya tienes no sale (pedido del dueño)
+  el.innerHTML = `<div class="tsec">${shopTimerHtml()}${list.length ? `<div class="ultlist">${list.map(k =>
+    `<div class="ultc locked">${ultIcon(k)}<b>${ULTS[k].name}</b><button class="btn" data-ultbuy="${k}" ${save.coins < ULT_COST ? 'disabled' : ''}><span class="ci"></span>${ULT_COST}</button><div class="tdesc">${ULTS[k].desc}</div></div>`).join('')}</div>` : shopEmpty(ULT_KEYS.every(ownsUlt))}</div>`;
   el.querySelectorAll('[data-ultbuy]').forEach(b => b.onclick = async () => {
     const k = b.dataset.ultbuy;
     if (save.coins < ULT_COST || !await ask(`¿Desbloquear ${ULTS[k].name} por ${ULT_COST} monedas? Quedará disponible para todos tus monstruos.`, { ok: 'Desbloquear' })) return;
@@ -5845,7 +6159,32 @@ $('btnFree').onclick = async () => {
 if (!BOSS_OPEN) document.querySelector('[data-mode="boss"]').textContent = '🔒 Jefe · pronto';
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => b.dataset.mode === 'ffa' ? openTeamPick() : goBattle(b.dataset.mode, [cur()]));
 // "Luchar" abre los modos de pelea (y la pelea local); ✕ los cierra. Se cierran solos al cambiar de monstruo o volver al rancho.
-const fightMenu = open => $('homePanel').classList.toggle('fightOpen', !!open);
+const fightMenu = open => { $('homePanel').classList.toggle('fightOpen', !!open); dressMenu(false); };
+// «👕 Vestir» (pedido del dueño): abre abajo una fila de tu ropa que se desliza a los lados; tocar una prenda se la pone y tocarla de nuevo se la quita (también en el granero).
+function dressMenu(open) {
+  const P = $('homePanel'); if (!P) return; if (!open) { P.classList.remove('dressOpen'); dressDrop(); return; }
+  P.classList.remove('fightOpen'); P.classList.add('dressOpen'); dressRender();
+}
+function dressRender() {
+  const rec = cur(), row = $('dressRow'); if (!rec || rec.stage === 'egg' || !row) return;
+  const sl = wearSlotsFor(rec), of = rec.outfit || {}, own = WEAR.filter(w => ownsWear(w.id) && sl.includes(w.slot)).sort((a, b) => sl.indexOf(a.slot) - sl.indexOf(b.slot));
+  $('dressHint').textContent = own.length ? 'Toca un gorro para ponérselo; tócalo de nuevo para quitárselo' : '';
+  row.innerHTML = own.length ? own.map(w => `<div class="dcard ${of[w.slot] === w.id ? 'on' : ''}" data-w="${w.id}"><img alt="" src="${wearThumb(w.id, rec)}"><b>${w.n}</b></div>`).join('')
+    : `<div class="dempty">Todavía no tienes gorros: se compran en la Tienda del pueblo (pestaña «Gorros»).</div>`;
+}
+function dressPut(id, on) { // on = true: ponérsela; false: quitársela
+  const rec = cur(), w = WEAR_BY[id]; if (!rec || !w || !ownsWear(id)) return;
+  rec.outfit = { ...(rec.outfit || {}) }; if (on) rec.outfit[w.slot] = id; else if (rec.outfit[w.slot] === id) delete rec.outfit[w.slot]; if (!Object.keys(rec.outfit).length) delete rec.outfit;
+  persist(); dressRender(); if (homePage === 2) renderTrain();
+  if (show) { if (on) { show.vz = 220; show.setEmo('happy', 1.8, 3); burst(0, -60, 12, '#ffcf6e', 240, [2, 4]); fx.label = w.n; fx.labelT = 1.4; SFX.boing(); } else { show.vz = 120; SFX.tap(); } }
+}
+function dressDrop() { }
+$('btnDress').onclick = () => dressMenu(true);
+$('dressOk').onclick = () => dressMenu(false);
+$('dressRow').addEventListener('click', e => { // tocar una prenda se la pone; tocarla de nuevo se la quita (pedido del dueño; antes se arrastraba)
+  const c = e.target.closest('.dcard'); if (!c) return; const w = WEAR_BY[c.dataset.w], rec = cur(); if (!w || !rec) return;
+  dressPut(w.id, (rec.outfit || {})[w.slot] !== w.id);
+});
 $('btnFight').onclick = () => fightMenu(true);
 
 // ---------- Ajustes: exportar / importar partida ----------
@@ -5861,6 +6200,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
+  { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
   { v: '1.89', d: '2026-11-28', items: ['Al lanzar a un monstruo fuera de la pantalla, en el rancho o en el granero, sigue volando con su impulso y se desliza al caer, sin frenarse ni dar saltos.', 'La cámara ya no da un salto al empezar a acercarse o alejarse de un monstruo en el rancho, y al lanzarlo retrocede más despacio.', 'Granero: los monstruos que llegan o se van ya no caminan sentados.', 'Granero: al lanzar a varios monstruos seguidos al rancho, ya no aparecen duplicados (uno caminando y otro en la cama).', 'Granero: al poner un monstruo en una cama ya no se ve una pantalla vacía; vuelves directo al granero para verlo entrar.'] },
@@ -6439,7 +6779,27 @@ async function invitePoll() { // ¿algún amigo me invitó a pelear?
 
 // ---------- Selector de equipo (2 vs 2) ----------
 let lastTeam = null;
+// Mantener presionada una miniatura = verlo en grande, animado, mientras sigue el dedo encima (pedido del dueño)
+const PV = { t: null, open: false, raf: 0, swallow: 0 };
+function previewOpen(rec) {
+  let box = $('pvBox'); if (!box) { box = document.createElement('div'); box.id = 'pvBox'; box.innerHTML = '<canvas></canvas><b></b><span></span>'; document.body.appendChild(box); }
+  const cv2 = box.querySelector('canvas'), S = Math.min(W * 0.9, H * 0.55), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv2.style.width = cv2.style.height = S + 'px'; cv2.width = cv2.height = Math.round(S * dpr);
+  box.querySelector('b').textContent = rec.name || ''; box.querySelector('span').textContent = rec.stage && STAGE_NAME[rec.stage] ? `${STAGE_NAME[rec.stage]} · Nv.${rec.level || 1}` : '';
+  const m = new Monster(rec); m.resetRig(); const sz = viewSizeOf(m), k = Math.min(S * 0.86 / sz.w, S * 0.86 / sz.h, 5), x = cv2.getContext('2d');
+  let last = performance.now(); PV.open = true; box.classList.add('on'); SFX.click();
+  const frame = now => { if (!PV.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; m.homeStep(dt, 0, 0); m.gx = 0;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, S, S); x.save(); x.translate(S / 2, S * 0.5 + sz.h * k / 2); x.scale(k, k); m.draw(x); x.restore(); PV.raf = requestAnimationFrame(frame); };
+  PV.raf = requestAnimationFrame(frame);
+}
+function previewClose() { PV.open = false; cancelAnimationFrame(PV.raf); const b = $('pvBox'); if (b) b.classList.remove('on'); }
+document.addEventListener('pointerdown', e => { const c = e.target && e.target.closest ? e.target.closest('canvas') : null; if (!c || !c._pvRec) return; clearTimeout(PV.t); PV.x0 = e.clientX; PV.y0 = e.clientY; PV.t = setTimeout(() => { PV.t = null; previewOpen(c._pvRec); }, 420); }, true);
+document.addEventListener('pointermove', e => { if (PV.t && Math.hypot(e.clientX - PV.x0, e.clientY - PV.y0) > 12) { clearTimeout(PV.t); PV.t = null; } }, true); // (deslizar la lista no la abre)
+{ const end = () => { clearTimeout(PV.t); PV.t = null; if (PV.open) { previewClose(); PV.swallow = performance.now(); } }; document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true); }
+document.addEventListener('click', e => { if (PV.swallow && performance.now() - PV.swallow < 450) { e.stopPropagation(); e.preventDefault(); PV.swallow = 0; } }, true); // soltar tras la vista previa no elige al monstruo
+document.addEventListener('contextmenu', e => { if (e.target && e.target._pvRec) e.preventDefault(); }, true);
 function drawThumb(c2, rec) {
+  c2._pvRec = rec; // (mantenerla presionada lo muestra en grande)
   const c = c2.getContext('2d'), m = new Monster(rec); m.resetRig();
   for (let i = 0; i < 20; i++) { m.animate(1 / 60); m.rigStep(1 / 120); m.rigStep(1 / 120); }
   // se mide lo que de verdad se dibuja y se encuadra en la tarjeta (pedido del dueño: con el tamaño estimado algunos, p. ej. pulpos o cangrejos, se veían muy chicos)
@@ -6450,8 +6810,9 @@ function drawThumb(c2, rec) {
   else { const sz = m.estSize(); k = Math.min(112 / Math.max(sz.h, 70), 120 / Math.max(sz.w, 70)); }
   c.clearRect(0, 0, 144, 144); c.save(); c.translate(72, 138); c.scale(k, k); c.translate(ox, oy); m.draw(c); c.restore();
 }
-function openTeamPick() { // peleas de a 4 (pedido del dueño): con 1 monstruo tuyo es todos contra todos (1 vs 1 vs 1 vs 1) y con 2 es 2 vs 2
-  const sel = new Set(), list = $('tpList');
+function openTeamPick(mode) { // peleas de a 4 (pedido del dueño): con 1 monstruo tuyo es todos contra todos (1 vs 1 vs 1 vs 1) y con 2 es 2 vs 2; mode 'boss': se elige uno para el Jefe
+  const sel = new Set(), list = $('tpList'), boss = mode === 'boss', max = boss ? 1 : 2;
+  $('tpTitle').textContent = boss ? '👑 Jefe' : '¡A pelear!'; $('tpJoin').hidden = boss;
   if (canFight(cur())) sel.add(save.sel);
   list.innerHTML = '';
   save.monsters.forEach((r, i) => {
@@ -6459,17 +6820,17 @@ function openTeamPick() { // peleas de a 4 (pedido del dueño): con 1 monstruo t
     const b = document.createElement('button'); b.className = 'tpc'; b.dataset.i = i; b.disabled = !canFight(r);
     b.innerHTML = `<canvas width="144" height="144"></canvas><b>${esc(r.name)}</b><span>Nv.${r.level} · ${STAGE_NAME[r.stage]}</span><span>${resting(r) ? 'descansando' : hearts(r.lives)}</span>`;
     drawThumb(b.querySelector('canvas'), r);
-    b.onclick = () => { if (sel.has(i)) sel.delete(i); else { if (sel.size >= 2) sel.delete([...sel][0]); sel.add(i); } refresh(); };
+    b.onclick = () => { if (sel.has(i)) sel.delete(i); else { if (sel.size >= max) sel.delete([...sel][0]); sel.add(i); } refresh(); };
     list.appendChild(b);
   });
   const go = $('tpGo');
   const refresh = () => {
     list.querySelectorAll('.tpc').forEach(c => c.classList.toggle('on', sel.has(+c.dataset.i)));
-    go.disabled = !sel.size; go.textContent = sel.size === 2 ? 'Pelear 2 vs 2' : sel.size ? 'Pelear todos vs todos' : 'Elige un monstruo';
+    go.disabled = !sel.size; go.textContent = !sel.size ? 'Elige un monstruo' : boss ? 'Pelear contra el Jefe' : sel.size === 2 ? 'Pelear 2 vs 2' : 'Pelear todos vs todos';
   };
-  $('tpInfo').textContent = 'Con 1 monstruo es todos contra todos; con 2, pelean juntos en 2 vs 2.';
-  go.onclick = () => { $('teamPick').classList.remove('on'); goBattle(sel.size === 2 ? '2v2' : 'ffa', [...sel].map(i => save.monsters[i])); };
-  $('tpNo').onclick = () => $('teamPick').classList.remove('on');
+  $('tpInfo').textContent = boss ? 'Elige quién se enfrenta al Titán.' : 'Con 1 monstruo es todos contra todos; con 2, pelean juntos en 2 vs 2.';
+  go.onclick = () => { $('teamPick').classList.remove('on'); const team = [...sel].map(i => save.monsters[i]); if (boss) { save.sel = [...sel][0]; goBattle('boss', team); } else goBattle(sel.size === 2 ? '2v2' : 'ffa', team); };
+  $('tpNo').onclick = () => { $('teamPick').classList.remove('on'); TOWN.col = false; };
   $('tpJoin').onclick = () => { $('teamPick').classList.remove('on'); if (!window.RTCPeerConnection) { ask('Este navegador no permite peleas online.', { ok: 'Entendido', cancel: null }); return; } $('lan').classList.add('on'); lanLinked() ? lanUI('lobby') : lanUI('join'); }; // unirse a la sala de un amigo con su código (pedido del dueño)
   refresh();
   $('teamPick').classList.add('on');
@@ -6829,7 +7190,7 @@ async function keepAwake(on) {
 // al volver a la app en medio de una pelea, el navegador lo suelta: se pide de nuevo
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && scene === 'battle') keepAwake(true); });
 
-function goHome() { if (scene === 'battle') ldCover('Volviendo al rancho…'); /* pantalla de carga al volver de cualquier pelea (pedido del dueño) */ ANN.stop(); $('resRoom').hidden = true; keepAwake(false); scene = 'home'; battle = null; $('battleUI').classList.remove('on'); $('result').classList.remove('on'); $('home').classList.add('on'); renderHome(); whenClear(checkGrowth); }
+function goHome() { const toTown = TOWN.col && scene === 'battle' && !save.monsters.some(r => r && r.stage !== 'egg' && STAGE_ORDER.indexOf(stageForLevel(r.level)) > STAGE_ORDER.indexOf(r.stage)); TOWN.col = false; /* desde el Coliseo se vuelve al pueblo (si alguien tiene que crecer, al rancho: la animación es ahí) */ if (scene === 'battle') ldCover(toTown ? 'Volviendo al pueblo…' : 'Volviendo al rancho…'); /* pantalla de carga al volver de cualquier pelea (pedido del dueño) */ ANN.stop(); $('resRoom').hidden = true; keepAwake(false); scene = 'home'; battle = null; $('battleUI').classList.remove('on'); $('result').classList.remove('on'); $('home').classList.add('on'); renderHome(); if (toTown) { openTownView(); TOWN.th = TOWN_COL_TH; } else whenClear(checkGrowth); }
 
 // ---------- Crecimiento: ocurre al volver al menú, con animación a pantalla completa ----------
 function newParts(o, n) { // partes que tiene la etapa nueva y no tenía la anterior, en el orden en que aparecen
@@ -7216,6 +7577,7 @@ function loopFrame(now) {
   if (scene === 'home' && show && frame % 20 === 0) { show.baseEmo = baseEmoFor(cur()); show.battered = isBattered(cur()); } // se le pasa la felicidad, recupera corazones
   if (scene === 'home' && homePage === 1 && homeEmpty != null && frame % 120 === 0) renderSlotBtns(); // cuenta hasta el próximo huevo
   if (scene === 'home' && frame % 60 === 59 && !ranchMode && save.monsters.length && cur() && cur().stage !== 'egg') moralRefresh(cur()); // (la moral baja con el tiempo)
+  if (frame % 60 === 30 && save) shopTick(); // la Tienda cambia cada hora
   if (scene === 'home' && ++frame % 20 === 0 && save.monsters.length && (cur().restUntil || cur().napUntil || cur().heartAt || cur().readyAt || (cur().lives < MAX_LIVES && cur().stage !== 'egg'))) { if (wakeUp()) renderHome(); else if (cur().stage === 'egg') updateEggSub(); else { updateRest(); updateSub(); } }
   if (!document.hidden && ((scene === 'home' && ranchMode) || scene === 'barn')) { const night = dayInfo().dark > 0.2, wint = seasonInfo() === 'invierno'; if (!wint && Math.random() < dt * (night ? 0.9 : 0.22)) (night ? SFX.cricket : SFX.bird)(); if (wint && Math.random() < dt * 0.12) SFX.wind(); } // ambiente del rancho: pajaritos de día, grillos de noche, viento en invierno
 }
@@ -7251,7 +7613,7 @@ function lanBindDC(peer, dc) {
   dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } lanMsg(m, peer); };
 }
 const lanMine = () => { const ok = r => r && save.monsters.includes(r) && r.stage !== 'egg'; return ok(LAN.mine) ? LAN.mine : ok(cur()) ? cur() : save.monsters.find(ok) || cur(); }; // tu monstruo en Online (se puede cambiar por otro del rancho en la sala, pedido del dueño)
-const lanRec = r => r && ({ user: save.user || undefined, uid: (cloud && cloud.uid) || undefined, /* (el récord Online se guarda por cuenta: sigue igual si cambia de nombre de usuario) */ name: r.name, seed: r.seed, stage: r.stage, level: r.level, pts: r.pts, temper: r.temper, ult: r.ult, gen: r.gen, legacy: r.legacy, genes: r.genes, statGenes: r.statGenes, mood: moodOf(r) });
+const lanRec = r => r && ({ user: save.user || undefined, uid: (cloud && cloud.uid) || undefined, /* (el récord Online se guarda por cuenta: sigue igual si cambia de nombre de usuario) */ name: r.name, seed: r.seed, stage: r.stage, level: r.level, pts: r.pts, temper: r.temper, ult: r.ult, gen: r.gen, legacy: r.legacy, genes: r.genes, statGenes: r.statGenes, mood: moodOf(r), outfit: r.outfit && r.outfit.head ? { head: r.outfit.head } : undefined });
 function lanDrop(peer) { if (!peer) return; try { if (peer.dc) { peer.dc.onclose = null; peer.dc.close(); } } catch (e) { } try { peer.pc.onconnectionstatechange = null; peer.pc.close(); } catch (e) { } }
 function lanClose() {
   LAN.invited = null; LAN.mine = null;
@@ -7602,6 +7964,7 @@ function lanFinish() {
   updateFighters();
   const me = B.ms[LAN.role === 'host' ? 0 : LAN.me], rank = B.ranking || [B.winTeam], nT = new Set(B.ms.map(m => m.team)).size, place = rank.indexOf(me.team) + 1;
   if (!B.isDraw && me) lanCount(B, me, place === 1);
+  if (me) recordFoesLan(B, me, place);
   if (B.isDraw) { $('resTitle').textContent = 'Empate'; $('resTitle').className = 'mid'; } else { $('resTitle').textContent = place === 1 ? '¡Ganaste!' : 'Perdiste'; (place === 1 ? SFX.win : SFX.lose)(); $('resTitle').className = place === 1 ? 'win' : 'lose'; }
   $('resText').innerHTML = '';
   if (B.coop && me) { // juntos contra rivales del juego: XP y monedas como en un 2 vs 2 (pedido del dueño)

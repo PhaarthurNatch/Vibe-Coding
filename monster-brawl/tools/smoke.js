@@ -1,4 +1,4 @@
-// Prueba rápida: abre el juego como iPhone 13, hace nacer el primer huevo, revisa el rancho (tocar al monstruo lo acerca), le pone nombre y juega una pelea 1 vs 1.
+// Prueba rápida: abre el juego como iPhone 13, hace nacer el primer huevo, revisa el rancho (tocar al monstruo lo acerca), le pone nombre, va al pueblo y juega una pelea contra el Jefe desde el Coliseo.
 // Uso: node monster-brawl/tools/smoke.js   (debe terminar con "no errors")
 const path = require('path');
 const { chromium, devices } = require('playwright');
@@ -30,12 +30,17 @@ const { chromium, devices } = require('playwright');
   }
   await p.mouse.click(a.x, a.y); await p.waitForTimeout(700); // tocar = verlo de cerca
   if (await p.evaluate(() => ranchMode)) { errs.push('tocar al monstruo en el rancho no lo acercó'); console.log(errs.join('; ')); await b.close(); process.exit(1); }
-  await p.click('#btnFight'); await p.waitForTimeout(200); // "Luchar" abre los modos
-  await p.click('[data-mode="boss"]'); await p.waitForFunction(() => scene === 'battle' && battle && battle.ms, null, { timeout: 15000 }); await p.waitForTimeout(300); // (pasa por la pantalla de carga de la arena)
+  await p.evaluate(() => { toRanch(); }); await p.waitForTimeout(800); await p.evaluate(() => enterTown()); await p.waitForFunction(() => scene === 'town' && document.getElementById('ld').hidden, null, { timeout: 10000 }); // se pelea en el Coliseo del pueblo
+  await p.evaluate(() => { TOWN.th = TOWN_COL_TH; }); await p.waitForTimeout(400);
+  const col = await p.evaluate(() => { const h = TOWN.hits.find(q => q.k === 'coliseum'); return h && { x: (h.x0 + h.x1) / 2, y: (h.y0 + h.y1) / 2 }; });
+  if (!col) { errs.push('no se ve el Coliseo en el pueblo'); console.log(errs.join('; ')); await b.close(); process.exit(1); }
+  await p.mouse.click(col.x, col.y); await p.waitForSelector('#colMenu.on', { timeout: 3000 }); // tocar el Coliseo abre el menú de luchar
+  await p.click('#colBoss'); await p.waitForTimeout(200); await p.click('#tpGo');
+  await p.waitForFunction(() => scene === 'battle' && battle && battle.ms, null, { timeout: 15000 }); await p.waitForTimeout(300); // (pasa por la pantalla de carga de la arena)
   await p.evaluate(() => battle.ms.filter(m => m.team !== 0).forEach(m => m.hp = 1)); // acelera: el rival casi sin vida
   await p.waitForSelector('#result.on', { timeout: 60000 });
   console.log('resultado:', await p.textContent('#resTitle'), '|', (await p.innerText('#resText')).replace(/\n/g, ' | '));
-  await p.click('#resHome'); await p.waitForFunction(() => scene === 'home' && document.getElementById('ld').hidden, null, { timeout: 10000 }); // (pantalla de carga al volver)
+  await p.click('#resHome'); await p.waitForFunction(() => (scene === 'home' || scene === 'town') && document.getElementById('ld').hidden, null, { timeout: 10000 }); // (pantalla de carga al volver: al pueblo, o al rancho si alguien crece)
   console.log(errs.join('; ') || 'no errors');
   await b.close();
   process.exit(errs.length ? 1 : 0);
