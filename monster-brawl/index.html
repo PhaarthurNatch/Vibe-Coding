@@ -1797,7 +1797,12 @@ function makeCols(P, fl) {
 function chain(ctx, pts, ws, fill, ol, lw) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = ol;
-  for (let i = 0; i < pts.length - 1; i++) { ctx.lineWidth = ws[i] + lw * 2; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
+  if (SIL === 2 && SIL_S) { // un solo ente: borde suave (sólo se nota sobre otras partes) que se desvanece donde nace la extremidad
+    const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.32;
+    for (let i = 0; i < pts.length - 1; i++) { ctx.lineWidth = ws[i] + lw * 2; if (i === 0) { const gr = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[1].x, pts[1].y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.7, ol); ctx.strokeStyle = gr; } else ctx.strokeStyle = ol;
+      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
+    ctx.globalAlpha = ga;
+  } else for (let i = 0; i < pts.length - 1; i++) { ctx.lineWidth = ws[i] + lw * 2; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
   ctx.strokeStyle = fill;
   for (let i = 0; i < pts.length - 1; i++) { ctx.lineWidth = ws[i]; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
 }
@@ -1902,7 +1907,31 @@ function hornPath(ctx, bx, by, tx, ty, w, curve) {
   ctx.quadraticCurveTo(cx + px * w * 0.2, cy + py * w * 0.2, bx + px * w / 2, by + py * w / 2);
   ctx.closePath();
 }
-function fillStroke(ctx, fill, ol, lw) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = ol; ctx.stroke(); }
+function fillStroke(ctx, fill, ol, lw) {
+  if (SIL === 1) { const c = SILP.ctx; c.fillStyle = SILP.ol; c.fill(); c.lineWidth = lw; c.strokeStyle = SILP.ol; c.stroke(); return; } // pasada de silueta: todo del color del contorno
+  ctx.fillStyle = fill; ctx.fill(); if (SIL === 2 && SIL_S) return; ctx.lineWidth = lw; ctx.strokeStyle = ol; ctx.stroke(); }
+// Un solo ente (pedido del dueño): el cuerpo se dibuja en dos pasadas. 1) silueta: cada parte del color del contorno con su borde (sólo lo que es
+// del color del contorno; lo demás se ignora con SILP.proxy); 2) relleno: las mismas partes sin su borde (SIL_S = parte del cuerpo; los ojos,
+// la boca, los gorros y los detalles sí llevan su línea). Así sólo queda el contorno de afuera y las partes no se ven pegadas.
+let SIL = 0, SIL_S = false;
+const SIL_NOOP = () => { };
+const SILP = { ctx: null, ol: null, fill: null, stroke: null, stack: [], fns: new Map(), proxy: null,
+  doFill(...a) { if (SILP.fill === SILP.ol) SILP.ctx.fill(...a); },
+  doStroke(...a) { if (SILP.stroke === SILP.ol) SILP.ctx.stroke(...a); } };
+function silCtx(ctx, ol) {
+  SILP.ctx = ctx; SILP.ol = ol; SILP.fill = SILP.stroke = null; SILP.stack.length = 0;
+  if (!SILP.proxy) SILP.proxy = new Proxy({}, {
+    get(_, k) {
+      if (k === 'fill') return SILP.doFill; if (k === 'stroke') return SILP.doStroke;
+      if (k === 'fillText' || k === 'strokeText' || k === 'drawImage' || k === 'fillRect' || k === 'strokeRect') return SIL_NOOP;
+      if (k === 'save') return () => { SILP.stack.push([SILP.fill, SILP.stroke]); SILP.ctx.save(); };
+      if (k === 'restore') return () => { const q = SILP.stack.pop(); if (q) { SILP.fill = q[0]; SILP.stroke = q[1]; } SILP.ctx.restore(); };
+      const v = SILP.ctx[k]; if (typeof v !== 'function') return v;
+      let f = SILP.fns.get(k); if (!f) { f = (...a) => SILP.ctx[k](...a); SILP.fns.set(k, f); } return f;
+    },
+    set(_, k, v) { if (k === 'fillStyle') SILP.fill = v; else if (k === 'strokeStyle') SILP.stroke = v; SILP.ctx[k] = v; return true; } });
+  return SILP.proxy;
+}
 
 // ============================================================================
 // MONSTRUO: esqueleto con física de resortes (partes "floaty") + IA de combate
@@ -2674,6 +2703,7 @@ class Monster {
       for (let k = -2; k <= 2; k++) { ctx.globalAlpha = 0.5 * this.alpha; ctx.lineWidth = 3 * s; const ox = -uy * k * 10 * s, oy = ux * k * 10 * s; ctx.beginPath(); ctx.moveTo(m.x + ox - ux * 20 * s, m.y + oy - uy * 20 * s); ctx.lineTo(m.x + ox - ux * (60 + Math.random() * 30) * s, m.y + oy - uy * (60 + Math.random() * 30) * s); ctx.stroke(); }
       ctx.globalAlpha = this.alpha; if (urs) ctx.restore();
     }
+    const parts = (ctx) => {
     const hid = k => this.hidden && this.hidden.has(k); // partes que aún no aparecen (animación de crecer)
     const back = this.back; // de espaldas (en el rancho, caminando lejos de la cámara): sin cara ni panza, alas y cola por delante
     const wingsTail = () => {
@@ -2688,7 +2718,7 @@ class Monster {
     else for (const L of I.legs) if (L.role === 'back') this.drawLeg(ctx, L, C.limbD, C, lw); // araña: las de atrás, detrás del cuerpo
     for (const te of I.tents) { const pts = te.chain.map(i => N[i]), n = pts.length; chain(ctx, pts, pts.slice(0, -1).map((_, i) => g.tents.thick * s * (1 - 0.65 * i / (n - 1))), te.i % 2 ? C.bodyD || C.body : C.body, C.ol, lw); } // medusa
     if (I.coil) { const pts = I.coil.chain.map(i => N[i]), n = pts.length; // serpiente: un segmento por nodo, de la punta hacia el cuerpo (los de adelante tapan a los de atrás)
-      for (let i = n - 1; i >= 0; i--) { const q = pts[i], r = g.coil.thick * s * 0.6 * (1 - 0.66 * i / (n - 1)) + 2 * s; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.08, r * 0.86, 0, 0, TAU); fillStroke(ctx, i % 2 ? (C.bodyD || C.body) : C.body, C.ol, lw);
+      for (let i = n - 1; i >= 0; i--) { const q = pts[i], r = g.coil.thick * s * 0.6 * (1 - 0.66 * i / (n - 1)) + 2 * s; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.08, r * 0.86, 0, 0, TAU); fillStroke(ctx, i % 2 ? (C.bodyD || C.body) : C.body, C.ol, lw); if (SIL === 2) { ctx.globalAlpha = this.alpha * 0.3; ctx.lineWidth = lw; ctx.strokeStyle = C.ol; ctx.stroke(); ctx.globalAlpha = this.alpha; } /* (segmentos con una línea suave) */
         ctx.beginPath(); ctx.ellipse(q.x, q.y + r * 0.3, r * 0.62, r * 0.36, 0, 0, TAU); ctx.fillStyle = C.belly; ctx.globalAlpha = this.alpha * 0.55; ctx.fill(); ctx.globalAlpha = this.alpha; } }
     if (I.neck.length && !hid('neck')) {
       const up = N[I.upper];
@@ -2707,6 +2737,9 @@ class Monster {
     }
     if (back) wingsTail();
     if (!hid('head')) this.drawHead(ctx, C, lw); // (sin cabeza: se la comió el Titán)
+    };
+    if (this._ghost || this.noFuse) parts(ctx); // (las copias translúcidas de Reflejos fantasma, como antes)
+    else { const s0 = SIL, ss0 = SIL_S; try { SIL = 1; SIL_S = true; ctx.save(); parts(silCtx(ctx, C.ol)); ctx.restore(); SIL = 2; SIL_S = true; parts(ctx); } finally { SIL = s0; SIL_S = ss0; } } // un solo ente: silueta y luego relleno sin líneas entre partes
     if (!this._ghost) this.drawAura(ctx, true);
     if (this.buffs.defense > 0 && !this._ghost) { // Escudo de hierro: burbuja
       const m = N[I.mid], R = this.bubbleR * s * (1 + Math.sin(this.t * 6) * 0.03);
@@ -2719,6 +2752,7 @@ class Monster {
 
   // Textura dentro de una forma (cuerpo o cabeza): escamas, pelo, slime, roca, placas, plumas, brillitos o burbujas
   drawTexture(ctx, shape, x, y, w, h, key) {
+    if (SIL === 1) return;
     const tx = this.g.texture; if (!tx || w < 6 || h < 6) return;
     const s = this.s, u = Math.max(4, 6.5 * s), t = this.t, hs = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7 + key * 74.7) * 43758.5; return v - Math.floor(v); };
     ctx.save(); shapePath(ctx, shape, x, y, w, h); ctx.clip(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2809,7 +2843,7 @@ class Monster {
     const T = this.g.torso, N = this.nodes, I = this.ix, s = this.s;
     const segs = [[T.lower, I.lower, C.twoD || C.bodyD, 'lower'], [T.mid, I.mid, C.two || C.bodyL, 'mid'], [T.upper, I.upper, C.body, 'upper']].filter(x => x[0] && !(this.hidden && this.hidden.has(x[3])));
     ctx.fillStyle = C.ol;
-    for (const [sg, ni] of segs) { const n = N[ni]; shapePath(ctx, T.shape, n.x, n.y, sg.w * s + lw * 2, sg.h * s + lw * 2); ctx.fill(); }
+    if (SIL !== 2) for (const [sg, ni] of segs) { const n = N[ni]; shapePath(ctx, T.shape, n.x, n.y, sg.w * s + lw * 2, sg.h * s + lw * 2); ctx.fill(); }
     for (const [sg, ni, col] of segs) { const n = N[ni]; ctx.fillStyle = col; shapePath(ctx, T.shape, n.x, n.y, sg.w * s, sg.h * s); ctx.fill(); }
     const pat = this.g.pattern;
     if (pat && pat !== 'none') for (const [sg, ni, , nm] of segs) { // rayas / degradado / manchas grandes
@@ -2938,7 +2972,8 @@ class Monster {
     }
   }
 
-  drawWing(ctx, w, C, lw) {
+  drawWing(ctx, w, C, lw) { const ss0 = SIL_S; SIL_S = false; try { this.drawWing0(ctx, w, C, lw); } finally { SIL_S = ss0; } } // (las alas conservan sus plumas y nervaduras; el cuerpo tapa donde nacen)
+  drawWing0(ctx, w, C, lw) {
     const N = this.nodes, g = this.g, b = N[w.base], t = N[w.tip];
     const dx = t.x - b.x, dy = t.y - b.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
     let px = -uy, py = ux; if (py < 0) { px = -px; py = -py; }
@@ -3118,7 +3153,7 @@ class Monster {
       const b = rot(a.base), p1 = N[a.chain[0]], p2 = N[a.chain[1]];
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
-      ctx.strokeStyle = C.ol; ctx.lineWidth = 3.2 * s; ctx.stroke(); ctx.strokeStyle = C.limb; ctx.lineWidth = 1.6 * s; ctx.stroke();
+      ctx.strokeStyle = C.ol; ctx.lineWidth = 3.2 * s; if (SIL !== 2) ctx.stroke(); ctx.strokeStyle = C.limb; ctx.lineWidth = 1.6 * s; ctx.stroke();
       const r = 3.6 * s;
       if (g.antennae.tip === 'glow') { const pl = 0.6 + 0.4 * Math.sin(this.t * 4 + a.i); ctx.fillStyle = hsl(g.pal.accent, 25, 0.35 * pl); ctx.beginPath(); ctx.arc(p2.x, p2.y, r * 2.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p2.x, p2.y, r, 0, TAU); fillStroke(ctx, hsl(g.pal.accent, 25), C.ol, lw * 0.6); }
       else if (g.antennae.tip === 'leaf') { const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x); ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * 1.6, -r * 1.3, r * 3.2, 0); ctx.quadraticCurveTo(r * 1.6, r * 1.3, 0, 0); fillStroke(ctx, C.wing, C.ol, lw * 0.6); ctx.restore(); }
@@ -3173,7 +3208,9 @@ class Monster {
     ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(tilt);
     const W = g.head.w * s, H = g.head.h * s, hw = W / 2, hh = H / 2;
     if (g.head.none) { if (this.back) { ctx.restore(); return; } } // sin cabeza: sólo la cara, dibujada sobre el torso
-    else { shapePath(ctx, g.head.shape, 0, 0, W, H); fillStroke(ctx, C.body, C.ol, lw * 1.6); if (g.texture) this.drawTexture(ctx, g.head.shape, 0, 0, W, H, 7); } // textura también en la cabeza (gen 15)
+    else { shapePath(ctx, g.head.shape, 0, 0, W, H); fillStroke(ctx, C.body, C.ol, lw * 1.6); if (g.texture) this.drawTexture(ctx, g.head.shape, 0, 0, W, H, 7); }
+    if (SIL === 1) { ctx.restore(); return; } // (silueta: la cara no hace falta)
+    SIL_S = false; // de aquí en adelante son detalles (ojos, boca, gorro): con su línea // textura también en la cabeza (gen 15)
     if (this.back) { // nuca: sin ojos ni boca, un poco más oscura abajo
       ctx.save(); shapePath(ctx, g.head.shape, 0, 0, W, H); ctx.clip();
       ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.beginPath(); ctx.ellipse(0, hh * 0.55, hw * 1.1, hh * 0.6, 0, 0, TAU); ctx.fill();
@@ -6525,7 +6562,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
-  { v: '1.93', d: '2026-11-29', items: ['La Tienda muestra ahora 9 ultimates y 9 arenas por hora, sin descripciones ni reloj (los Genes siguen igual).', 'Nueva pestaña «Mascotas» en la Tienda con comida, juguetes y gorros (3 de cada uno, cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral).', 'Los juguetes se sacan al rancho arrastrándolos con el dedo y caen donde los sueltas: tu monstruo los persigue y los patea, y de vez en cuando los demás también juegan con ellos. A veces uno toma un juguete y se pasea con él un rato. El globo y la pelota de playa a veces los lanzan bien alto al cielo. Toca un juguete en el rancho para guardarlo.', 'El frisbi se lanza con el dedo: vuela lejos, hasta dos monstruos corren a buscarlo y el primero te lo trae (con las manos si tiene dedos o con la boca) y espera frente a ti a que se lo tomes. Puedes tomarlo donde esté en el rancho.', 'Ponerle un gorro y jugar con sus juguetes le suben la moral.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Los gorros se ven en las peleas (también Online) y si tu monstruo queda K.O. se le cae el gorro.', 'Las peleas van más fluidas en el celular.'] },
+  { v: '1.93', d: '2026-11-29', items: ['La Tienda muestra ahora 9 ultimates y 9 arenas por hora, sin descripciones ni reloj (los Genes siguen igual).', 'Nueva pestaña «Mascotas» en la Tienda con comida, juguetes y gorros (3 de cada uno, cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral).', 'Los juguetes se sacan al rancho arrastrándolos con el dedo y caen donde los sueltas: tu monstruo los persigue y los patea, y de vez en cuando los demás también juegan con ellos. A veces uno toma un juguete y se pasea con él un rato. El globo y la pelota de playa a veces los lanzan bien alto al cielo. Toca un juguete en el rancho para guardarlo.', 'El frisbi se lanza con el dedo: vuela lejos, hasta dos monstruos corren a buscarlo y el primero te lo trae (con las manos si tiene dedos o con la boca) y espera frente a ti a que se lo tomes. Puedes tomarlo donde esté en el rancho.', 'Ponerle un gorro y jugar con sus juguetes le suben la moral.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Los gorros se ven en las peleas (también Online) y si tu monstruo queda K.O. se le cae el gorro.', 'Las peleas van más fluidas en el celular.', 'Los monstruos se ven como un solo cuerpo: ya no se notan las líneas donde se unen la cabeza, el cuello, el cuerpo, los brazos, las piernas y la cola.'] },
   { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
   { v: '1.91', d: '2026-11-28', items: ['Las miniaturas de los monstruos en las ventanas (granero, peleas, Criadero, amigos) se ven del tamaño de la tarjeta: ya no salen algunos muy chicos.', 'Granero: de cerca puedes pasar de una cama a otra deslizando a los lados aunque estén vacías o no tengas monstruos guardados.', 'Los huevos ya no tienen página de Estadísticas.'] },
   { v: '1.90', d: '2026-11-28', items: ['¡Ya se puede ir al pueblo! Toca el pueblo en el rancho: estás parado en su plaza y deslizas a los lados para mirar alrededor, como en el rancho.', 'La Tienda se mudó al pueblo: ahí están las ultimates, los genes y las arenas.', 'El Criadero también está en el pueblo: ahí se compra el huevo misterioso y los huevos de los adultos con los que ya peleaste (quedan en una cama libre del granero). En el granero ya no se compran huevos.', 'Para volver al rancho, toca la salida «Rancho» del pueblo.'] },
