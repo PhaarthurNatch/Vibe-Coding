@@ -6332,6 +6332,7 @@ function frisbeeFetcher(T) { const A = RANCH.actors || [], ok = a => a && a.kind
 function frisbeeChase(T) { // los que quieran jugar lo persiguen (el primero que lo atrapa te lo trae; pedido del dueño)
   const A = (RANCH.actors || []).filter(a => a.kind === 'mon' && a.m && !a.m.sleep && !a.m.held && !a.fly && !a.come && !a.greet && !a.fam && !a.hold && (!a.fetch || a.fetch.phase === 'return')), own = (RANCH.actors || [])[T.owner];
   let L = A.filter(a => a === own || (a.fan && RANCH.t - a.fan < 40) || (a.fetch && a.fetch.phase === 'return') || Math.random() < 0.6); // los que volvieron a esperar, juegan de nuevo if (!L.length && A.length) L = [frisbeeFetcher(T) || A[0]];
+  L.sort((p, q) => (q === own) - (p === own) || Math.random() - 0.5); L = L.slice(0, 2); // como mucho 2 van por el frisbi (pedido del dueño; el dueño del frisbi primero)
   for (const a of L) { a.fetch = { toy: T, phase: 'run', t: 0, wait: 0.4 + Math.random() * 0.5 }; a.walk = false; a.rest = null; a.m.sitting = false; a.play = null; a.chase = null; a.m.setEmo('happy', 1, 2); } } // (se levantan si estaban sentados: pedido del dueño)
 function frisbeeTap(T) {
   if (T.state === 'fly' || TOY_CARRY.has(T) || (RANCH.actors || []).some(a => a.fetch && a.fetch.toy === T)) return; // ya va volando o lo van a buscar
