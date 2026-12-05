@@ -783,6 +783,7 @@ const SFX = (() => {
     anvil() { if (smp('ko_anvil', 1, 0.85)) return; /* martillazo de herrero grabado (si no cargó, el sintetizado) */ tone(1568, 0.6, { type: 'triangle', v: 0.35 }); tone(2350, 0.45, { type: 'sine', v: 0.2 }); tone(523, 0.3, { type: 'square', v: 0.12 }); noise(0.12, { f: 3000, v: 0.4 }); },
     win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.45 : 0.16, { type: 'square', v: 0.16, at: i * 0.12 })); },
     lose() { [392, 349, 311, 262].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.22, { type: 'triangle', v: 0.22, at: i * 0.2 })); },
+    pop() { if (!gap('pop', 80)) return; noise(0.14, { f: 3500, fto: 700, v: 0.8 }); tone(900, 0.07, { type: 'square', to: 180, v: 0.22 }); }, // un globo que revienta
     boing() { if (!gap('boing', 120)) return; tone(220, 0.3, { type: 'sine', to: 520, v: 0.3 }); },
     roll() { if (!gap('roll', 150)) return; noise(0.45, { ft: 'bandpass', f: 300, fto: 900, q: 1, v: 0.3 }); },
     flap() { if (!gap('flap', 250)) return; for (let i = 0; i < 3; i++) noise(0.07, { ft: 'bandpass', f: 500, q: 1, v: 0.25, at: i * 0.11 }); },
@@ -2699,7 +2700,7 @@ class Monster {
     if (!g.blob && !hid('torso')) this.drawTorso(ctx, C, lw);
     if (spi) { for (const L of I.legs) if (L.role === 'side') this.drawLeg(ctx, L, C.limbD, C, lw); for (const L of I.legs) if (L.role === 'front') this.drawLeg(ctx, L, C.limb, C, lw); } // a los lados y adelante, por delante del cuerpo
     for (const a of I.arms) if (a.p > 0 && !hid('arm:' + a.p)) this.drawArm(ctx, a, C, lw);
-    if (this.carryToy && this.carrying && !back) { const cp = this.carryPos(); if (cp.hand) { ctx.save(); ctx.translate(cp.x, cp.y); drawToy(ctx, this.carryToy, TOY_R * 0.85, this.t); ctx.restore(); } } // el frisbi entre el cuerpo y las manos: las manos quedan encima, tomándolo
+    if (this.carryToy && this.carrying && !back) { const cp = this.carryPos(); if (cp.hand) { ctx.save(); ctx.translate(cp.x, cp.y); drawToy(ctx, this.carryToy, TOY_R * 0.85 * toyK(this.carryToy), this.t); ctx.restore(); } } // el frisbi entre el cuerpo y las manos: las manos quedan encima, tomándolo
     for (const a of I.arms) if (a.p === 0 && !hid('arm:0') ) this.drawArm(ctx, a, C, lw);
     if (g.shoulders.size > 0 && g.arms.pairs > 0 && !hid('shoulders')) for (const si of I.shoulders) { // sólo donde nacen los brazos principales
       const n = N[si], r = g.shoulders.size * s;
@@ -4736,7 +4737,7 @@ function syncRanch() {
 const RANCH_RMIN = 0.5, RANCH_RMAX = RANCH_RF * 0.98; // los monstruos andan libres entre el centro (donde está uno parado, sin acercarse a menos de RMIN) y la cerca (radio RANCH_RF)
 function ranchStep(dt) {
   RANCH.t += dt;
-  for (const q of RANCH.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.k === 'star' ? 400 : -20) * dt; q.life -= dt; }
+  for (const q of RANCH.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.k === 'star' || q.k === 'bit' ? 400 : -20) * dt; q.life -= dt; }
   if (RANCH.parts.length) RANCH.parts = RANCH.parts.filter(q => q.life > 0);
   const focus = !ranchMode ? RANCH.actors[homeEmpty ?? save.sel] : null;
   if (focus) { // de cerca: la cámara (en el centro) gira hasta mirar de frente al elegido (durante un viaje, al punto del viaje)
@@ -4751,7 +4752,7 @@ function ranchStep(dt) {
   if (++RANCH.frame % 60 === 0) for (const a of A) { a.tp = tpOf(a.rec); if (a.m) { a.m.sleep = resting(a.rec) || !!a.nap; a.m.baseEmo = baseEmoFor(a.rec); a.m.battered = isBattered(a.rec); } }
   // A veces dos monstruos juegan entre sí (pedido del dueño): se buscan y saltan juntos, o uno persigue al otro
   const TP = a => a.tp || (a.tp = tpOf(a.rec)), soc = a => Math.max(0.15, 1 + RP.soc * TP(a).agr); // sociable (de cerca) / solitario (de lejos)
-  const canPlay = a => a.kind === 'mon' && a !== focus && !a.m.sleep && !a.fly && !a.play && !a.come && !a.greet && !a.fam && !a.rest && !a.chase && !a.fetch && !a.hold && !a.m.held && a.m.z === 0;
+  const canPlay = a => a.kind === 'mon' && a !== focus && !a.m.sleep && !a.fly && !a.sky && !a.play && !a.come && !a.greet && !a.fam && !a.rest && !a.chase && !a.fetch && !a.hold && !a.m.held && a.m.z === 0;
   RANCH.famCd = RANCH.famCd || {};
   for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { // padre e hijo que se cruzan: se saludan y les salen corazones (pedido del dueño)
     const a = A[i], b = A[j];
@@ -4789,7 +4790,7 @@ function ranchStep(dt) {
   for (const a of A) {
     let vx = 0, vz = 0; if (a.m && a !== focus) a.m.askPet = a.m.bowHead = false;
     if (a.rest && (a === focus || a.m.sleep || a.come || a.play || a.greet || a.fam)) { a.rest = null; a.m.sitting = false; } // se levanta si lo eligen, lo llaman a jugar, etc.
-    if (a === focus) { a.walk = false; a.idle = 1.5; a.fly = null; a.come = null; } // el que se está mirando de cerca se queda quieto (si volaba, baja)
+    if (a === focus) { a.walk = false; a.idle = 1.5; a.fly = null; a.sky = null; a.come = null; } // el que se está mirando de cerca se queda quieto (si volaba, baja)
     else if (a.kind === 'mon' && !a.m.sleep) {
       if (a.fam) { // saludo de familia: contentos, saltitos y corazones
         const F = a.fam, t0 = F.t, t = F.t = t0 + dt; a.walk = false;
@@ -4865,7 +4866,7 @@ function ranchStep(dt) {
         else if (Hd.phase === 'go') { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3;
           if (d > 0.13) { vx = dx / d * sp * 1.3; vz = dz / d * sp * 1.3; a.x += vx * dt; a.z += vz * dt; }
           else if (T.h < 30) { TOY_CARRY.set(T, a); a.m.carrying = true; a.m.carryToy = T.id; Hd.phase = 'hold'; Hd.ht = 0; a.m.vz = 120; a.m.setEmo('happy', 1.5, 2); } }
-        else { Hd.ht += dt; a.m.setEmo('happy', 0.3, 1);
+        else { if (T.id === 'estambre') toyWear(T, dt * 0.003); Hd.ht += dt; a.m.setEmo('happy', 0.3, 1);
           if (Hd.ht > Hd.dur) { TOY_CARRY.delete(T); a.m.carrying = false; const r = Math.hypot(a.x, a.z) || 1; T.x = a.x - a.x / r * 0.08; T.z = a.z - a.z / r * 0.08; T.h = 25; T.vh = 0; T.vx = T.vz = 0; toyClamp(T); a.hold = null; // lo deja en el piso…
             if (Math.random() < 0.5) a.chase = { toy: T, t: 0, wait: 0.6, dur: 6 + Math.random() * 7 }; else a.idle = 1 + Math.random() * 2; } // …o se pone a jugar con él
           else if (Hd.pause > 0) Hd.pause -= dt;
@@ -4877,8 +4878,14 @@ function ranchStep(dt) {
         else if (C.t >= C.wait) { const P = TOY_BY[T.id], dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.5;
           a.m.setEmo('happy', 0.3, 1);
           if (d > 0.13) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; const rr = Math.hypot(a.x, a.z) || 1; if (rr < RANCH_RMIN) { a.x *= RANCH_RMIN / rr; a.z *= RANCH_RMIN / rr; } }
-          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6, sky = (T.id === 'globo' || T.id === 'playa') && Math.random() < 0.35; T.vx = Math.cos(ang) * k * (sky ? 0.35 : 1); T.vz = Math.sin(ang) * k * (sky ? 0.35 : 1); T.vh = P.float ? 60 : 160 + Math.random() * 220; if (sky) { if (P.float) T.skyT = 4 + Math.random() * 2; else T.vh = 650 + Math.random() * 250; a.m.vz = 260; a.m.setEmo('surprised', 0.6, 2, ['happy', 1.5]); } /* de repente lo lanza al cielo (globo y pelota de playa; pedido del dueño) */ a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; if (C.kicks <= PLAY_MOOD) { moodAdd(a.rec, 1); persist(); ranchHeart(a); } } // cada patada le sube la moral (hasta +4 por juego), también en la vista general (pedido del dueño)
+          else if ((C.cd = (C.cd || 0) - dt) <= 0 && a.m.z === 0 && (P.float || T.h < 40)) { const ang = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.4, k = 0.7 + Math.random() * 0.6, sky = (T.id === 'globo' || T.id === 'playa') && Math.random() < 0.35; T.vx = Math.cos(ang) * k * (sky ? 0.35 : 1); T.vz = Math.sin(ang) * k * (sky ? 0.35 : 1); T.vh = P.float ? 60 : 160 + Math.random() * 220; if (sky) { if (P.float) T.skyT = 4 + Math.random() * 2; else T.vh = 650 + Math.random() * 250; a.m.vz = 260; a.m.setEmo('surprised', 0.6, 2, ['happy', 1.5]); } /* de repente lo lanza al cielo (globo y pelota de playa; pedido del dueño) */ a.m.vz = 130; C.cd = 0.45; C.kicks = (C.kicks || 0) + 1; if (T.id === 'estambre') toyWear(T, 0.012); if (C.kicks <= PLAY_MOOD) { moodAdd(a.rec, 1); persist(); ranchHeart(a); } } // cada patada le sube la moral (hasta +4 por juego), también en la vista general (pedido del dueño)
         }
+      } else if (a.sky) { // con alas, persigue volando un juguete que subió mucho (pedido del dueño)
+        const S = a.sky, T = S.toy, sp = (0.3 + (a.m.st.speed || 100) / 1400) * 1.6; S.t += dt;
+        if (!(save.ranchToys || []).includes(T) || S.t > 9 || (S.hit != null && S.t - S.hit > 0.9) || (S.t > 1.5 && T.h < 40)) { a.sky = null; a.walk = false; a.idle = 1 + Math.random(); }
+        else { const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz) || 1e-3; if (d > 0.08) { vx = dx / d * sp; vz = dz / d * sp; a.x += vx * dt; a.z += vz * dt; }
+          a.m.z += (Math.max(0, T.h - 20) - a.m.z) * Math.min(1, dt * 2.4); a.m.vz = 0; a.m.setEmo('happy', 0.3, 1);
+          if (S.hit == null && d < 0.14 && Math.abs(a.m.z + 20 - T.h) < 70) { S.hit = S.t; const an = Math.random() * TAU; T.vx = Math.cos(an) * 0.5; T.vz = Math.sin(an) * 0.5; if (TOY_BY[T.id].float) { T.vh = 120; T.skyT = 2 + Math.random() * 2; } else T.vh = 380 + Math.random() * 200; a.m.setEmo('happy', 2, 2); ranchHeart(a); moodAdd(a.rec, 1); persist(); } } // lo alcanza y lo golpea en el aire
       } else if (a.fly) { // vuelo de un lado al otro del rancho, pasando por encima de uno (pedido del dueño)
         const F = a.fly; F.t += dt / F.dur; const e = Math.min(1, F.t), nx = F.x0 + (F.x1 - F.x0) * e, nz = F.z0 + (F.z1 - F.z0) * e;
         vx = (nx - a.x) / dt; vz = (nz - a.z) / dt; a.x = nx; a.z = nz; a.m.z = Math.sin(Math.PI * e) * F.h; a.m.vz = 0;
@@ -4945,7 +4952,7 @@ function ranchStep(dt) {
       const svx = (vx * c - vz * sn) * (V ? V.RX : 200) / Math.max(0.05, (V ? V.kb : 1) * (a.sc || 1));
       const spd = Math.hypot(vx, vz) > 0 ? (a.play && a.play.kind === 'chase' && a.play.phase === 'play' ? 150 : 42 * (1 + RP.speed * TP(a).ritmo)) : 0; // a la pinta: corren (piernas rápidas y pasos largos, como en la arena)
       a.m.vx = clamp(svx, -spd, spd); a.m.vy = Math.sqrt(Math.max(0, spd * spd - a.m.vx * a.m.vx));
-      if (!a.fly) a.m.hop(dt); if (a.m.g.wings.pairs && a.m.z > 0 && a.m.vz < -WING_FALL) a.m.vz = -WING_FALL; // con alas sigue bajando despacio, aleteando
+      if (!a.fly && !a.sky) a.m.hop(dt); if (a.m.g.wings.pairs && a.m.z > 0 && a.m.vz < -WING_FALL) a.m.vz = -WING_FALL; // con alas sigue bajando despacio, aleteando
       a.m.animate(dt); a.m.rigStep(dt / 2); a.m.rigStep(dt / 2);
     } else if (a.e) a.e.update(dt);
   }
@@ -5086,7 +5093,7 @@ function drawRanch(c, r, opt) {
     for (const f of RANCH.flies) { const fx = f.x + Math.sin(TN * 0.25 * f.sp + f.ph) * 0.12, fz = f.z + Math.cos(TN * 0.2 * f.sp + f.ph * 1.3) * 0.12, p = P(fx, fz); if (p.vis) items.push({ y: p.Y, fly: f, p }); }
   }
   for (const a of TW ? [] : RANCH.actors) { const p = P(a.x, a.z); a.sc = p.sc; a.hit = null; if (!p.vis) continue; if (a.kind === 'free' && !(opt && (a === opt.focus || a === opt.focus2))) continue; /* espacio libre: no se ve en el rancho (sólo de cerca) */ items.push({ y: p.Y + 0.1, a, p }); }
-  if (!TW) for (const T of save.ranchToys || []) { if (FRIS && FRIS.T === T) continue; const car = TOY_CARRY.get(T), p = P(car ? car.x : T.x, car ? car.z : T.z); TOY_HIT.delete(T); if (p.vis) items.push({ y: p.Y + (car ? 0.2 : 0.05), toy: T, p, car }); } // juguetes del rancho (el frisbi que llevan en la boca, delante de quien lo lleva)
+  if (!TW) for (const T of save.ranchToys || []) { if (FRIS && FRIS.T === T) continue; const car = TOY_CARRY.get(T), p = P(car ? car.x : T.x, car ? car.z : T.z); TOY_HIT.delete(T); if (p.vis) items.push({ y: p.Y + (car && !(car.m && car.m.back) ? 0.2 : 0.05), toy: T, p, car }); } /* (si el que lo lleva se da vuelta, el juguete queda detrás de su cuerpo: no se ve completo; pedido del dueño) */ // juguetes del rancho (el frisbi que llevan en la boca, delante de quien lo lleva)
   items.sort((u, v) => u.y - v.y);
   const u = kb; // tamaño: el mismo para monstruos y decorado
   for (const it of items) {
@@ -5095,9 +5102,11 @@ function drawRanch(c, r, opt) {
       if (al > 0.02) { const R = Math.max(5, 16 * k); (RANCH.flyGlow = RANCH.flyGlow || []).push([p.X, y, R, al]); const gl = c.createRadialGradient(p.X, y, 0, p.X, y, R); gl.addColorStop(0, `rgba(230,255,120,${0.55 * al})`); gl.addColorStop(1, 'rgba(230,255,120,0)'); c.fillStyle = gl; c.fillRect(p.X - R, y - R, 2 * R, 2 * R); c.fillStyle = `rgba(250,255,190,${al})`; c.beginPath(); c.arc(p.X, y, Math.max(1.4, 2.6 * k), 0, TAU); c.fill(); }
       continue; }
     if (it.toy) { const T = it.toy, Pt = TOY_BY[T.id], k = u * p.sc, R = TOY_R, al = near(p); if (!Pt || al <= 0.01) continue;
-      if (it.car && it.car.m) { const m = it.car.m, mp = m.carryPos(); TOY_HIT.set(T, { x: p.X + mp.x * k, y: p.Y + mp.y * k, r: Math.max(34, R * k * 2.2), depth: p.Y + 1 }); if (mp.hand && !m.back) continue; /* (con las manos lo dibuja el propio monstruo, bajo sus manos) */ c.save(); c.globalAlpha = al * (opt && opt.focus && it.car !== opt.focus ? ghost : 1); c.translate(p.X + mp.x * k, p.Y + mp.y * k + (mp.hand ? 0 : R * 0.15 * k)); c.scale(k, k); if (!mp.hand) c.rotate(Math.sin(TN * 6) * 0.15); drawToy(c, T.id, R * 0.85, TN); c.restore(); continue; } // en su boca
-      c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(p.X, p.Y, R * k * (1 - Math.min(0.6, T.h / 260)), R * k * 0.28, 0, 0, TAU); c.fill();
-      const yy = p.Y - ((T.h || 0) + (Pt.float ? R * 2.4 : T.id === 'frisbi' ? R * 0.33 : R)) * k; /* (el frisbi es plano: queda apoyado en su sombra) */ c.translate(p.X, yy); c.scale(k, k); if (T.state === 'fly') c.scale(1, 0.75 + 0.25 * Math.sin(TN * 18)); else c.rotate(Pt.float ? Math.sin(TN * 1.3) * 0.1 : T.id === 'frisbi' ? 0 : T.rot || 0); drawToy(c, T.id, R, TN); c.restore();
+      if (it.car && it.car.m) { const m = it.car.m, mp = m.carryPos(); TOY_HIT.set(T, { x: p.X + mp.x * k, y: p.Y + mp.y * k, r: Math.max(34, R * k * 2.2), depth: p.Y + 1 }); if (mp.hand && !m.back) continue; /* (con las manos lo dibuja el propio monstruo, bajo sus manos) */ c.save(); c.globalAlpha = al * (opt && opt.focus && it.car !== opt.focus ? ghost : 1); c.translate(p.X + mp.x * k, p.Y + mp.y * k + (mp.hand ? 0 : R * 0.15 * k)); c.scale(k, k); if (!mp.hand) c.rotate(Math.sin(TN * 6) * 0.15); drawToy(c, T.id, R * 0.85 * toyK(T.id), TN); c.restore(); continue; } // en su boca
+      const tk = toyK(T.id), Rt = R * tk, fl = T.id === 'aro' ? T.flat || 0 : 0, rot = Pt.float || T.id === 'frisbi' ? 0 : (T.rot || 0) * (1 - fl), bs = TOY_BASE[T.id];
+      c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(p.X, p.Y, Rt * k * (1 - Math.min(0.6, T.h / 260)) * (bs && bs[0] < 0.7 ? 1.15 : 1), Rt * k * 0.28, 0, 0, TAU); c.fill();
+      const base = Pt.float ? R * 2.4 : T.id === 'frisbi' ? R * 0.33 : bs ? Rt * ((Math.cos(rot) >= 0 ? bs[0] : bs[1]) * (1 - 0.65 * fl) - 0.12) : Rt; /* (el frisbi y el aro quieto son planos: quedan apoyados en su sombra; los demás se apoyan en el piso, un poco dentro de la sombra, en vez de flotar; pedido del dueño) */
+      const yy = p.Y - ((T.h || 0) + base) * k; c.translate(p.X, yy); c.scale(k, k); if (T.state === 'fly') c.scale(1, 0.75 + 0.25 * Math.sin(TN * 18)); else if (Pt.float) c.rotate(Math.sin(TN * 1.3) * 0.1); else { if (fl) c.scale(1, 1 - 0.65 * fl); c.rotate(rot); } drawToy(c, T.id, Rt, TN); c.restore();
       TOY_HIT.set(T, { x: p.X, y: yy, r: Math.max(24, R * k * 1.8), depth: p.Y }); continue; }
     if (it.a) {
       const a = it.a; a.scr = { X: p.X, Y: p.Y, k }; c.save(); c.globalAlpha = nearM(p) * (opt && opt.alphaOf ? opt.alphaOf(a) : opt && a === opt.hide ? opt.hideA : 1) * (opt && opt.focus && a !== opt.focus && a !== opt.focus2 ? ghost : 1); if (c.globalAlpha <= 0.01) { c.restore(); continue; } c.translate(p.X, p.Y); c.scale(k, k);
@@ -5237,11 +5246,13 @@ function drawRanch(c, r, opt) {
   }
   c.globalAlpha = 1;
   for (const q of RANCH.parts) if (!q.a) drawRanchPart(c, q, 0, 0); // efectos sueltos (sin monstruo)
+  if (RANCH.msg && !(opt && opt.focus)) { const M = RANCH.msg; M.life -= 1 / 60; if (M.life <= 0) RANCH.msg = null; else { c.save(); c.globalAlpha = clamp(M.life, 0, 1); c.font = '900 22px system-ui'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(20,10,30,.9)'; const y = H * 0.3 - (2.6 - M.life) * 10; c.strokeText(M.t, W / 2, y); c.fillStyle = '#ffcf6e'; c.fillText(M.t, W / 2, y); c.restore(); } } // aviso en el rancho (el globo reventó, se acabó el ovillo)
   c.globalAlpha = 1;
 }
 function drawRanchPart(c, q, ox, oy) { // corazones al acariciar y chispas
   c.save(); c.globalAlpha = clamp(q.life * 2, 0, 1);
   if (q.k === 'heart') { c.fillStyle = '#ff7aa8'; heartPath(c, ox + q.x, oy + q.y, 7); c.fill(); }
+  else if (q.k === 'bit') { c.fillStyle = q.col; c.translate(ox + q.x, oy + q.y); c.rotate(q.life * 9); c.fillRect(-4, -2.5, 8, 5); } // trocitos de globo
   else { c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(ox + q.x, oy + q.y, 3.5, 0, TAU); c.fill(); }
   c.restore();
 }
@@ -6246,6 +6257,9 @@ const TOYS = [ // [id, nombre, precio, rebote, gravedad, rueda]
   ['globo', 'Globo', 30, 0, 0, 0], ['raton', 'Ratón de juguete', 40, 0.3, 1, 0], ['aro', 'Aro', 50, 0.4, 1, 1]
 ].map(([id, n, cost, b, g, roll]) => ({ id, n, cost, b, g, roll: !!roll, float: id === 'globo' }));
 const TOY_BY = Object.fromEntries(TOYS.map(t => [t.id, t]));
+const TOY_SNAP = { hueso: Math.PI, raton: Math.PI, peluche: TAU, pato: TAU, cubo: Math.PI / 2 }; // en el piso quedan de guata o de espalda, nunca de lado (pedido del dueño)
+const TOY_BASE = { pelota: [1, 1], playa: [1, 1], estambre: [1, 1], peluche: [0.94, 0.94], pato: [0.89, 0.89], hueso: [0.53, 0.53], cubo: [0.85, 0.85], raton: [0.3, 0.45], aro: [1, 1] }; // del centro al borde que toca el piso (derecho / dado vuelta): así se apoyan en el piso en vez de flotar
+const toyK = id => id === 'estambre' ? 0.4 + 0.6 * (1 - clamp((save.toyUse || {}).estambre || 0, 0, 1)) : 1; // el ovillo se achica mientras más juegan con él (pedido del dueño)
 const ownsToy = id => (save.toys || []).includes(id);
 const foodCount = id => (save.food || {})[id] | 0;
 function drawFood(c, id, r) { // centrado en 0,0, radio r
@@ -6297,7 +6311,7 @@ function invRender() {
   const foods = FOODS.filter(f => foodCount(f.id) > 0), toys = TOYS.filter(t => ownsToy(t.id));
   $('invHint').textContent = foods.length || toys.length ? (foods.length ? 'Arrastra la comida hasta su boca y los juguetes hacia arriba para sacarlos' : 'Arrastra un juguete hacia arriba para sacarlo al rancho (tócalo para guardarlo)') : '';
   row.innerHTML = foods.map(f => `<div class="dcard food" data-f="${f.id}"><span class="cnt">×${foodCount(f.id)}</span><img alt="" src="${petImg('food', f.id)}"><b>${f.n}</b></div>`).join('') + (foods.length && toys.length ? '<i class="dsep"></i>' : '') +
-    toys.map(t => `<div class="dcard ${(save.ranchToys || []).some(q => q.id === t.id) ? 'on' : ''}" data-t="${t.id}"><img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
+    toys.map(t => `<div class="dcard ${(save.ranchToys || []).some(q => q.id === t.id) ? 'on' : ''}" data-t="${t.id}">${t.id === 'estambre' && (save.toyUse || {}).estambre ? `<span class="cnt">${Math.max(1, Math.round((1 - save.toyUse.estambre) * 100))}%</span>` : ''}<img alt="" src="${petImg('toy', t.id)}"><b>${t.n}</b></div>`).join('') +
     (foods.length || toys.length ? '' : `<div class="dempty">Todavía no tienes comida ni juguetes: se compran en la Tienda del pueblo (pestaña «Mascotas»).</div>`);
 }
 function giveToy(id, drop) { // drop: dónde soltaste el juguete en la pantalla (cae ahí; pedido del dueño) // el juguete va al rancho, junto a él, y se pone a perseguirlo y patearlo (pedido del dueño); queda en el rancho hasta que lo toques para guardarlo
@@ -6326,6 +6340,7 @@ function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en 
     const car = TOY_CARRY.get(T); if (car) { T.x = car.x; T.z = car.z; T.h = 0; T.vx = T.vz = T.vh = 0; continue; } // lo lleva un monstruo en la boca
     if (T.state === 'fly') { T.x += T.vx * dt; T.z += T.vz * dt; frisbeeFly(T, dt); const r = Math.hypot(T.x, T.z) || 1e-3; if (r > RANCH_RMAX) { T.vx *= -0.15; T.vz *= -0.15; T.vh = Math.min(T.vh, -60); toyClamp(T); } continue; } // choca con la cerca y cae
     T.vx = T.vx || 0; T.vz = T.vz || 0; if (T.h == null) T.h = P.float ? 110 : 0; T.vh = T.vh || 0; T.tt = (T.tt || 0) + dt;
+    if (P.float) { const u = save.toyUse = save.toyUse || {}; if ((u[T.id] = (u[T.id] || 0) + dt) > 160) { toyPop(T); continue; } } // de un uso: revienta después de ~2,5 min en el rancho (aunque lo guardes y lo vuelvas a sacar)
     if (P.float) { if (T.skyT > 0) T.skyT -= dt; const goal = (T.skyT > 0 ? 520 : 110) + Math.sin(T.tt * 1.3) * 10; T.vh += (goal - T.h) * (T.skyT > 0 || T.h > 220 ? 1.2 : 3) * dt; T.vh *= Math.exp(-dt * 2); T.h += T.vh * dt; T.vx *= Math.exp(-dt * 0.6); T.vz *= Math.exp(-dt * 0.6); }
     else { T.vh -= 900 * P.g * dt; T.h += T.vh * dt; if (T.h <= 0) { T.h = 0; T.vh = T.vh < -80 ? -T.vh * P.b : 0; const f = Math.exp(-dt * (P.roll ? 0.9 : 3.2)); T.vx *= f; T.vz *= f; } }
     T.x += T.vx * dt; T.z += T.vz * dt;
@@ -6334,15 +6349,24 @@ function ranchToysStep(dt, focus) { // juguetes del rancho: ruedan, rebotan (en 
     if (r > RANCH_RMAX || r < rmin) { const nx = T.x / r, nz = T.z / r, vn = T.vx * nx + T.vz * nz; if ((r > RANCH_RMAX && vn > 0) || (r < rmin && vn < 0)) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } toyClamp(T); }
     for (const tr of RANCH.trees || []) { const dx = T.x - tr.x, dz = T.z - tr.z, d = Math.hypot(dx, dz); if (d < tr.cr && d > 1e-4 && T.h < 80) { const nx = dx / d, nz = dz / d, vn = T.vx * nx + T.vz * nz; T.x = tr.x + nx * tr.cr; T.z = tr.z + nz * tr.cr; if (vn < 0) { T.vx -= 1.6 * vn * nx; T.vz -= 1.6 * vn * nz; } } }
     const spd = Math.hypot(T.vx, T.vz); T.rot = (T.rot || 0) + (P.roll ? 28 : 7) * spd * dt * (T.vx >= 0 ? 1 : -1);
+    if (TOY_SNAP[T.id] && T.h === 0) { const sn = TOY_SNAP[T.id], tg = Math.round(T.rot / sn) * sn; T.rot += (tg - T.rot) * Math.min(1, dt * (spd < 0.15 ? 10 : 4)); } // cae de guata o de espalda, nunca de lado
+    if (T.id === 'aro') { const want = T.h === 0 && spd < 0.08 && !TOY_CARRY.has(T) ? 1 : 0; T.flat = (T.flat || 0) + (want - (T.flat || 0)) * Math.min(1, dt * (want ? 2.5 : 9)); } // sin usarlo queda plano en el piso, como el frisbi
+    if (T.h > 200 && !T.skyRoll) { T.skyRoll = 1; if (Math.random() < 0.6) { const w = A.filter(a => a.kind === 'mon' && a.m && a.m.g.wings.pairs && a !== focus && !a.m.sleep && !a.m.held && !a.sky && !a.play && !a.come && !a.fly && !a.greet && !a.fam && !a.nap && !a.hold && !a.fetch && a.m.z === 0 && Math.hypot(a.x - T.x, a.z - T.z) < 2.6); if (w.length) { const a = w[Math.random() * w.length | 0]; a.chase = null; a.walk = false; a.rest = null; a.m.sitting = false; a.sky = { toy: T, t: 0 }; a.m.vz = 220; } } } else if (T.h < 60) T.skyRoll = 0; // los que tienen alas a veces lo persiguen volando cuando sube mucho (pedido del dueño)
     if (T.id !== 'frisbi' && !TOY_CARRY.has(T) && !A.some(a => (a.chase && a.chase.toy === T) || (a.hold && a.hold.toy === T)) && (T.nextT = (T.nextT ?? 8 + Math.random() * 20) - dt) < 0) { // de repente uno va a jugar con él
-      const free = A.filter(a => a.kind === 'mon' && a.m && a !== focus && !a.m.sleep && !a.play && !a.come && !a.fly && !a.rest && !a.greet && !a.fam && !a.nap && !a.chase && !a.hold && !a.fetch && Math.hypot(a.x - T.x, a.z - T.z) < 2.4);
+      const free = A.filter(a => a.kind === 'mon' && a.m && a !== focus && !a.m.sleep && !a.sky && !a.play && !a.come && !a.fly && !a.rest && !a.greet && !a.fam && !a.nap && !a.chase && !a.hold && !a.fetch && Math.hypot(a.x - T.x, a.z - T.z) < 2.4);
       if (free.length) { const a = wpick(free, q => 1 / (0.3 + Math.hypot(q.x - T.x, q.z - T.z))); a.walk = false; a.rest = null; a.m.sitting = false; if (!TOY_BY[T.id].float && Math.random() < 0.45) a.hold = { toy: T, phase: 'go', t: 0, dur: 8 + Math.random() * 14 }; else a.chase = { toy: T, t: 0, wait: 0, dur: 7 + Math.random() * 8 }; } // (a veces lo toma y se lo lleva un rato)
       T.nextT = 15 + Math.random() * 30;
     }
   }
 }
 function ranchToyTap(x, y) { let best = null; for (const T of save.ranchToys || []) { const h = TOY_HIT.get(T); if (h && Math.hypot(x - h.x, y - h.y) < h.r && (!best || h.depth > TOY_HIT.get(best).depth)) best = T; } return best; }
-function putAwayToy(T) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); TOY_CARRY.delete(T); for (const a of RANCH.actors || []) { if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } if (a.fetch && a.fetch.toy === T) { a.fetch = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } if (a.hold && a.hold.toy === T) { a.hold = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } } persist(); SFX.back(); }
+function putAwayToy(T, quiet) { save.ranchToys = (save.ranchToys || []).filter(q => q !== T); TOY_CARRY.delete(T); for (const a of RANCH.actors || []) { if (a.chase && a.chase.toy === T) { a.chase = null; a.idle = 0.5; } if (a.fetch && a.fetch.toy === T) { a.fetch = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } if (a.hold && a.hold.toy === T) { a.hold = null; a.idle = 0.5; if (a.m) a.m.carrying = false; } if (a.sky && a.sky.toy === T) a.sky = null; } persist(); if (!quiet) SFX.back(); }
+function ranchMsg(t) { RANCH.msg = { t, life: 2.6 }; fx.label = t; fx.labelT = 2.4; }
+function toyGone(T, msg) { putAwayToy(T, true); save.toys = (save.toys || []).filter(id => id !== T.id); if (save.toyUse) delete save.toyUse[T.id]; persist(); ranchMsg(msg); } // juguetes de un uso: se acaban y hay que comprar otro (pedido del dueño)
+function toyWear(T, amt) { const u = save.toyUse = save.toyUse || {}; u[T.id] = (u[T.id] || 0) + amt; if (u[T.id] >= 1) toyGone(T, '¡Se acabó el ovillo de lana!'); }
+function toyPop(T) { const h = TOY_HIT.get(T); if (h) for (let i = 0; i < 18; i++) { const an = Math.random() * TAU, v = 80 + Math.random() * 160; RANCH.parts.push({ a: null, x: h.x, y: h.y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 60, life: 0.5 + Math.random() * 0.4, k: 'bit', col: i % 3 ? '#ff4f8b' : '#ffd0e0' }); }
+  SFX.pop(); for (const a of RANCH.actors || []) if (a.kind === 'mon' && a.m && !a.m.sleep && Math.hypot(a.x - T.x, a.z - T.z) < 0.9) { a.m.setEmo('surprised', 1.1, 3); if (a.m.z === 0) a.m.vz = 200; }
+  toyGone(T, '¡El globo reventó!'); } // el globo, después de un rato, revienta (pedido del dueño)
 // Frisbi (pedido del dueño): tócalo y lo lanzas lejos hacia donde miras; un monstruo corre a buscarlo, lo atrapa (saltando si va en el aire) y te lo trae de vuelta
 const TOY_CARRY = new WeakMap(), FINGER_HANDS = ['fist', 'claw', 'paw', 'finger', 'bean', 'gauntlet', 'glove', 'mitten']; // frisbi → el monstruo que lo lleva en la boca
 const lookDir = () => ({ x: -Math.sin(RANCH.th), z: -Math.cos(RANCH.th) }); // hacia dónde mira la cámara
@@ -6526,6 +6550,7 @@ setTimeout(ranchGreetAll, 700); // al entrar a la app
 const saveSummary = o => { const n = saveCount(o); /* también cuenta los del granero */ return `${n} ${n === 1 ? 'monstruo' : 'monstruos'} y ${o.coins || 0} monedas`; };
 // Novedades: cada versión que pasa a main (la de arriba es la actual). Al pasar algo a main, agregar sus cambios aquí.
 const CHANGELOG = [
+  { v: '1.95', d: '2026-12-05', items: ['Los juguetes se apoyan bien en el piso: el hueso y el ratón caen de guata o de espalda, y el aro queda plano cuando nadie juega con él.', 'El globo revienta después de un rato y el ovillo de lana se achica mientras juegan: cuando se acaban, hay que comprar otro.', 'Los que tienen alas a veces persiguen volando los juguetes que suben muy alto.', 'Si un monstruo se da vuelta con un juguete, el juguete queda detrás de su cuerpo.'] },
   { v: '1.94', d: '2026-11-29', items: ['Las pantallas de carga ya no dan saltos raros en el iPhone.'] },
   { v: '1.93', d: '2026-11-29', items: ['La Tienda muestra ahora 9 ultimates y 9 arenas por hora, sin descripciones ni reloj (los Genes siguen igual).', 'Nueva pestaña «Mascotas» en la Tienda con comida, juguetes y gorros (3 de cada uno, cambian cada hora). Con el nuevo botón «🎒 Inventario» le das de comer a tu monstruo arrastrando la comida hasta su boca (sube su moral).', 'Los juguetes se sacan al rancho arrastrándolos con el dedo y caen donde los sueltas: tu monstruo los persigue y los patea, y de vez en cuando los demás también juegan con ellos. A veces uno toma un juguete y se pasea con él un rato. El globo y la pelota de playa a veces los lanzan bien alto al cielo. Toca un juguete en el rancho para guardarlo.', 'El frisbi se lanza con el dedo: vuela lejos, hasta dos monstruos corren a buscarlo y el primero te lo trae (con las manos si tiene dedos o con la boca) y espera frente a ti a que se lo tomes. Puedes tomarlo donde esté en el rancho.', 'Ponerle un gorro y jugar con sus juguetes le suben la moral.', '16 gorros tiernos nuevos (gatito, osito, panda, ranita, fresa, pollito, cupcake, nubecita, arcoíris, hongo, unicornio, girasol, corazones, boina, dinosaurio y estrellita) y 12 arenas nuevas: Pastelería, Bosque de hongos, Aurora boreal, Biblioteca, Isla tropical, Juguetería, Cañón, Pirámides, Luna, Cascada, Feria nocturna y Panal.', 'Los gorros se ven en las peleas (también Online) y si tu monstruo queda K.O. se le cae el gorro.', 'Las peleas van más fluidas en el celular.'] },
   { v: '1.92', d: '2026-11-29', items: ['Mantén presionada la miniatura de un monstruo en cualquier ventana para verlo en grande.', 'Los monstruos adultos con los que peleas en Online también aparecen en el Criadero, igual que en una pelea normal.', 'Partes y anatomías nuevas más tiernas para los huevos nuevos: cabeza de mochi y de gatito, ojos brillantes, orejas de osito y de corazón, antenas con brotecito, cola con pompón, alas de hada, boquita de gato con la lengua afuera, y cuerpos chibi, con cachetes rosados, ojazos, regordetes o de patitas cortas.', 'Y más todavía: cabeza con moñitos, cuerpo de mochi, ojos con estrellita o corazoncito de brillo, orejas de ratoncito y de estrella, antenas de cerezas, cola con florcita o con rulito, cuernos de bastón de caramelo, manitos con almohadillas, alas de corazón, boquita «uwu», y cuerpos con proporciones de bebé, pecas, pestañas, orejitas chicas o colita corta.', 'Más ojos tiernos: con burbujitas de brillo, con un destello que titila, de cervatillo, de anime con iris de color, de galaxia con estrellitas y ojitos acuosos.', 'Un set «cool»: cabeza de casco o angulosa, ojos láser, de mira cibernética o de fuego, cuernos de dragón o de rayo, antenas con chispas o de radar, cola con guadaña o con bola de plasma, alas de espadas, orejas afiladas, sonrisa de lado, y cuerpos con cicatriz, marcas que brillan, musculosos u ojos brillantes.', 'Nueva pestaña «Gorros» en la Tienda del pueblo: 18 gorros y sombreros (de copa, corona, de mago, vikingo, de chef, aureola, gorra con hélice, audífonos y más). Se compran una vez y se los pones a cualquiera de tus monstruos.', 'Lo que en realidad era ropa ya no sale como parte del cuerpo: botas, calcetines, pantuflas, botas cohete, guantes de box, guanteletes, mitones, propulsor, moños, cascabel, globo, máscara y parche. Los que tenían el moño en la cabeza lo reciben como gorro, ya puesto.', 'La Tienda cambia cada hora: en Ultimates, Arenas y Gorros salen 6 cosas sorpresa de cosas que todavía no tienes (lo que ya compraste no vuelve a salir). Los Genes siguen igual.', 'Nuevo Coliseo romano en el pueblo: tócalo para elegir tu pelea (Jefe o Pelea de a 4); al terminar vuelves al pueblo. El botón «Luchar» ya no está al ver a tu monstruo de cerca.', 'El pueblo es más amplio: los edificios están más lejos y más separados.', 'Nuevo botón «🎩 Vestir» al ver a tu monstruo de cerca (y en el granero): abre tus gorros abajo; desliza para buscar, toca uno para ponérselo y tócalo de nuevo para quitárselo.'] },
